@@ -319,23 +319,14 @@ void ConfigureBar(Bar& bar)
     };
     bar.onFileDragHover = [](const std::wstring& key) { g_app.tasks->Show(key); };
     bar.canOpenFiles = [](const std::wstring& key) { return key == kTrashKey || g_app.tasks->CanOpenFiles(key); };
-    // [CUSTOM] Dropping a shortcut/executable on the bin uninstalls its program (HiBit-style);
-    // other files go to the Recycle Bin as before. Dropping on an app opens with it.
+    // Dropping files on the bin sends them to the Recycle Bin; dropping on an app opens with it.
     bar.onDropFiles = [](const std::wstring& key, const std::vector<std::wstring>& files) {
         if (key == kTrashKey) {
-            std::wstring target;
-            for (const auto& file : files) {
-                target = UninstallTargetFromPath(file);
-                if (!target.empty()) break;
-            }
-            if (!target.empty()) RequestUninstallTarget(target);
-            else SendToRecycleBin(files);
+            SendToRecycleBin(files);
             return;
         }
         g_app.tasks->OpenFiles(key, files);
     };
-    // [CUSTOM] An app dragged onto the bin is to be uninstalled.
-    bar.onUninstallDrop = [](const std::wstring& key) { RequestUninstall(key); };
     bar.onContextMenu = ShowMenu;
     bar.onPreview = [&bar](const std::wstring& key, const std::vector<HWND>& windows, POINT anchor) {
         g_app.preview->Show(key, windows, anchor, bar.BarRect(), g_app.tasks->Icon(key, 64));

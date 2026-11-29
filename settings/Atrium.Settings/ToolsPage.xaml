@@ -8,110 +8,6 @@
     <!-- A second-level menu: each group is a shelf that starts folded and opens on tap. -->
     <StackPanel x:Name="RootStack" Spacing="14">
 
-        <local:FoldSection x:Name="FoldGames" Header="Game tools" Badge="3">
-            <local:FoldSection.Body>
-                <StackPanel Spacing="10">
-
-                    <!-- Game: performance tiers, with a comparison table. -->
-                    <local:FoldSection x:Name="FoldTiers" Header="Performance tier">
-                        <local:FoldSection.Body>
-                            <StackPanel Spacing="12">
-                                <Border Style="{StaticResource TileStyle}">
-                                    <StackPanel Spacing="12">
-                                        <local:SegmentTrack>
-                                            <RadioButton x:Name="TierEco" GroupName="tier" Content="Eco" Tag="0"
-                                                         Style="{StaticResource SegmentStyle}" Checked="OnTierChecked" />
-                                            <RadioButton x:Name="TierBalanced" GroupName="tier" Content="Balanced" Tag="1"
-                                                         Style="{StaticResource SegmentStyle}" Checked="OnTierChecked" />
-                                            <RadioButton x:Name="TierPerformance" GroupName="tier" Content="Performance" Tag="2"
-                                                         Style="{StaticResource SegmentStyle}" Checked="OnTierChecked" />
-                                            <RadioButton x:Name="TierBeast" GroupName="tier" Content="Beast" Tag="3"
-                                                         Style="{StaticResource SegmentStyle}" Checked="OnTierChecked" />
-                                        </local:SegmentTrack>
-                                        <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
-                                                CornerRadius="8" Padding="12,10" HorizontalAlignment="Stretch">
-                                            <Grid x:Name="TierTable" HorizontalAlignment="Stretch">
-                                                <Grid.ColumnDefinitions>
-                                                    <ColumnDefinition Width="1.4*" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="*" />
-                                                    <ColumnDefinition Width="*" />
-                                                </Grid.ColumnDefinitions>
-                                                <Grid.RowDefinitions>
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                    <RowDefinition Height="Auto" />
-                                                </Grid.RowDefinitions>
-                                            </Grid>
-                                        </Border>
-                                        <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
-                                                   Text="Glass redraw rate: how often Atrium's glass samples the wallpaper behind it. It is NOT your screen's refresh rate and does NOT change game frame rate, resolution or GPU settings — it only affects how smoothly the glass follows the desktop." />
-                                        <TextBlock x:Name="TierNote" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
-                                    </StackPanel>
-                                </Border>
-                                <local:ToggleTile x:Name="AutoSwitch" Title="Follow the machine" SwitchName="Follow the machine"
-                                                  Toggled="OnAutoToggled"
-                                                  Note="On battery the game is left at rest; on mains a game gets the performance switches. When nothing is in front, what you set below is used." />
-                                <Border Style="{StaticResource TileStyle}">
-                                    <StackPanel Spacing="10">
-                                        <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
-                                                   Text="Right-click the dock for the same tiers — no need to open this window." />
-                                    </StackPanel>
-                                </Border>
-                                <Border Style="{StaticResource TileStyle}">
-                                    <StackPanel Spacing="10">
-                                        <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
-                                                   Text="Not sure what to pick? Three questions, and the settings below are filled in for you." />
-                                        <Button x:Name="QuizButton" Content="Answer three questions" Click="OnQuiz" />
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </local:FoldSection.Body>
-                    </local:FoldSection>
-
-                    <!-- Game: the switches that act only while a game holds the screen. -->
-                    <local:FoldSection x:Name="FoldBoost" Header="Game boost">
-                        <local:FoldSection.Body>
-                            <StackPanel Spacing="12">
-                                <local:ToggleTile x:Name="BoostSwitch" Title="Raise the game's priority" SwitchName="Raise the game's priority"
-                                                  Toggled="OnBoostToggled"
-                                                  Note="The game gets CPU time ahead of the background while it is in front. Only tells when something else competes for the CPU; put back when the game ends." />
-                                <local:ToggleTile x:Name="DvrSwitch" Title="Turn off game recording" SwitchName="Turn off game recording"
-                                                  Toggled="OnDvrToggled"
-                                                  Note="Windows' Game DVR / Game Bar keeps capturing in the background. Off while a game is in front, and your setting comes back afterwards." />
-                                <Border Style="{StaticResource TileStyle}">
-                                    <StackPanel Spacing="8">
-                                        <TextBlock Text="Power plan while a game is in front" Style="{StaticResource RowTitleStyle}" />
-                                        <ComboBox x:Name="GamePowerPicker" HorizontalAlignment="Stretch" SelectionChanged="OnGamePowerChanged"
-                                                  AutomationProperties.Name="Power plan while a game is in front" />
-                                        <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
-                                                   Text="Auto: when a game starts, a Windows built-in plan is raised to the fastest one this PC has; a power plan you tuned yourself is never changed. The plan you had is restored when the game ends. Every plan this PC has is listed, including your own and a tuning suite's." />
-                                    </StackPanel>
-                                </Border>
-                            </StackPanel>
-                        </local:FoldSection.Body>
-                    </local:FoldSection>
-
-                    <!-- Game: uninstall, the same HiBit-style path the dock's bin uses. -->
-                    <local:FoldSection x:Name="FoldGameUninstall" Header="Uninstall a game">
-                        <local:FoldSection.Body>
-                            <StackPanel Spacing="10">
-                                <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
-                                           Text="Games found on this PC. Pick one to open its uninstaller — the program's own remover runs first, residual files are scanned, and a backup is made before the registry is cleaned. You can also drag any dock icon onto the bin." />
-                                <ComboBox x:Name="GameUninstallPicker" HorizontalAlignment="Stretch"
-                                          AutomationProperties.Name="Game to uninstall" SelectionChanged="OnGameUninstallChanged"
-                                          PlaceholderText="Choose a game" />
-                                <TextBlock x:Name="GameUninstallStatus" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
-                            </StackPanel>
-                        </local:FoldSection.Body>
-                    </local:FoldSection>
-
-                </StackPanel>
-            </local:FoldSection.Body>
-        </local:FoldSection>
 
         <local:FoldSection x:Name="FoldMemory" Header="Memory" Badge="3">
             <local:FoldSection.Body>
@@ -158,17 +54,5 @@
             </local:FoldSection.Body>
         </local:FoldSection>
 
-        <local:FoldSection x:Name="FoldUninstall" Header="Uninstall" Badge="1">
-            <local:FoldSection.Body>
-                <Border Style="{StaticResource TileStyle}">
-                    <StackPanel Spacing="10">
-                        <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
-                                   Text="Removes Atrium from this computer: the program, the dock and the widgets. Your settings and your desktop layout are kept, so putting it back later leaves everything as it was." />
-                        <Button x:Name="UninstallButton" Content="Uninstall Atrium" Click="OnUninstall" />
-                        <TextBlock x:Name="UninstallStatus" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
-                    </StackPanel>
-                </Border>
-            </local:FoldSection.Body>
-        </local:FoldSection>
     </StackPanel>
 </UserControl>

@@ -57,7 +57,6 @@
                 <ListViewItem Tag="6" AutomationProperties.Name="Displays"><local:NavLabel Glyph="&#xE7F4;" Text="Displays" /></ListViewItem>
                 <ListViewItem Tag="7" AutomationProperties.Name="System"><local:NavLabel Glyph="&#xE770;" Text="System" /></ListViewItem>
                 <ListViewItem Tag="18" AutomationProperties.Name="Tools"><local:NavLabel Glyph="&#xE90F;" Text="Tools" /></ListViewItem>
-                <ListViewItem Tag="19" AutomationProperties.Name="Uninstaller"><local:NavLabel Glyph="&#xE74D;" Text="Uninstaller" /></ListViewItem>
                 <ListViewItem Tag="8" AutomationProperties.Name="Design language" Margin="0,18,0,2">
                     <local:NavLabel Glyph="&#xE8D2;" Text="Design language" />
                 </ListViewItem>

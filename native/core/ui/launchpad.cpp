@@ -477,9 +477,8 @@ D2D1_RECT_F Launchpad::ToolRect(int button) const
 {
     constexpr float kSize = 34, kGap = 8;
     float index = 0;
-    if (button == kBtnUninstall) index = 0;
-    else if (button == kBtnEdit) index = 1;
-    else if (button == kBtnClassify) index = 2;
+    if (button == kBtnEdit) index = 0;
+    else if (button == kBtnClassify) index = 1;
     else return {};
     const float left = w_ / 2 + kSearchW / 2 + 12 + index * (kSize + kGap);
     return D2D1::RectF(left, kSearchTop, left + kSize, kSearchTop + kSearchH);
@@ -489,7 +488,6 @@ void Launchpad::PaintToolButtons(Canvas& c, const Theme& t, float shown)
 {
     struct Btn { int id; const wchar_t* glyph; bool on; };
     const Btn buttons[] = {
-        {kBtnUninstall, L"\uE74D", uninstallMode_}, // delete
         {kBtnEdit,      L"\uE70F", editMode_},      // edit
         {kBtnClassify,  L"\uE8FD", false},          // sort
     };

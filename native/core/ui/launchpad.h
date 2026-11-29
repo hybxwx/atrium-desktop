@@ -132,7 +132,6 @@ private:
     void ApplyOrder(); // tiles_ in the user's order
     // [CUSTOM] Edit mode: tap to multi-select, then drag or drop to move them together; uninstall mode.
     void ToggleEdit();
-    void ToggleUninstall();
     void AutoClassify();
     void ClassifyByPrefix();
     bool IsEditing() const { return editMode_; }
