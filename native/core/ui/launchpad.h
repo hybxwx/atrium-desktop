@@ -50,6 +50,10 @@ public:
     GlassMenu* menu = nullptr;
     // A right click on an app: its menu at `screen` (the bar's, main.cpp); done(picked) once it has closed.
     std::function<void(const CatalogApp& app, POINT screen, std::function<void(bool picked)> done, std::vector<AppMenuExtra> extras)> onAppMenu;
+    // [CUSTOM] An app dropped on the dock's bin: the resolved exe target to uninstall.
+    std::function<void(const std::wstring& target)> onUninstallDrop;
+    // [CUSTOM] Screen rectangle of the dock's bin, supplied by the runtime (empty when hidden).
+    std::function<RECT()> binRect;
 
 private:
     static constexpr UINT_PTR kCloseTimer = 0x4C50, kCaretTimer = 0x4C51, kDragTimer = 0x4C53;

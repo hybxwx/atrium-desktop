@@ -84,6 +84,7 @@ add_library(atrium_core_lib STATIC
     shell/quick_toggles.cpp
     shell/games.cpp
     shell/power_guard.cpp
+    shell/uninstall_target.cpp
     shell/purge.cpp
     shell/launchpad_order.cpp
     shell/displays.cpp

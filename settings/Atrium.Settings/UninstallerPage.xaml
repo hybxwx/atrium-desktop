@@ -13,6 +13,15 @@
                     <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
                                Text="Everything Windows knows how to remove. The list is read from the registry; removing a program runs its own remover, so nothing is deleted behind its back. Afterwards the page looks for what it left behind — folders, registry keys and shortcuts — and cleans up only what you tick." />
 
+                    <!-- [CUSTOM] HiBit-style: drop a shortcut here to open the program it points to. -->
+                    <Border x:Name="DropZone" AllowDrop="True" CanDrag="False" CornerRadius="10"
+                            Padding="14,12" BorderThickness="1" BorderBrush="{ThemeResource AccentBrush}"
+                            Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                            DragEnter="OnDropZoneEnter" DragOver="OnDropZoneOver" Drop="OnDropZoneDrop">
+                        <TextBlock x:Name="DropHint" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
+                                   Text="Drop a program's shortcut here — from the desktop or a folder — and it will be found in the list below." />
+                    </Border>
+
                     <Grid ColumnSpacing="20">
                         <Grid.ColumnDefinitions>
                             <ColumnDefinition Width="350" />

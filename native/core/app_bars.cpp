@@ -1,5 +1,7 @@
 #include "app_launch.h"
 #include "app_runtime.h"
+#include "shell/uninstall_request.h"
+#include "shell/uninstall_target.h"
 
 #include <shellapi.h>
 
@@ -162,13 +164,9 @@ Messenger ItemMessenger(const TaskItem& t, const PinnedApp& pin, std::wstring& e
 // not do the uninstalling itself: the settings app already knows how to call a program's own
 // remover and how to clean up what it leaves behind. So the core writes the target down and
 // opens the uninstaller on it; the settings app picks the request up when it comes up.
-void RequestUninstall(const std::wstring& key)
+void RequestUninstallTarget(const std::wstring& target)
 {
-    std::wstring target = g_app.tasks->FileLocation(key);
-    if (target.empty())
-        target = g_app.tasks->PinTarget(key);
     if (target.empty()) {
-        Log(L"bin: %s has no file on disk, so there is nothing to uninstall", key.c_str());
         MessageBoxW(g_app.host, Tr(L"This app is not a program on disk, so there is nothing to uninstall."), L"Atrium",
                     MB_ICONINFORMATION | MB_SETFOREGROUND);
         return;
@@ -188,6 +186,16 @@ void RequestUninstall(const std::wstring& key)
     CloseHandle(file);
     Log(L"bin: uninstall requested for %s", target.c_str());
     OpenSettings(L"uninstaller");
+}
+
+// An app dragged off the dock: resolve its key to a file, then hand it to the same path.
+void RequestUninstall(const std::wstring& key)
+{
+    std::wstring target = g_app.tasks->FileLocation(key);
+    if (target.empty()) target = g_app.tasks->PinTarget(key);
+    if (target.empty())
+        Log(L"bin: %s has no file on disk, so there is nothing to uninstall", key.c_str());
+    RequestUninstallTarget(target);
 }
 
 // Applies settings to the bar and the task model.
@@ -302,10 +310,17 @@ void ConfigureBar(Bar& bar)
     };
     bar.onFileDragHover = [](const std::wstring& key) { g_app.tasks->Show(key); };
     bar.canOpenFiles = [](const std::wstring& key) { return key == kTrashKey || g_app.tasks->CanOpenFiles(key); };
-    // [CUSTOM] Dropping on the bin deletes; dropping on an app opens with it.
+    // [CUSTOM] Dropping a shortcut/executable on the bin uninstalls its program (HiBit-style);
+    // other files go to the Recycle Bin as before. Dropping on an app opens with it.
     bar.onDropFiles = [](const std::wstring& key, const std::vector<std::wstring>& files) {
         if (key == kTrashKey) {
-            SendToRecycleBin(files);
+            std::wstring target;
+            for (const auto& file : files) {
+                target = UninstallTargetFromPath(file);
+                if (!target.empty()) break;
+            }
+            if (!target.empty()) RequestUninstallTarget(target);
+            else SendToRecycleBin(files);
             return;
         }
         g_app.tasks->OpenFiles(key, files);

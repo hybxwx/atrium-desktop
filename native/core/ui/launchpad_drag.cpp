@@ -209,6 +209,24 @@ void Launchpad::DropLifted()
     KillTimer(surface_.Hwnd(), kDragTimer);
     if (lifted_ < 0)
         return;
+    // [CUSTOM] Released over the dock's bin? Uninstall that app rather than rearranging it.
+    // liftAt_ is in the surface's DIP; convert to content px, then to screen, and hit-test the bin.
+    if (onUninstallDrop && binRect) {
+        const float s = surface_.Scale();
+        POINT content{int(std::lround(liftAt_.x * s)), int(std::lround(liftAt_.y * s))};
+        POINT screen = surface_.ContentToScreen(content);
+        const RECT bin = binRect();
+        if (!IsRectEmpty(&bin) && PtInRect(&bin, screen)) {
+            const std::wstring target = liftedApp_.target.empty() ? liftedApp_.id : liftedApp_.target;
+            lifted_ = -1;
+            liftedFromFolder_ = dragInFolder_ = false;
+            mergeTarget_ = dragPendingSlot_ = -1;
+            dragEdge_ = 0;
+            surface_.Invalidate();
+            onUninstallDrop(target);
+            return;
+        }
+    }
     const std::vector<int> order = DragOrder();
     const int mergeIdx = mergeTarget_;
     const bool inFolder = dragInFolder_, fromFolder = liftedFromFolder_;

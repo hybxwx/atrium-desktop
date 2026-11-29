@@ -1,5 +1,6 @@
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Windows.ApplicationModel.DataTransfer;
 
 namespace Atrium.Settings;
 
@@ -54,6 +55,76 @@ public sealed partial class UninstallerPage : UserControl
         }
         DetailPanel.StartBringIntoView();
         StatusLine.Text = Loc.T("This app is to be uninstalled. Check the details, then start the removal.");
+    }
+
+    // ---- HiBit-style drop: a shortcut dropped here resolves to the program it points to ----
+
+    private void OnDropZoneEnter(object sender, DragEventArgs e)
+    {
+        e.AcceptedOperation = DataPackageOperation.Copy;
+        e.DragUIOverride.Caption = Loc.T("Find this program");
+        e.DragUIOverride.IsCaptionVisible = true;
+    }
+
+    private void OnDropZoneOver(object sender, DragEventArgs e)
+    {
+        e.AcceptedOperation = DataPackageOperation.Copy;
+    }
+
+    private async void OnDropZoneDrop(object sender, DragEventArgs e)
+    {
+        if (!e.DataView.Contains(StandardDataFormats.StorageItems)) return;
+        var items = await e.DataView.GetStorageItemsAsync();
+        foreach (var item in items)
+        {
+            string path = item.Path;
+            string target = ResolveShortcut(path);
+            if (target.Length == 0) target = path; // an exe dropped directly
+            if (target.Length == 0) continue;
+            var match = FindByFile(target);
+            if (match == null)
+            {
+                StatusLine.Text = Loc.T("That program was not found in the list of installed programs.");
+                continue;
+            }
+            SearchBox.Text = "";
+            ApplyFilter();
+            var entry = _all.FirstOrDefault(x => ReferenceEquals(x.Program, match));
+            ProgramList.SelectedItem = entry ?? null;
+            ShowProgram(match);
+            DetailPanel.StartBringIntoView();
+            StatusLine.Text = Loc.F("Found: {0}", match.Name);
+            break;
+        }
+    }
+
+    // Resolve a .lnk through the shell's own parser (the same one Windows uses), via Shell.Application.
+    private static string ResolveShortcut(string path)
+    {
+        if (!path.EndsWith(".lnk", StringComparison.OrdinalIgnoreCase)) return "";
+        try
+        {
+            string folder = Path.GetDirectoryName(path) ?? "";
+            string name = Path.GetFileName(path);
+            var shellType = Type.GetTypeFromProgID("Shell.Application");
+            if (shellType == null) return "";
+            dynamic shell = Activator.CreateInstance(shellType)!;
+            try
+            {
+                dynamic ns = shell.NameSpace(folder);
+                dynamic item = ns.ParseName(name);
+                string? target = item?.GetLink?.Path;
+                return target ?? "";
+            }
+            finally
+            {
+                System.Runtime.InteropServices.Marshal.ReleaseComObject(shell);
+            }
+        }
+        catch (Exception error) when (error is System.Runtime.InteropServices.COMException or InvalidOperationException or ArgumentException)
+        {
+            return "";
+        }
     }
 
     /// <summary>

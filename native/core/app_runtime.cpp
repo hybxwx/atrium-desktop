@@ -27,6 +27,7 @@
 #include "shell/system_chrome.h"
 #include "shell/tray_model.h"
 #include "shell/update_checker.h"
+#include "shell/uninstall_request.h"
 #include "shell/usb_volume.h"
 #include "shell/wechat_source.h"
 #include "shell/win_key.h"
@@ -117,6 +118,13 @@ void MakeExtras(HINSTANCE instance)
     g_app.extras->onPanelsChanged = [] { g_app.notes->PanelsChanged(); };
     g_app.extras->onOpenSettings = [](const wchar_t* page) { OpenSettings(page); };
     g_app.extras->SetAppMenu(ShowCatalogMenu, g_app.menu.get());
+    // [CUSTOM] Launchpad icons can be dragged onto the dock's bin to uninstall, like the dock's own.
+    g_app.extras->SetUninstallDrop(
+        [](const std::wstring& target) { RequestUninstallTarget(target); },
+        []() -> RECT {
+            Bar* bar = g_app.activeBar ? g_app.activeBar : g_app.bar.get();
+            return bar ? bar->EntryRect(L"#trash") : RECT{};
+        });
 }
 
 void BindNoteAndWidgetCallbacks()
