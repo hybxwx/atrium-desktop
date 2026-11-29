@@ -144,7 +144,10 @@ void Bar::PlaceRight(BarScene& scene, const std::array<RightEntry, 9>& right, co
     for (const auto& e : right) {
         if (!e.shown)
             continue;
-        hits_.push_back({e.key, RECT{e.left - m.gap / 2, m.hitTop, &e == last ? m.barEnd : e.left + e.width + m.gap / 2, m.hitBottom}});
+        // When the tray group sits at the left end its first slot reaches the window's left edge.
+        const int left = m.mirrorEnds && &e == last ? 0 : e.left - m.gap / 2;
+        const int rightEdge = m.mirrorEnds && &e == last ? e.left + e.width + m.gap / 2 : (&e == last ? m.barEnd : e.left + e.width + m.gap / 2);
+        hits_.push_back({e.key, RECT{left, m.hitTop, rightEdge, m.hitBottom}});
         const D2D1_RECT_F plate = D2D1::RectF(float(e.left), m.plateTop, float(e.left + e.width), m.plateTop + float(m.plate));
         if (e.key == kClockKey) {
             scene.clock = plate;

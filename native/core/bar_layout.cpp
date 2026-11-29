@@ -376,14 +376,18 @@ void Bar::BuildLayoutScene(const RelayoutTarget& target, const LayoutMetrics& m)
         it.glyph = glyph;
         return it;
     };
-    const int startLeft = m.insetX + m.pad;
-    int cursor = m.insetX + m.barW - m.pad;
+    // [CUSTOM] Swap the two ends on request: Start/Launchpad at the far end, the tray group at
+    // the near end. Both ends are laid out from their own side, so hit cells and paint agree.
+    const bool mirrorEnds = settings_.dockMirrorEnds;
+    const int startGroupW = m.plate * (settings_.showLaunchpad ? 2 : 1) + m.gap;
+    const int startLeft = mirrorEnds ? (m.insetX + m.barW - m.pad - startGroupW) : (m.insetX + m.pad);
+    int cursor = mirrorEnds ? (m.insetX + m.pad) : (m.insetX + m.barW - m.pad);
     auto rightSlot = [&](int width, bool enabled) {
         if (!enabled)
             return cursor;
-        cursor -= width;
-        const int left = cursor;
-        cursor -= m.gap;
+        int left;
+        if (mirrorEnds) { left = cursor; cursor += width + m.gap; }
+        else { cursor -= width; left = cursor; cursor -= m.gap; }
         return left;
     };
     std::array<RightEntry, 9> right{{{kDesktopKey, m.deskW, L"", m.showDesktop},
@@ -397,21 +401,33 @@ void Bar::BuildLayoutScene(const RelayoutTarget& target, const LayoutMetrics& m)
                                      {kStacksKey, m.plate, L"", m.showStacks}}};
     for (auto& e : right)
         e.left = rightSlot(e.width, e.shown);
-    const int rightLeft = m.rightCount ? cursor + m.gap : m.insetX + m.barW - m.pad;
+    const int rightLeft = mirrorEnds ? (m.rightCount ? cursor - m.gap : m.insetX + m.pad)
+                                     : (m.rightCount ? cursor + m.gap : m.insetX + m.barW - m.pad);
     // [CUSTOM] Where the bin sits, known before the apps are placed: the dragged icon
     // has to be able to travel onto it.
     const int binLeft = right[1].shown ? right[1].left : 0;
     const int launchLeft = startLeft + m.plate + m.gap; // Launchpad, one slot right of the logo
-    const int appsMin = (settings_.showLaunchpad ? launchLeft : startLeft) + m.plate + 2 * m.gap;
+    const int appsMin = mirrorEnds ? rightLeft
+                                   : (settings_.showLaunchpad ? launchLeft : startLeft) + m.plate + 2 * m.gap;
     const int slots = m.shownApps + (m.overflow ? 1 : 0);
     const int appsW = slots ? slots * m.plate + (slots - 1) * m.gap : 0;
-    // Apps are centred in the space between the logo and the separator (matters when autoWidth is off).
-    const int appsLeft = appsMin + std::max(0, (rightLeft - 2 * m.groupGap - appsMin - appsW) / 2);
+    // Apps are centred in the space between the two end groups (matters when autoWidth is off).
+    // With the ends swapped that space runs from the tray group to Start, so use Start's left.
+    const int roomEnd = mirrorEnds ? (startLeft - m.groupGap) : rightLeft;
+    const int appsLeft = appsMin + std::max(0, (roomEnd - m.groupGap - appsMin - appsW) / 2);
     scene.extras.push_back(entry(kStartKey, startLeft, L""));
-    hits_.push_back({kStartKey, RECT{m.insetX, hitTop, (settings_.showLaunchpad ? launchLeft : appsMin) - m.gap / 2, hitBottom}});
-    if (settings_.showLaunchpad) {
-        scene.extras.push_back(entry(kLaunchpadKey, launchLeft, L""));
-        hits_.push_back({kLaunchpadKey, RECT{launchLeft - m.gap / 2, hitTop, appsMin - m.gap / 2, hitBottom}});
+    if (mirrorEnds) {
+        hits_.push_back({kStartKey, RECT{startLeft - m.gap / 2, hitTop, m.insetX + m.barW, hitBottom}});
+        if (settings_.showLaunchpad) {
+            scene.extras.push_back(entry(kLaunchpadKey, launchLeft, L""));
+            hits_.push_back({kLaunchpadKey, RECT{launchLeft - m.gap / 2, hitTop, startLeft + m.plate + m.gap / 2, hitBottom}});
+        }
+    } else {
+        hits_.push_back({kStartKey, RECT{m.insetX, hitTop, (settings_.showLaunchpad ? launchLeft : appsMin) - m.gap / 2, hitBottom}});
+        if (settings_.showLaunchpad) {
+            scene.extras.push_back(entry(kLaunchpadKey, launchLeft, L""));
+            hits_.push_back({kLaunchpadKey, RECT{launchLeft - m.gap / 2, hitTop, appsMin - m.gap / 2, hitBottom}});
+        }
     }
     // Icons are rendered for their magnified size, so they stay sharp when they grow.
     const int iconPx = int(std::lround(float(m.icon) * m.mag));
@@ -456,10 +472,10 @@ void Bar::BuildLayoutScene(const RelayoutTarget& target, const LayoutMetrics& m)
     pitch_ = m.pitch;
     plate_ = m.plate;
     shown_ = m.shownApps;
-    scene.separatorX = m.rightCount ? float(rightLeft - m.sepGap) : -1;
+    scene.separatorX = m.rightCount ? float(rightLeft + (mirrorEnds ? m.sepGap : -m.sepGap)) : -1;
     scene.status = status_;
     scene.statusIcons = settings_.statusStyle == L"icons";
-    PlaceRight(scene, right, EntryMetrics{m.plate, m.gap, m.icon, hitTop, hitBottom, m.insetX + m.barW, plateTop, iconTop}, m.timePx, m.datePx);
+    PlaceRight(scene, right, EntryMetrics{m.plate, m.gap, m.icon, hitTop, hitBottom, m.insetX + m.barW, mirrorEnds, plateTop, iconTop}, m.timePx, m.datePx);
     if (!scene.hoverKey.empty() && std::ranges::none_of(hits_, [&](const Hit& h) { return h.key == scene.hoverKey; }))
         scene.hoverKey.clear(); // the hovered app went away
     // The input method glyph is the foreground window's, not layout: it rides through a rebuild.

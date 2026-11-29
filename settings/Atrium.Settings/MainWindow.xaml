@@ -496,6 +496,9 @@
                                             AutomationProperties.Name="Restore edge defaults" />
                                 </Grid>
                                 <StackPanel x:Name="EdgeRows" />
+                                <local:ToggleTile x:Name="DockMirrorSwitch" Title="Swap the bar's ends"
+                                                  SwitchName="Swap the bar's ends" Toggled="OnDockMirrorToggled"
+                                                  Note="Put Start and Launchpad at the far end, and the tray, notification and bin at the near end — the two ends trade places." />
                             </StackPanel>
                             <StackPanel>
                                 <Grid>

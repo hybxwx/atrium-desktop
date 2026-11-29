@@ -76,6 +76,8 @@
                                     </StackPanel>
 
                                     <TextBlock x:Name="StatusLine" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
+                                    <Button x:Name="PortableRemoveButton" Content="Remove its folder to the Recycle Bin"
+                                            Click="OnPortableRemove" Visibility="Collapsed" />
 
                                     <Border x:Name="ElevationNote" Style="{StaticResource TileStyle}" Visibility="Collapsed">
                                         <StackPanel Spacing="6">

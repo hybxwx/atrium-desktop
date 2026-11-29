@@ -259,6 +259,7 @@ private:
     };
     struct EntryMetrics {
         int plate, gap, icon, hitTop, hitBottom, barEnd;
+        bool mirrorEnds = false; // [CUSTOM] the tray group sits at the near (left) end
         float plateTop, iconTop;
     };
     void PlaceRight(BarScene& scene, const std::array<RightEntry, 9>& right, const EntryMetrics& m, float timePx, float datePx);

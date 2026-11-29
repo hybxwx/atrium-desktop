@@ -84,6 +84,8 @@ internal sealed class BarSettings
     public bool BarReserve { get; set; } = true;        // always shown: the bar keeps its strip, maximized windows end before it
     public bool BarFullscreenHide { get; set; } = true; // always shown: a full-screen app in front (a video, F11) has the screen
     public string BarEdge { get; set; } = "bottom"; // bottom | top | left | right
+    // [CUSTOM] Swap the bar's two ends: Start/Launchpad to the far end, tray/bin to the near end.
+    public bool DockMirrorEnds { get; set; }
     public string StatusStyle { get; set; } = "ring"; // ring | icons (network, volume, battery as on the Windows taskbar)
     // The control centre's optional modules, in order; kControlModules in native/core/settings.h.
     public static readonly string[] ControlModuleIds = ["stage", "energysaver", "darkmode", "hotspot", "dnd", "airplane"];
@@ -271,6 +273,7 @@ internal sealed class BarSettings
             ["barReserve"] = BarReserve,
             ["barFullscreenHide"] = BarFullscreenHide,
             ["barEdge"] = BarEdge,
+            ["dockMirrorEnds"] = DockMirrorEnds,
             ["statusStyle"] = StatusStyle,
             ["dockDisplayMode"] = DockDisplayMode,
             ["dockDisplayDelay"] = DockDisplayDelay,
@@ -464,6 +467,7 @@ internal sealed class BarSettings
         s.GameTrimInterval = Math.Clamp(Num("gameTrimInterval", f.GameTrimInterval), 30, 1800);
         s.TrimMemoryThreshold = (int)Math.Clamp(Math.Round(Num("trimMemoryThreshold", f.TrimMemoryThreshold)), 30, 95);
         s.HideTaskbar = Flag("hideTaskbar", f.HideTaskbar);
+        s.DockMirrorEnds = Flag("dockMirrorEnds", f.DockMirrorEnds);
         s.GenieMinimize = Flag("genieMinimize", f.GenieMinimize);
         s.WindowPeek = Flag("windowPeek", f.WindowPeek);
         s.HideBanners = Flag("hideBanners", f.HideBanners);
@@ -648,7 +652,7 @@ internal sealed class BarSettings
         GameBoostPriority == o.GameBoostPriority && GameDisableDvr == o.GameDisableDvr &&
         PerfTier == o.PerfTier && PerfAuto == o.PerfAuto &&
         GameTrimInterval == o.GameTrimInterval && TrimMemoryThreshold == o.TrimMemoryThreshold &&
-        HideTaskbar == o.HideTaskbar && GenieMinimize == o.GenieMinimize &&
+        HideTaskbar == o.HideTaskbar && DockMirrorEnds == o.DockMirrorEnds && GenieMinimize == o.GenieMinimize &&
         WindowPeek == o.WindowPeek && HideBanners == o.HideBanners &&
         RemoteVisible == o.RemoteVisible &&
         WinKeyStart == o.WinKeyStart && WinNumbers == o.WinNumbers &&

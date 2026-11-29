@@ -13,6 +13,7 @@ public sealed partial class UninstallerPage : UserControl
     private readonly List<ProgramVm> _all = [];
     private readonly List<LeftoverItem> _leftovers = [];
     private readonly List<(CheckBox Box, LeftoverItem Item)> _boxes = [];
+    private string? _portableTarget; // a program with no Windows uninstall entry (a portable app)
     private InstalledProgram? _selected;
     private bool _busy;
     private bool _suppressListSelection;
@@ -37,9 +38,11 @@ public sealed partial class UninstallerPage : UserControl
         var match = FindByFile(target);
         if (match == null)
         {
-            StatusLine.Text = Loc.T("That program was not found in the list of installed programs.");
+            ShowPortableOption(target);
             return;
         }
+        PortableRemoveButton.Visibility = Visibility.Collapsed;
+        _portableTarget = null;
         // Show it in the list: clear the search, then select the entry.
         SearchBox.Text = "";
         ApplyFilter();
@@ -84,9 +87,11 @@ public sealed partial class UninstallerPage : UserControl
             var match = FindByFile(target);
             if (match == null)
             {
-                StatusLine.Text = Loc.T("That program was not found in the list of installed programs.");
+                ShowPortableOption(target);
                 continue;
             }
+            PortableRemoveButton.Visibility = Visibility.Collapsed;
+            _portableTarget = null;
             SearchBox.Text = "";
             ApplyFilter();
             var entry = _all.FirstOrDefault(x => ReferenceEquals(x.Program, match));
@@ -124,6 +129,62 @@ public sealed partial class UninstallerPage : UserControl
         catch (Exception error) when (error is System.Runtime.InteropServices.COMException or InvalidOperationException or ArgumentException)
         {
             return "";
+        }
+    }
+
+    // A portable app has no Windows uninstall entry, so there is nothing to run. Offer to move its
+    // folder to the Recycle Bin — the same reversible end state HiBit gives such programs.
+    private void ShowPortableOption(string exe)
+    {
+        string folder = Path.GetDirectoryName(exe) ?? "";
+        _portableTarget = folder.Length > 3 && Directory.Exists(folder) ? folder : null;
+        PortableRemoveButton.Visibility = _portableTarget == null ? Visibility.Collapsed : Visibility.Visible;
+        StatusLine.Text = _portableTarget == null
+            ? Loc.T("That program was not found in the list of installed programs.")
+            : Loc.F("This program has no Windows uninstall entry (a portable app). Its folder is {0}; you can move it to the Recycle Bin below.", folder);
+    }
+
+    private async void OnPortableRemove(object sender, RoutedEventArgs e)
+    {
+        if (_portableTarget == null) return;
+        var dialog = new ContentDialog
+        {
+            XamlRoot = XamlRoot,
+            Title = Loc.T("Move this folder to the Recycle Bin?"),
+            Content = new TextBlock
+            {
+                Text = Loc.F("This cannot be undone from Atrium, but the files stay in the Recycle Bin and can be restored there.\n\n{0}", _portableTarget),
+                TextWrapping = TextWrapping.Wrap,
+            },
+            PrimaryButtonText = Loc.T("Move to Recycle Bin"),
+            CloseButtonText = Loc.T("Cancel"),
+            DefaultButton = ContentDialogButton.Close,
+        };
+        if (await dialog.ShowAsync() != ContentDialogResult.Primary) return;
+        try
+        {
+            var shellType = Type.GetTypeFromProgID("Shell.Application");
+            if (shellType == null) return;
+            dynamic shell = Activator.CreateInstance(shellType)!;
+            try
+            {
+                string folder = Path.GetDirectoryName(_portableTarget) ?? "";
+                string name = Path.GetFileName(_portableTarget.TrimEnd('\\'));
+                dynamic ns = shell.NameSpace(folder);
+                dynamic item = ns.ParseName(name);
+                item?.InvokeVerb("delete");
+                StatusLine.Text = Loc.T("Sent to the Recycle Bin.");
+                PortableRemoveButton.Visibility = Visibility.Collapsed;
+                _portableTarget = null;
+            }
+            finally
+            {
+                System.Runtime.InteropServices.Marshal.ReleaseComObject(shell);
+            }
+        }
+        catch (Exception error) when (error is System.Runtime.InteropServices.COMException or InvalidOperationException or ArgumentException)
+        {
+            StatusLine.Text = Loc.F("Could not move it: {0}", error.Message);
         }
     }
 

@@ -47,6 +47,8 @@
                                                 </Grid.RowDefinitions>
                                             </Grid>
                                         </Border>
+                                        <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
+                                                   Text="Glass redraw rate: how often Atrium's glass samples the wallpaper behind it. It is NOT your screen's refresh rate and does NOT change game frame rate, resolution or GPU settings — it only affects how smoothly the glass follows the desktop." />
                                         <TextBlock x:Name="TierNote" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
                                     </StackPanel>
                                 </Border>

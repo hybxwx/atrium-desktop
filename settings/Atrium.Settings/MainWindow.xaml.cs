@@ -440,6 +440,7 @@ public sealed partial class MainWindow : Window, IDisposable
         BarFullscreenHideSwitch.IsOn = CurrentSettings.BarFullscreenHide;
         VisibleOptions.Visibility = CurrentSettings.AutoHide == "never" ? Visibility.Visible : Visibility.Collapsed;
         (CurrentSettings.BarEdge switch { "top" => EdgeTop, "left" => EdgeLeft, "right" => EdgeRight, _ => EdgeBottom }).IsChecked = true;
+        DockMirrorSwitch.IsOn = CurrentSettings.DockMirrorEnds;
         LoadDisplayControls();
         (CurrentSettings.TextColor switch { "light" => TextLight, "dark" => TextDark, _ => TextAuto }).IsChecked = true;
         UpdateGallery();
@@ -590,7 +591,25 @@ public sealed partial class MainWindow : Window, IDisposable
     private void OnStartSizeChecked(object s, RoutedEventArgs e) { if (s is RadioButton { Tag: string t }) Set(x => x.StartSize = t); }
     private void OnStartIconSizeChecked(object s, RoutedEventArgs e) { if (s is RadioButton { Tag: string t }) Set(x => x.StartIcon = t); }
     private void OnStatusStyleChecked(object s, RoutedEventArgs e) { if (s is RadioButton { Tag: string t }) Set(x => x.StatusStyle = t); }
-    private void OnBarEdgeChecked(object s, RoutedEventArgs e) { if (s is RadioButton { Tag: string t }) Set(x => x.BarEdge = t); }
+    private void OnDockMirrorToggled(object s, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        Set(x => x.DockMirrorEnds = DockMirrorSwitch.IsOn);
+    }
+
+    private void OnBarEdgeChecked(object s, RoutedEventArgs e)
+    {
+        if (s is not RadioButton { Tag: string t }) return;
+        // [CUSTOM] The nudge offsets are along the old edge. Carrying them to a new edge leaves
+        // the bar stranded in the middle of the screen, so a fresh edge starts centred with 0.
+        Set(x =>
+        {
+            x.BarEdge = t;
+            x.DockOffsetX = 0;
+            x.DockOffsetY = 0;
+        });
+        RefreshLoadedPreviews(fromLoad: false);
+    }
     private void OnTextColorChecked(object s, RoutedEventArgs e) { if (s is RadioButton { Tag: string t }) Set(x => x.TextColor = t); }
 
     private void Changed()

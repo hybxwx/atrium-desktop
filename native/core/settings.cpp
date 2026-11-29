@@ -147,6 +147,7 @@ void ReadModuleSettingsJson(const json::JsonObject& o, Settings& s)
     flag(L"stageCloseButton", s.stageCloseButton);
     flag(L"stageScrollWrap", s.stageScrollWrap);
     flag(L"hideTaskbar", s.hideTaskbar);
+    flag(L"dockMirrorEnds", s.dockMirrorEnds);
     flag(L"genieMinimize", s.genieMinimize);
     flag(L"windowPeek", s.windowPeek);
     flag(L"barDodge", s.barDodge);
@@ -429,6 +430,7 @@ void WriteSystemJson(const json::JsonObject& o, const Settings& s)
     flag(L"stageScrollWrap", s.stageScrollWrap);
     WriteStringArrayJson(o, L"stageExcluded", s.stageExcluded);
     flag(L"hideTaskbar", s.hideTaskbar);
+    flag(L"dockMirrorEnds", s.dockMirrorEnds);
     flag(L"genieMinimize", s.genieMinimize);
     flag(L"windowPeek", s.windowPeek);
     flag(L"barDodge", s.barDodge);

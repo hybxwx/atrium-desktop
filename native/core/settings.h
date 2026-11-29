@@ -93,6 +93,9 @@ struct Settings {
     bool barReserve = true;          // always shown: the bar keeps its strip of the screen, maximized windows end before it (#40, #129)
     bool barFullscreenHide = true;   // always shown: a full-screen app in front (a video, F11) has the screen, the bar goes (#134)
     std::wstring barEdge = L"bottom"; // bottom | top | left | right
+    // [CUSTOM] Mirror the bar along its length: Start/Launchpad move to the far end and the
+    // tray/notification/bin group to the near end, i.e. the two ends swap places.
+    bool dockMirrorEnds = false;
     std::wstring statusStyle = L"ring"; // the status entry: ring (a ring round the Wi-Fi fan) | icons (network, volume, battery)
     std::vector<std::wstring> controlModules{L"stage"}; // the control centre's optional modules, in order (kControlModules)
     // One Dock, summoned at another display's bottom edge, as on macOS.
