@@ -65,6 +65,9 @@ void ReadBarSettingsJson(const json::JsonObject& o, Settings& s)
     num(L"dockOffsetY", s.dockOffsetY);
     num(L"gameTrimInterval", s.gameTrimInterval);
     {
+        double d = s.trimMemoryThreshold; num(L"trimMemoryThreshold", d); s.trimMemoryThreshold = int(d);
+    }
+    {
         double d = s.fpsTier; num(L"fpsTier", d); s.fpsTier = int(d);
     }
     if (o.HasKey(L"gamePowerScheme") && o.GetNamedValue(L"gamePowerScheme").ValueType() == json::JsonValueType::String)
@@ -322,6 +325,7 @@ void WriteBarJson(const json::JsonObject& o, const Settings& s)
     num(L"dockOffsetX", s.dockOffsetX);
     num(L"dockOffsetY", s.dockOffsetY);
     num(L"gameTrimInterval", s.gameTrimInterval);
+    num(L"trimMemoryThreshold", s.trimMemoryThreshold);
     num(L"fpsTier", s.fpsTier);
     str(L"gamePowerScheme", s.gamePowerScheme);
     flag(L"gameMemoryTrim", s.gameMemoryTrim);
@@ -484,6 +488,11 @@ void Settings::Clamp()
     c(dockOffsetX, -2000, 2000, d.dockOffsetX);
     c(dockOffsetY, -2000, 2000, d.dockOffsetY);
     c(gameTrimInterval, 30, 1800, d.gameTrimInterval);
+    {
+        double a = trimMemoryThreshold;
+        c(a, 30, 95, d.trimMemoryThreshold);
+        trimMemoryThreshold = int(a);
+    }
     {
         double a = fpsTier;
         c(a, 0, 2, d.fpsTier);

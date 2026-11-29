@@ -1235,6 +1235,9 @@
   "This edition": "本二改版",
   "Original project": "原版项目",
   "Original project: releases from the original author's repository.": "原版项目：从原作者的仓库获取更新。",
-  "This edition: releases from this fork's own repository.": "本二改版：从这个分支自己的仓库获取更新。"
+  "This edition: releases from this fork's own repository.": "本二改版：从这个分支自己的仓库获取更新。",
+  "Memory usage threshold": "内存占用阈值",
+  "Only clean up above this memory usage": "仅在内存占用超过此值时清理",
+  "When system memory use is under this level, nothing is trimmed — a quiet machine stays quiet. Only when it passes the line does the background give memory back.": "系统内存占用低于该值时不做任何整理，让安静的机器保持安静；只有超过这条线时，后台程序才会交出内存。"
  }
 }

@@ -156,6 +156,9 @@ struct Settings {
     bool perfAuto = false;
     // How often the trim runs, in seconds (30..1800).
     double gameTrimInterval = 120;
+    // [CUSTOM] Only trim when system memory use is at or above this percentage (30..95).
+    // A quiet machine with memory to spare is left alone.
+    int trimMemoryThreshold = 75;
     bool bar = true;                 // the glass bar; off: Windows' own taskbar and banners stay in charge
     bool widgets = true;             // desktop widgets (their layout is widgets.json)
     bool widgetsOnRight = false;     // mirror the logical grid without rewriting widgets.json

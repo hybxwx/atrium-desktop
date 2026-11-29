@@ -154,6 +154,8 @@ internal sealed class BarSettings
     // [CUSTOM] Let the machine decide instead: eco on battery, the performance knobs in a game.
     public bool PerfAuto { get; set; }
     public double GameTrimInterval { get; set; } = 120; // seconds between trims
+    // [CUSTOM] Only trim when system memory use is at or above this percentage (30..95).
+    public int TrimMemoryThreshold { get; set; } = 75;
     public bool HideTaskbar { get; set; } = true;      // the system taskbar is hidden while Atrium runs
     public bool GenieMinimize { get; set; }            // windows minimize into their bar icon with the genie effect
     public bool WindowPeek { get; set; } = true;       // resting on a window's picture in the bar's preview shows that window, the others veiled
@@ -318,6 +320,7 @@ internal sealed class BarSettings
             ["perfTier"] = PerfTier,
             ["perfAuto"] = PerfAuto,
             ["gameTrimInterval"] = GameTrimInterval,
+            ["trimMemoryThreshold"] = TrimMemoryThreshold,
             ["hideTaskbar"] = HideTaskbar,
             ["genieMinimize"] = GenieMinimize,
             ["windowPeek"] = WindowPeek,
@@ -459,6 +462,7 @@ internal sealed class BarSettings
         s.PerfTier = (int)Math.Clamp(Math.Round(Num("perfTier", f.PerfTier)), -1, 3);
         s.PerfAuto = Flag("perfAuto", f.PerfAuto);
         s.GameTrimInterval = Math.Clamp(Num("gameTrimInterval", f.GameTrimInterval), 30, 1800);
+        s.TrimMemoryThreshold = (int)Math.Clamp(Math.Round(Num("trimMemoryThreshold", f.TrimMemoryThreshold)), 30, 95);
         s.HideTaskbar = Flag("hideTaskbar", f.HideTaskbar);
         s.GenieMinimize = Flag("genieMinimize", f.GenieMinimize);
         s.WindowPeek = Flag("windowPeek", f.WindowPeek);
@@ -643,7 +647,7 @@ internal sealed class BarSettings
         GamePowerScheme == o.GamePowerScheme && GameMemoryTrim == o.GameMemoryTrim &&
         GameBoostPriority == o.GameBoostPriority && GameDisableDvr == o.GameDisableDvr &&
         PerfTier == o.PerfTier && PerfAuto == o.PerfAuto &&
-        GameTrimInterval == o.GameTrimInterval &&
+        GameTrimInterval == o.GameTrimInterval && TrimMemoryThreshold == o.TrimMemoryThreshold &&
         HideTaskbar == o.HideTaskbar && GenieMinimize == o.GenieMinimize &&
         WindowPeek == o.WindowPeek && HideBanners == o.HideBanners &&
         RemoteVisible == o.RemoteVisible &&

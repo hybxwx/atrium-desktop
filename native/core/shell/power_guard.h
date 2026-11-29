@@ -46,7 +46,7 @@ public:
     // trim the background's memory and how often (seconds), and whether to raise the game's
     // priority and turn Windows' game recording off for the duration.
     void Configure(const std::wstring& powerSchemeGuid, bool trimMemory, double trimIntervalSeconds,
-                   bool boostPriority, bool disableDvr, bool autoTier);
+                   bool boostPriority, bool disableDvr, bool autoTier, int memoryThreshold);
     void Start();
     void Stop();
 
@@ -60,7 +60,8 @@ private:
     HANDLE thread_ = nullptr;
     std::wstring scheme_;       // the plan to use in a game
     bool trim_ = false;
-    double interval_ = 120.0;
+    double     interval_ = 120.0;
+    int memoryThreshold_ = 75;  // skip the trim while memory use is under this percent
     bool boost_ = false;        // raise the game's process priority while it is in front
     bool dvr_ = false;          // turn Windows' game recording off while a game is in front
     bool autoTier_ = false;     // let the machine decide: battery at rest, mains in a game

@@ -217,6 +217,17 @@ bool WriteDword(const wchar_t* sub, const wchar_t* name, DWORD value)
     return status == ERROR_SUCCESS;
 }
 
+// How much of the physical memory is in use, 0..100. The trim is skipped while the machine
+// has memory to spare, so a quiet desktop stays quiet.
+int MemoryUsePercent()
+{
+    MEMORYSTATUSEX status{};
+    status.dwLength = sizeof(status);
+    if (!GlobalMemoryStatusEx(&status))
+        return 0; // unknown: let the trim run as before rather than disabling it
+    return int(status.dwMemoryLoad);
+}
+
 // Battery power means "away from the wall": following the machine picks the eco tier then.
 bool OnBattery()
 {
@@ -288,11 +299,12 @@ DWORD GameInFrontPid()
 GameKeeper::~GameKeeper() { Stop(); }
 
 void GameKeeper::Configure(const std::wstring& powerSchemeGuid, bool trimMemory, double trimIntervalSeconds,
-                           bool boostPriority, bool disableDvr, bool autoTier)
+                           bool boostPriority, bool disableDvr, bool autoTier, int memoryThreshold)
 {
     scheme_ = powerSchemeGuid;
     trim_ = trimMemory;
     interval_ = std::clamp(trimIntervalSeconds, 30.0, 1800.0);
+    memoryThreshold_ = std::clamp(memoryThreshold, 30, 95);
     boost_ = boostPriority;
     dvr_ = disableDvr;
     autoTier_ = autoTier;
@@ -447,9 +459,12 @@ void GameKeeper::Run()
         // the user is working in. Everything behind it hands its memory back.
         if (trimNow_ && GetTickCount64() - lastTrim >= ULONGLONG(interval_ * 1000.0)) {
             lastTrim = GetTickCount64();
-            if (const DWORD front = ForegroundPid(); front != 0) {
+            const int use = MemoryUsePercent();
+            if (use < memoryThreshold_) {
+                Log(L"memory: skipped, use %d%% is under the %d%% threshold", use, memoryThreshold_);
+            } else if (const DWORD front = ForegroundPid(); front != 0) {
                 const double freed = TrimBackgroundMemory(front);
-                Log(L"memory: freed %.1f MB; the app in front (pid %lu) keeps its own", freed, front);
+                Log(L"memory: freed %.1f MB at %d%% use; the app in front (pid %lu) keeps its own", freed, use, front);
             }
         }
     }
@@ -463,7 +478,8 @@ void ApplyGameKeeperSettings(const Settings& s)
 {
     static GameKeeper keeper;
     static bool announced = false;
-    keeper.Configure(s.gamePowerScheme, s.gameMemoryTrim, s.gameTrimInterval, s.gameBoostPriority, s.gameDisableDvr, s.perfAuto);
+    keeper.Configure(s.gamePowerScheme, s.gameMemoryTrim, s.gameTrimInterval, s.gameBoostPriority, s.gameDisableDvr, s.perfAuto,
+                     s.trimMemoryThreshold);
     keeper.Start();
     if (!announced) {
         announced = true;

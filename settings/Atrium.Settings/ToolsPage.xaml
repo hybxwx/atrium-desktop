@@ -5,20 +5,11 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Atrium.Settings">
 
-    <StackPanel x:Name="RootStack" Spacing="20">
-        <!-- Two levels: games and everyday tools are different jobs, so they get separate shelves. -->
-        <local:SegmentTrack HorizontalAlignment="Left">
-            <RadioButton x:Name="TabGames" GroupName="toolTab" Content="Game tools" Tag="games"
-                         Style="{StaticResource SegmentStyle}" IsChecked="True" Checked="OnTabChecked" />
-            <RadioButton x:Name="TabDaily" GroupName="toolTab" Content="Everyday tools" Tag="daily"
-                         Style="{StaticResource SegmentStyle}" Checked="OnTabChecked" />
-        </local:SegmentTrack>
+    <!-- A second-level menu: each group is a shelf that starts folded and opens on tap. -->
+    <StackPanel x:Name="RootStack" Spacing="14">
 
-        <!-- ==== Games ==== -->
-        <StackPanel x:Name="GameShelf" Spacing="28">
-            <!-- Performance tier: a real preset across five knobs, with a table so the four steps are clear. -->
-            <StackPanel>
-                <TextBlock Text="Gaming" Style="{StaticResource SectionStyle}" />
+        <local:FoldSection x:Name="FoldGames" Header="Game tools" Badge="6">
+            <local:FoldSection.Body>
                 <StackPanel Spacing="12">
                     <Border Style="{StaticResource TileStyle}">
                         <StackPanel Spacing="12">
@@ -33,7 +24,6 @@
                                 <RadioButton x:Name="TierBeast" GroupName="tier" Content="Beast" Tag="3"
                                              Style="{StaticResource SegmentStyle}" Checked="OnTierChecked" />
                             </local:SegmentTrack>
-                            <!-- What each tier really does, in one glance. -->
                             <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
                                     CornerRadius="8" Padding="12,10" HorizontalAlignment="Stretch">
                                 <Grid x:Name="TierTable" HorizontalAlignment="Stretch">
@@ -88,13 +78,11 @@
                         </StackPanel>
                     </Border>
                 </StackPanel>
-            </StackPanel>
-        </StackPanel>
+            </local:FoldSection.Body>
+        </local:FoldSection>
 
-        <!-- ==== Everyday tools ==== -->
-        <StackPanel x:Name="DailyShelf" Spacing="28" Visibility="Collapsed">
-            <StackPanel>
-                <TextBlock Text="Memory" Style="{StaticResource SectionStyle}" />
+        <local:FoldSection x:Name="FoldMemory" Header="Memory" Badge="3">
+            <local:FoldSection.Body>
                 <StackPanel Spacing="12">
                     <local:ToggleTile x:Name="TrimSwitch" Title="Free memory for the app in front" SwitchName="Free memory for the app in front"
                                       Toggled="OnTrimToggled"
@@ -113,11 +101,20 @@
                             <TextBlock x:Name="TrimStatus" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
                         </StackPanel>
                     </Border>
+                    <Border Style="{StaticResource TileStyle}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Only clean up above this memory usage" Style="{StaticResource RowTitleStyle}" />
+                            <local:SliderTile x:Name="TrimThreshold" />
+                            <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
+                                       Text="When system memory use is under this level, nothing is trimmed — a quiet machine stays quiet. Only when it passes the line does the background give memory back." />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-            </StackPanel>
+            </local:FoldSection.Body>
+        </local:FoldSection>
 
-            <StackPanel>
-                <TextBlock Text="Repair" Style="{StaticResource SectionStyle}" />
+        <local:FoldSection x:Name="FoldRepair" Header="Repair" Badge="1">
+            <local:FoldSection.Body>
                 <Border Style="{StaticResource TileStyle}">
                     <StackPanel Spacing="10">
                         <TextBlock Text="Windows taskbar" Style="{StaticResource RowTitleStyle}" />
@@ -126,10 +123,11 @@
                         <Button x:Name="FixTaskbarButton" Content="Bring the taskbar back" Click="OnFixTaskbar" />
                     </StackPanel>
                 </Border>
-            </StackPanel>
+            </local:FoldSection.Body>
+        </local:FoldSection>
 
-            <StackPanel>
-                <TextBlock Text="Uninstall" Style="{StaticResource SectionStyle}" />
+        <local:FoldSection x:Name="FoldUninstall" Header="Uninstall" Badge="1">
+            <local:FoldSection.Body>
                 <Border Style="{StaticResource TileStyle}">
                     <StackPanel Spacing="10">
                         <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
@@ -138,7 +136,7 @@
                         <TextBlock x:Name="UninstallStatus" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
-            </StackPanel>
-        </StackPanel>
+            </local:FoldSection.Body>
+        </local:FoldSection>
     </StackPanel>
 </UserControl>

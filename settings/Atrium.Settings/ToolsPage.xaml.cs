@@ -17,17 +17,15 @@ public sealed partial class ToolsPage : UserControl
     {
         InitializeComponent();
         BuildTierTable();
+        TrimThreshold.Configure(Loc.T("Memory usage threshold"), 30, 95, 1, "%");
+        TrimThreshold.UserValueChanged += v =>
+        {
+            if (_populating || _isLoading?.Invoke() != false || _settings == null) return;
+            Apply(s => s.TrimMemoryThreshold = (int)Math.Round(v));
+        };
     }
 
     internal Panel Sections => RootStack;
-
-    // ---- Two levels: games on one shelf, everyday tools on the other ----
-    private void OnTabChecked(object sender, RoutedEventArgs e)
-    {
-        bool games = TabGames.IsChecked == true;
-        GameShelf.Visibility = games ? Visibility.Visible : Visibility.Collapsed;
-        DailyShelf.Visibility = games ? Visibility.Collapsed : Visibility.Visible;
-    }
 
     // A compact table of what each tier actually changes. The four steps used to differ by one
     // switch at a time, which read as "four names for the same thing"; showing all five knobs
@@ -110,11 +108,10 @@ public sealed partial class ToolsPage : UserControl
         AutoSwitch.IsOn = s.PerfAuto;
         _populating = true;
         (s.PerfTier switch { 0 => TierEco, 2 => TierPerformance, 3 => TierBeast, _ => TierBalanced }).IsChecked = true;
-        _populating = false;
-        HighlightTier(s.PerfTier);
         BoostSwitch.IsOn = s.GameBoostPriority;
         DvrSwitch.IsOn = s.GameDisableDvr;
         TrimSwitch.IsOn = s.GameMemoryTrim;
+        TrimThreshold.SetValue(s.TrimMemoryThreshold); // fires ValueChanged: keep it under the guard
         TrimIntervalPicker.SelectedIndex = s.GameTrimInterval switch
         {
             <= 60 => 0,
@@ -124,6 +121,8 @@ public sealed partial class ToolsPage : UserControl
             _ => 4,
         };
         TrimIntervalPicker.IsEnabled = s.GameMemoryTrim;
+        _populating = false;
+        HighlightTier(s.PerfTier);
         TrimStatus.Text = s.GameMemoryTrim
             ? Loc.T("On: the app in front keeps its memory, the ones behind it hand theirs back.")
             : Loc.T("Off: nothing is freed.");
