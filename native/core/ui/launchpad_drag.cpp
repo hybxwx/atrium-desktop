@@ -9,6 +9,7 @@
 #include <algorithm>
 #include <cmath>
 #include <cwctype>
+#include <initializer_list>
 #include <unordered_map>
 
 namespace atrium {
@@ -521,44 +522,68 @@ void Launchpad::ToggleUninstall()
 // Group apps that share a leading word (e.g. every "SOLIDWORKS ..." tile) into folders. Only
 // plain tiles are considered: existing folders and the built-in groups are left alone. Folders
 // with a single member are not created — there must be at least two to be worth grouping.
+namespace {
+
+// [CUSTOM] Categories for auto-classify. Each entry: the folder name (already localised at use)
+// and the keywords looked for in an app's name or install path, lower-cased. The first matching
+// category wins, so put the more specific ones first.
+struct ClassifyRule {
+    const wchar_t* label;   // literal, safe to pass to Tr() (which may return the pointer itself)
+    std::initializer_list<const wchar_t*> words;
+};
+const ClassifyRule kClassifyRules[] = {
+    {L"Tencent apps",   {L"tencent", L"wechat", L"weixin", L"\u5fae\u4fe1", L"qq", L"\u817e\u8baf", L"tim"}},
+    {L"ByteDance apps", {L"bytedance", L"douyin", L"\u6296\u97f3", L"capcut", L"\u526a\u6620", L"jianying"}},
+    {L"Game platforms", {L"steam", L"wegame", L"epic", L"battle.net", L"blizzard", L"riot", L"ubisoft", L"origin", L"gog", L"\u6e38\u620f"}},
+    {L"Office apps",    {L"microsoft", L"office", L"excel", L"word", L"powerpoint", L"outlook", L"onedrive", L"teams", L"edge"}},
+    {L"Adobe apps",     {L"adobe", L"photoshop", L"illustrator", L"premiere", L"after effects", L"acrobat"}},
+    {L"Browsers",       {L"chrome", L"firefox", L"brave", L"opera", L"\u6d4f\u89c8\u5668", L"browser"}},
+    {L"Utilities",      {L"7-zip", L"winrar", L"notepad", L"vlc", L"teamviewer", L"anydesk", L"\u5de5\u5177"}},
+};
+
+std::wstring LowerCopy(std::wstring s)
+{
+    for (wchar_t& ch : s)
+        ch = std::towlower(ch);
+    return s;
+}
+
+} // namespace
+
 void Launchpad::ClassifyByPrefix()
 {
-    std::wstring opening = openFolder_;
-    if (!opening.empty()) {
+    if (!openFolder_.empty())
         ShowFolder({}); // classify works on the root sheet
-        opening.clear();
-    }
-    if (query_.empty() == false) {
+    if (!query_.empty()) {
         query_.clear();
         Filter();
     }
-    // The root tiles only. Skip folders (custom + built-in) and anything already grouped.
-    std::map<std::wstring, std::vector<std::wstring>> byPrefix;
+    // Group the root tiles that are not already in a folder. A tile matches a category when its
+    // display name or its install path contains one of that category's keywords.
+    std::map<std::wstring, std::pair<const wchar_t*, std::vector<std::wstring>>> byGroup;
     for (const CatalogApp& a : tiles_) {
         if (IsCustomFolder(a.id) || a.id == kFolderId || a.id == kMicrosoftFolderId || FolderApps(a.id) != nullptr)
             continue;
-        std::wstring name = a.name;
-        std::wstring first;
-        for (wchar_t ch : name) {
-            if (ch == L' ' || ch == L'\u00A0' || ch == L'-' || ch == L'\u2013') {
-                if (!first.empty())
-                    break;
-                continue;
+        const std::wstring hay = LowerCopy(a.name + L" " + a.target + L" " + a.id);
+        for (const ClassifyRule& rule : kClassifyRules) {
+            bool hit = false;
+            for (const wchar_t* word : rule.words)
+                if (!word[0] || hay.find(LowerCopy(word)) != std::wstring::npos) { hit = true; break; }
+            if (hit) {
+                auto& entry = byGroup[rule.label];
+                entry.first = rule.label;
+                entry.second.push_back(a.id);
+                break;
             }
-            first += ch;
         }
-        if (first.size() < 2)
-            continue;
-        std::wstring key;
-        for (wchar_t ch : first)
-            key += std::towlower(ch);
-        byPrefix[key].push_back(a.id);
     }
     int made = 0;
-    for (auto& [key, ids] : byPrefix) {
+    for (auto& [label, group] : byGroup) {
+        const wchar_t* labelPtr = group.first;
+        auto& ids = group.second;
         if (ids.size() < 2)
             continue;
-        // Do not re-group apps that already live in one of our folders.
+        // Leave out apps already grouped by the user.
         std::vector<std::wstring> fresh;
         for (const std::wstring& id : ids) {
             bool inFolder = false;
@@ -569,12 +594,7 @@ void Launchpad::ClassifyByPrefix()
         }
         if (fresh.size() < 2)
             continue;
-        // Name the folder after the first app's leading word, as spelled (not lower-cased).
-        std::wstring label;
-        for (const CatalogApp& a : tiles_)
-            if (a.id == fresh.front())
-                for (wchar_t ch : a.name) { if (ch == L' ' || ch == L'-') break; label += ch; }
-        LaunchpadFolder folder{layout_.NewFolderId(), label.empty() ? key : label, {}};
+        LaunchpadFolder folder{layout_.NewFolderId(), Tr(labelPtr), {}};
         folder.apps = std::move(fresh);
         for (const std::wstring& id : folder.apps)
             std::erase(layout_.order, id);

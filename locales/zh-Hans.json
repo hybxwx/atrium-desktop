@@ -1269,6 +1269,13 @@
   "An entry on the taskbar keeps the text you copy. Click it to see the latest snippets; click one to paste it back.": "任务栏上增加一个入口，保存你复制过的文字。点开查看最近的记录，再点其中一条即可粘贴回来。",
   "Keep at most": "最多保留",
   "Clipboard": "剪贴板",
-  "Nothing copied yet": "还没有复制过内容"
+  "Nothing copied yet": "还没有复制过内容",
+  "Tencent apps": "腾讯应用",
+  "ByteDance apps": "字节跳动应用",
+  "Game platforms": "游戏平台",
+  "Office apps": "办公软件",
+  "Adobe apps": "Adobe 应用",
+  "Browsers": "浏览器",
+  "Utilities": "实用工具"
  }
 }
