@@ -441,6 +441,11 @@ public sealed partial class MainWindow : Window, IDisposable
         VisibleOptions.Visibility = CurrentSettings.AutoHide == "never" ? Visibility.Visible : Visibility.Collapsed;
         (CurrentSettings.BarEdge switch { "top" => EdgeTop, "left" => EdgeLeft, "right" => EdgeRight, _ => EdgeBottom }).IsChecked = true;
         DockMirrorSwitch.IsOn = CurrentSettings.DockMirrorEnds;
+        // This tile sits next to a lazily-filled row; translate it explicitly so it never
+        // appears in English inside a Chinese window if the visual-tree pass missed it.
+        DockMirrorSwitch.Title = Loc.T("Swap the bar's ends");
+        DockMirrorSwitch.SwitchName = Loc.T("Swap the bar's ends");
+        DockMirrorSwitch.Note = Loc.T("Put Start and Launchpad at the far end, and the tray, notification and bin at the near end — the two ends trade places.");
         LoadDisplayControls();
         (CurrentSettings.TextColor switch { "light" => TextLight, "dark" => TextDark, _ => TextAuto }).IsChecked = true;
         UpdateGallery();
