@@ -8,6 +8,12 @@ if os.path.isdir(dst):
 shutil.copytree(r"C:\atrium_src\dist-publish\Settings", dst)
 # Always take the freshly built core exe, otherwise a core-only change never reaches the package.
 shutil.copy2(r"C:\atrium_src\native\build\win-x64-ninja\Atrium.exe", os.path.join(S, "Atrium.exe"))
+# Same for locales: translations are edited in the source tree, so a stale staging copy would
+# ship old words (e.g. "About" -> "约") no matter how many times the settings DLL is rebuilt.
+loc = os.path.join(S, "locales")
+if os.path.isdir(loc):
+    shutil.rmtree(loc)
+shutil.copytree(r"C:\atrium_src\locales", loc)
 
 def sha(p):
     h = hashlib.sha256()
