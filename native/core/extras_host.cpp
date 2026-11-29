@@ -209,6 +209,10 @@ void ExtrasHost::Click(Bar& bar, const std::wstring& key, RECT entry)
         RECT barRect = bar.BarRect();
         GetMonitorInfoW(MonitorFromRect(&barRect, MONITOR_DEFAULTTONEAREST), &mi);
         launchpad_.Open(mi.rcWork, bar.PreviousForeground());
+    } else if (key == L"#clipboard") {
+        if (onClipboard)
+            onClipboard(entry, bar.BarRect());
+        return;
     } else if (key == L"#trash") {
         // The bin opens the uninstaller. A bin that only holds files is the Recycle Bin, and
         // Windows already has one; taking a program out along with what it leaves behind is the

@@ -1263,6 +1263,12 @@
   "Auto: when a game starts, a Windows built-in plan is raised to the fastest one this PC has; a power plan you tuned yourself is never changed.": "自动识别：游戏开始时，若当前是 Windows 自带电源计划，就切到本机最快的一档；如果是你自己调过的计划，则完全不动。",
   "Windows kept on stage": "台上保留的窗口数",
   "One at a time": "一次一个",
-  "How many windows stay open on the stage at once. New ones come up without Shift; the least recently used goes back to the strip.": "台前调度中同时保持打开的窗口数量。新窗口无需按 Shift 即可上台；超过这个数时，最久没用的窗口会自动收回侧边条。"
+  "How many windows stay open on the stage at once. New ones come up without Shift; the least recently used goes back to the strip.": "台前调度中同时保持打开的窗口数量。新窗口无需按 Shift 即可上台；超过这个数时，最久没用的窗口会自动收回侧边条。",
+  "Clipboard history": "剪贴板历史",
+  "Show clipboard history on the taskbar": "在任务栏显示剪贴板历史",
+  "An entry on the taskbar keeps the text you copy. Click it to see the latest snippets; click one to paste it back.": "任务栏上增加一个入口，保存你复制过的文字。点开查看最近的记录，再点其中一条即可粘贴回来。",
+  "Keep at most": "最多保留",
+  "Clipboard": "剪贴板",
+  "Nothing copied yet": "还没有复制过内容"
  }
 }

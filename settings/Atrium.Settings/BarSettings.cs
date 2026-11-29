@@ -69,6 +69,8 @@ internal sealed class BarSettings
     public string NowPlayingRhythm { get; set; } = "live"; // live | loop
     public string NowPlayingAppMode { get; set; } = "all";   // all | allow | block
     public List<string> NowPlayingApps { get; set; } = [];
+    public bool ShowClipboard { get; set; } = true;       // [CUSTOM] clipboard-history entry on the dock
+    public int ClipboardLimit { get; set; } = 10;         // [CUSTOM] how many snippets to keep (1..50)
     public bool ShowFolderStacks { get; set; }
     public string FolderStackLayout { get; set; } = "fan";   // fan | column
     public int FolderStackMax { get; set; } = 8;
@@ -263,6 +265,8 @@ internal sealed class BarSettings
             ["nowPlayingMotion"] = NowPlayingMotion,
             ["nowPlayingRhythm"] = NowPlayingRhythm,
             ["nowPlayingAppMode"] = NowPlayingAppMode,
+            ["showClipboard"] = ShowClipboard,
+            ["clipboardLimit"] = ClipboardLimit,
             ["showFolderStacks"] = ShowFolderStacks,
             ["folderStackLayout"] = FolderStackLayout,
             ["folderStackMax"] = (double)FolderStackMax, // as the other numbers: read back as a double in memory too
@@ -607,6 +611,9 @@ internal sealed class BarSettings
         string appMode = Str("nowPlayingAppMode", f.NowPlayingAppMode);
         s.NowPlayingAppMode = appMode is "allow" or "block" ? appMode : "all";
         s.NowPlayingApps = ReadStringArray(o, "nowPlayingApps", f.NowPlayingApps, 64);
+        s.ShowClipboard = Flag("showClipboard", f.ShowClipboard);
+        double rawClip = o?["clipboardLimit"] is JsonValue cv && cv.TryGetValue(out double cl) && double.IsFinite(cl) ? cl : f.ClipboardLimit;
+        s.ClipboardLimit = (int)Math.Round(Math.Clamp(rawClip, 1, 50), MidpointRounding.AwayFromZero);
         s.ShowFolderStacks = Flag("showFolderStacks", f.ShowFolderStacks);
         string stackLayout = Str("folderStackLayout", f.FolderStackLayout);
         s.FolderStackLayout = stackLayout == "column" ? "column" : "fan";
@@ -630,7 +637,7 @@ internal sealed class BarSettings
         ShowNowPlaying == o.ShowNowPlaying &&
         NowPlayingShowPaused == o.NowPlayingShowPaused && NowPlayingMotion == o.NowPlayingMotion && NowPlayingRhythm == o.NowPlayingRhythm &&
         NowPlayingAppMode == o.NowPlayingAppMode && NowPlayingApps.SequenceEqual(o.NowPlayingApps, StringComparer.OrdinalIgnoreCase) &&
-        ShowFolderStacks == o.ShowFolderStacks &&
+        ShowClipboard == o.ShowClipboard && ClipboardLimit == o.ClipboardLimit && ShowFolderStacks == o.ShowFolderStacks &&
         FolderStackLayout == o.FolderStackLayout && FolderStackMax == o.FolderStackMax &&
         FolderStacks.SequenceEqual(o.FolderStacks, StringComparer.OrdinalIgnoreCase) &&
         FolderStackFiles.SequenceEqual(o.FolderStackFiles, StringComparer.OrdinalIgnoreCase) &&

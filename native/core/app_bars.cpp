@@ -1,5 +1,7 @@
 #include "app_launch.h"
 #include "app_runtime.h"
+#include "shell/clipboard_history.h"
+#include "shell/clipboard_panel.h"
 #include "shell/uninstall_request.h"
 #include "shell/uninstall_target.h"
 
@@ -238,6 +240,10 @@ void ApplySettings(const Settings& s)
     g_app.start->SetRadius(radius), g_app.trayPanel->SetRadius(radius), g_app.extras->Apply(s, radius);
     g_app.control->SetRadius(radius), g_app.control->SetBarHeight(float(s.height));
     g_app.calendar->SetRadius(radius), g_app.calendar->SetBarHeight(float(s.height));
+    if (g_app.clipboard && g_app.clipboardPanel) {
+        g_app.clipboard->SetLimit(s.clipboardLimit);
+        g_app.clipboardPanel->SetRadius(radius), g_app.clipboardPanel->SetBarHeight(float(s.height));
+    }
     g_app.start->SetBarHeight(float(s.height)), g_app.start->SetShowTray(s.startTray), g_app.start->SetShowStatus(s.startStatus);
     g_app.start->SetCentered(s.startCentered), g_app.start->SetPreferredSize(s.startSize), g_app.start->SetPreferredIcon(s.startIcon);
     g_app.notes->SetRadius(radius), g_app.notes->SetOptions(s.notifyTimeout, s.notifyHideBody, s.notifyPlacement, s.notifyFullscreen, s.notifyAlways);
@@ -258,7 +264,7 @@ void ApplySettings(const Settings& s)
 // A popup of the bar's is open: the notification cards keep clear of it.
 bool BarPopupOpen()
 {
-    return g_app.start->Visible() || g_app.trayPanel->Visible() || g_app.control->Visible() || g_app.calendar->Visible() || g_app.extras->AnyPopupVisible();
+    return g_app.start->Visible() || g_app.trayPanel->Visible() || g_app.control->Visible() || g_app.calendar->Visible() || (g_app.clipboardPanel && g_app.clipboardPanel->Visible()) || g_app.extras->AnyPopupVisible();
 }
 
 void CloseBarPopups()
@@ -268,6 +274,8 @@ void CloseBarPopups()
     g_app.trayPanel->Close();
     g_app.control->Close();
     g_app.calendar->Close();
+    if (g_app.clipboardPanel)
+        g_app.clipboardPanel->Close();
     g_app.menu->Close();
     g_app.preview->Close();
     if (g_app.notes->CenterVisible())

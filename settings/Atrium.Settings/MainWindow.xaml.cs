@@ -446,6 +446,11 @@ public sealed partial class MainWindow : Window, IDisposable
         DockMirrorSwitch.Title = Loc.T("Swap the bar's ends");
         DockMirrorSwitch.SwitchName = Loc.T("Swap the bar's ends");
         DockMirrorSwitch.Note = Loc.T("Put Start and Launchpad at the far end, and the tray, notification and bin at the near end — the two ends trade places.");
+        ClipboardSwitch.IsOn = CurrentSettings.ShowClipboard;
+        ClipboardSwitch.Title = Loc.T("Clipboard history");
+        ClipboardSwitch.SwitchName = Loc.T("Show clipboard history on the taskbar");
+        ClipboardSwitch.Note = Loc.T("An entry on the taskbar keeps the text you copy. Click it to see the latest snippets; click one to paste it back.");
+        (CurrentSettings.ClipboardLimit switch { 5 => ClipKeep5, 20 => ClipKeep20, _ => ClipKeep10 }).IsChecked = true;
         LoadDisplayControls();
         (CurrentSettings.TextColor switch { "light" => TextLight, "dark" => TextDark, _ => TextAuto }).IsChecked = true;
         UpdateGallery();
@@ -600,6 +605,19 @@ public sealed partial class MainWindow : Window, IDisposable
     {
         if (_loading) return;
         Set(x => x.DockMirrorEnds = DockMirrorSwitch.IsOn);
+    }
+
+    // [CUSTOM] Clipboard-history entry and its retained-snippet count.
+    private void OnClipboardToggled(object s, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        Set(x => x.ShowClipboard = ClipboardSwitch.IsOn);
+    }
+
+    private void OnClipKeepChecked(object s, RoutedEventArgs e)
+    {
+        if (_loading || s is not RadioButton { Tag: string tag } || !int.TryParse(tag, out int n)) return;
+        Set(x => x.ClipboardLimit = n);
     }
 
     private void OnBarEdgeChecked(object s, RoutedEventArgs e)

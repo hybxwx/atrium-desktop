@@ -62,7 +62,7 @@ void Bar::ClickEntry(const std::wstring& key)
     for (auto [k, f] : {std::pair{kClockKey, &onClockClick}, {kDesktopKey, &onDesktopClick}, {kImeKey, &onImeClick}})
         if (key == k && *f)
             (*f)();
-    if ((key == kLaunchpadKey || key == kMusicKey || key == kStacksKey || key == kTrashKey) && onExtraClick)
+    if ((key == kLaunchpadKey || key == kMusicKey || key == kStacksKey || key == kTrashKey || key == kClipboardKey) && onExtraClick)
         onExtraClick(key, anchor);
 }
 
@@ -136,7 +136,7 @@ std::wstring Bar::TooltipText(const std::wstring& key) const
 }
 // The right-hand group on the scene: each entry a plate (the status entry and Show Desktop as wide as
 // they are), its hit cell splitting the gaps; the last one reaches to the bar's very end.
-void Bar::PlaceRight(BarScene& scene, const std::array<RightEntry, 9>& right, const EntryMetrics& m, float timePx, float datePx)
+void Bar::PlaceRight(BarScene& scene, const std::array<RightEntry, 10>& right, const EntryMetrics& m, float timePx, float datePx)
 {
     const RightEntry* last = nullptr;
     for (const auto& e : right)

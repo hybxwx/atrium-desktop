@@ -27,6 +27,8 @@ class Bar;
 class CalendarPanel;
 class ControlCenter;
 class DesktopAgentClient;
+class ClipboardHistory;
+class ClipboardPanel;
 class DesktopWidgets;
 class ExtrasHost;
 class FeishuSource;
@@ -109,6 +111,8 @@ struct AppState {
         std::wstring key;
     } remoteDragOver;
     std::unique_ptr<ExtrasHost> extras; // Launchpad, the now-playing entry, the folder stack
+    std::unique_ptr<ClipboardHistory> clipboard; // [CUSTOM] clipboard history
+    std::unique_ptr<ClipboardPanel> clipboardPanel;
     std::unique_ptr<ControlCenter> control;
     std::unique_ptr<CalendarPanel> calendar;
     std::unique_ptr<DesktopWidgets> widgets;

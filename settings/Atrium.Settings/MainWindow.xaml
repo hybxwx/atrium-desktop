@@ -499,6 +499,20 @@
                                 <local:ToggleTile x:Name="DockMirrorSwitch" Title="Swap the bar's ends"
                                                   SwitchName="Swap the bar's ends" Toggled="OnDockMirrorToggled"
                                                   Note="Put Start and Launchpad at the far end, and the tray, notification and bin at the near end — the two ends trade places." />
+                                <local:ToggleTile x:Name="ClipboardSwitch" Title="Clipboard history"
+                                                  SwitchName="Show clipboard history on the taskbar" Toggled="OnClipboardToggled"
+                                                  Note="An entry on the taskbar keeps the text you copy. Click it to see the latest snippets; click one to paste it back." />
+                                <StackPanel Style="{StaticResource FlatRowStyle}">
+                                    <TextBlock Text="Keep at most" Style="{StaticResource RowTitleStyle}" />
+                                    <local:SegmentTrack>
+                                        <RadioButton x:Name="ClipKeep5" GroupName="clipkeep" Content="5" Tag="5"
+                                                     Style="{StaticResource SegmentStyle}" Checked="OnClipKeepChecked" />
+                                        <RadioButton x:Name="ClipKeep10" GroupName="clipkeep" Content="10" Tag="10"
+                                                     Style="{StaticResource SegmentStyle}" Checked="OnClipKeepChecked" />
+                                        <RadioButton x:Name="ClipKeep20" GroupName="clipkeep" Content="20" Tag="20"
+                                                     Style="{StaticResource SegmentStyle}" Checked="OnClipKeepChecked" />
+                                    </local:SegmentTrack>
+                                </StackPanel>
                             </StackPanel>
                             <StackPanel>
                                 <Grid>

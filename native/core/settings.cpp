@@ -103,6 +103,10 @@ void ReadBarSettingsJson(const json::JsonObject& o, Settings& s)
     flag(L"showNotifications", s.showNotifications);
     flag(L"showDesktop", s.showDesktop);
     flag(L"showTrash", s.showTrash);
+    flag(L"showClipboard", s.showClipboard);
+    {
+        double d = s.clipboardLimit; num(L"clipboardLimit", d); s.clipboardLimit = int(d);
+    }
     flag(L"autoWidth", s.autoWidth);
     flag(L"showRunning", s.showRunning);
     num(L"notifyTimeout", s.notifyTimeout);
@@ -354,6 +358,8 @@ void WriteBarJson(const json::JsonObject& o, const Settings& s)
     flag(L"showNotifications", s.showNotifications);
     flag(L"showDesktop", s.showDesktop);
     flag(L"showTrash", s.showTrash);
+    flag(L"showClipboard", s.showClipboard);
+    num(L"clipboardLimit", s.clipboardLimit);
     flag(L"autoWidth", s.autoWidth);
     flag(L"showRunning", s.showRunning);
 }
@@ -507,6 +513,11 @@ void Settings::Clamp()
         double a = stageMaxWindows;
         c(a, 0, 8, d.stageMaxWindows);
         stageMaxWindows = int(a);
+    }
+    {
+        double a = clipboardLimit;
+        c(a, 1, 50, d.clipboardLimit);
+        clipboardLimit = int(a);
     }
     {
         double t = perfTier;

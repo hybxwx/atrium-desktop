@@ -17,6 +17,8 @@
 #include "resource.h"
 #include "settings_server.h"
 #include "shell/app_catalog.h"
+#include "shell/clipboard_history.h"
+#include "shell/clipboard_panel.h"
 #include "shell/desktop_agent_client.h"
 #include "shell/feishu_source.h"
 #include "shell/jump_list.h"
@@ -117,6 +119,19 @@ void MakeExtras(HINSTANCE instance)
     g_app.extras = std::make_unique<ExtrasHost>(instance, *g_app.catalog, [](const std::function<void(Bar&)>& each) { ForBars(each); });
     g_app.extras->onPanelsChanged = [] { g_app.notes->PanelsChanged(); };
     g_app.extras->onOpenSettings = [](const wchar_t* page) { OpenSettings(page); };
+    // [CUSTOM] Clipboard history behind the dock's clipboard entry.
+    g_app.clipboard = std::make_unique<ClipboardHistory>(instance);
+    g_app.clipboardPanel = std::make_unique<ClipboardPanel>(instance, *g_app.clipboard);
+    g_app.clipboard->onChanged = [] { if (g_app.clipboardPanel && g_app.clipboardPanel->Visible()) g_app.clipboardPanel->Refresh(); };
+    g_app.extras->onClipboard = [](RECT anchor, RECT bar) {
+        if (!g_app.clipboardPanel)
+            return;
+        if (g_app.clipboardPanel->Visible()) {
+            g_app.clipboardPanel->Close();
+            return;
+        }
+        g_app.clipboardPanel->Open(anchor, bar);
+    };
     g_app.extras->SetAppMenu(ShowCatalogMenu, g_app.menu.get());
     // [CUSTOM] Launchpad icons can be dragged onto the dock's bin to uninstall, like the dock's own.
     g_app.extras->SetUninstallDrop(

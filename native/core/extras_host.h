@@ -47,6 +47,7 @@ public:
 
     std::function<void()> onPanelsChanged;                   // a popup opened (the notification cards step aside)
     std::function<void(const wchar_t* page)> onOpenSettings; // the empty stack's button
+    std::function<void(RECT anchor, RECT bar)> onClipboard;  // [CUSTOM] the dock's clipboard-history entry
     void SetAppMenu(decltype(Launchpad::onAppMenu) menu, GlassMenu* popup = nullptr)
     {
         launchpad_.onAppMenu = std::move(menu);
