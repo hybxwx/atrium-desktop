@@ -214,10 +214,6 @@ void ExtrasHost::Click(Bar& bar, const std::wstring& key, RECT entry)
         if (onClipboard)
             onClipboard(entry, bar.BarRect());
         return;
-    } else if (key == L"#trash") {
-        // The bin opens the Windows Recycle Bin; dropping files on the icon still recycles them.
-        ShellExecuteW(nullptr, L"open", L"shell:RecycleBinFolder", nullptr, nullptr, SW_SHOWNORMAL);
-        return;
     } else if (key == L"#music") {
         if (sameBar && (card_.Visible() || JustClosed(card_, sameBar))) {
             card_.Close();

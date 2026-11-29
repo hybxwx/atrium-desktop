@@ -392,9 +392,8 @@ void Bar::BuildLayoutScene(const RelayoutTarget& target, const LayoutMetrics& m)
         else { cursor -= width; left = cursor; cursor -= m.gap; }
         return left;
     };
-    std::array<RightEntry, 10> right{{{kDesktopKey, m.deskW, L"", m.showDesktop},
+    std::array<RightEntry, 9> right{{{kDesktopKey, m.deskW, L"", m.showDesktop},
                                      {kClipboardKey, m.plate, L"\uE77F", m.showClipboard},
-                                     {kTrashKey, m.plate, L"\uE74D", m.showTrash},
                                      {kNotifyKey, m.plate, dnd_ ? L"\uE7ED" : L"\uEA8F", m.showNotifications},
                                      {kClockKey, m.clockW, L"", m.clockW != 0},
                                      {kMusicKey, m.plate, L"", m.showMusic},

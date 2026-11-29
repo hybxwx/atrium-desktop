@@ -62,7 +62,7 @@ struct Settings {
     bool showStatus = true;
     bool showNotifications = true;
     bool showDesktop = false;        // the Show Desktop slot at the bar's right end
-    bool showTrash = true;           // [CUSTOM] the bin at the bar's right end: drop files on it to delete them
+    bool showTrash = false;          // the dock's bin was removed at the user's request; kept for old settings files
     bool showClipboard = true;       // [CUSTOM] the clipboard-history entry next to the bin
     int clipboardLimit = 10;         // [CUSTOM] how many snippets the clipboard history keeps (1..50)
     bool showRunning = true;

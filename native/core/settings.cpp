@@ -516,6 +516,7 @@ void Settings::Clamp()
         c(a, 1, 5, d.stageMaxWindows);
         stageMaxWindows = int(a);
     }
+    showTrash = false; // the dock's bin was removed: ignore the value left in old settings files
     {
         double a = clipboardLimit;
         c(a, 1, 50, d.clipboardLimit);
