@@ -208,7 +208,10 @@ void Notifications::LayoutAnchored(Mode mode, View& v, size_t shownCount)
     v.scrollTarget = std::clamp(v.scrollTarget, 0.f, std::max(0.f, v.contentH - v.viewH));
     v.scroll = std::clamp(v.scroll, 0.f, std::max(0.f, v.contentH - v.viewH));
     const int w = int(std::lround(kW * s)), h = int(std::lround((v.viewH + pill) * s));
-    int left = std::clamp(int(bar.right), int(wa.left) + margin + w, int(wa.right) - margin) - w;
+    // Anchor to the bell's right edge, not the whole bar's: with a centred dock the bar's right
+    // edge can be far from the bell, leaving the cards floating off at the screen's right side.
+    const RECT anchor = (bellRect && bell.right > bell.left) ? bell : bar;
+    int left = std::clamp(int(anchor.right), int(wa.left) + margin + w, int(wa.right) - margin) - w;
     if (barEdge_ == BarEdge::Left)
         left = std::min(int(wa.right) - margin - w, int(bar.right) + gap);
     else if (barEdge_ == BarEdge::Right)
