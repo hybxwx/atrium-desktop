@@ -161,7 +161,7 @@ internal sealed class BarSettings
     public bool HideTaskbar { get; set; } = true;      // the system taskbar is hidden while Atrium runs
     public bool GenieMinimize { get; set; }            // windows minimize into their bar icon with the genie effect
     public bool WindowPeek { get; set; } = true;       // resting on a window's picture in the bar's preview shows that window, the others veiled
-    public bool HideBanners { get; set; }              // Do Not Disturb: no system banners, notifications still become cards
+    public bool HideBanners { get; set; } = true;      // [CUSTOM] default: no Windows banners, notices stay as Atrium cards
     public bool RemoteVisible { get; set; }            // remote-control apps see Atrium; the glass shows the wallpaper
     public bool WinKeyStart { get; set; }              // the Windows key alone opens Atrium's start menu
     public bool WinNumbers { get; set; }               // Win + 1..9, 0 open the bar's apps

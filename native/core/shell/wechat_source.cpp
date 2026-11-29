@@ -262,9 +262,12 @@ std::vector<Notice> DiffWeChatRows(const std::vector<std::pair<std::wstring, WeC
         const bool countRose = seenBefore ? r.unread > oldUnread : (r.unread > 0 && i < 3);
         const bool summaryChanged = seenBefore && !r.summary.empty() && r.summary != old->second.summary;
         const bool saturatedRose = summaryChanged && r.unread >= 99 && oldUnread >= 99;
-        // An open chat in an unfocused WeChat window keeps unread == 0 while its preview updates.
-        const bool openSummaryRose = allowOpenSummary && summaryChanged && oldUnread == 0 && r.unread == 0;
-        const bool rose = baseline && !suppressed && (countRose || saturatedRose || openSummaryRose);
+        // [CUSTOM] A preview change with unread still 0 is our own reply being echoed in the chat
+        // list (or an already-read update), not a new message. Only a rising unread count is a
+        // real message: countRose covers 0 -> n, and saturatedRose covers a full 99+ thread.
+        // Keeping the old openSummaryRose path made the user's own sent text pop up as a notice.
+        (void)allowOpenSummary;
+        const bool rose = baseline && !suppressed && (countRose || saturatedRose);
         // Not gated on baseline: WeChat in front clears it, and reading happens there (#79).
         const bool read = seenBefore && oldUnread > 0 && r.unread == 0;
         if (rose || read) {
