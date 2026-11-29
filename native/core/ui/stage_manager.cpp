@@ -387,8 +387,16 @@ void StageManager::Update(const std::vector<TaskItem>& items)
                 // it; the app's other windows stay up.
                 const std::wstring app = AppKeyOf(active->key);
                 const bool sameApp = std::ranges::any_of(stage_, [&](const std::wstring& k) { return AppKeyOf(k) == app; });
-                Stage(sameApp ? Set{active->key} : SetOf(active->key), sameApp, root, false);
+                // [CUSTOM] With a window limit, activation adds to the stage instead of replacing it,
+                // so a second window can be brought up without Shift+click. The LRU pass then puts the
+                // oldest away if we are over the limit. With the limit off, keep the original behaviour.
+                const bool keep = maxWindows_ > 0 && !sameApp;
+                Stage(sameApp || keep ? Set{active->key} : SetOf(active->key), sameApp || keep, root, false);
                 MoveBeside(root); // a window taking the stage over the strip moves beside it
+                TouchStageUsed(active->key);
+                EnforceMaxWindows(root);
+            } else {
+                TouchStageUsed(active->key); // the front window was already on the stage: it is now the most recent
             }
         }
     }
@@ -412,6 +420,10 @@ void StageManager::Pick(const Set& keys, bool add, HWND front)
             }
     pendingUntil_ += ULONGLONG(kFlightMs);
     Stage(keys, add, front, true, &from);
+    // [CUSTOM] A picked set is the most recently used; honour the window limit after a Shift-pick.
+    for (const std::wstring& k : keys)
+        TouchStageUsed(k);
+    EnforceMaxWindows(front);
     Rebuild();
 }
 

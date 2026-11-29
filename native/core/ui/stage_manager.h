@@ -84,6 +84,9 @@ public:
     void SetAvoid(bool on) { avoid_ = on; } // stageAvoid: a window taking the stage over the strip moves beside it
     void SetCloseButton(bool on); // stageCloseButton: a card under the pointer shows a cross that closes its windows
     void SetScrollWrap(bool on);  // stageScrollWrap: scrolling the strip wraps past the last card back to the first
+    // [CUSTOM] Most windows kept on the stage at once. 0 = original one-window behaviour;
+    // N >= 1 = keeping activating windows adds them, and the least-recently used is put away.
+    void SetMaxWindows(int n) { maxWindows_ = std::clamp(n, 0, 8); }
     // A window coming back from the strip will fill this monitor (maximized): the bar may go at once.
     std::function<void(HMONITOR)> onCoverSoon;
     void MoveSize(HWND window, bool start) { start ? BeginDrag(window) : FinishDrag(window); } // EVENT_SYSTEM_MOVESIZESTART/END
@@ -186,6 +189,10 @@ private:
     void ReleaseExcludedUpWindows();
     void Stage(const Set& keys, bool add, HWND front, bool activate, const std::unordered_map<HWND, Pose>* fly = nullptr);
     void ParkReplacedWindows(const Set& keys, std::vector<Set>& left, std::vector<Set>& others);
+    // [CUSTOM] Put the given staged windows away to the strip (used by the LRU window limit).
+    void PutAway(const Set& keys);
+    void EnforceMaxWindows(HWND front);
+    void TouchStageUsed(const std::wstring& key);
     void RemoveKeysFromRecent(const Set& keys);
     void Park(HWND window, const std::wstring& key);
     void Unpark(const Set& keys, HWND front, bool activate, const std::unordered_map<HWND, Pose>* fly = nullptr, bool moveBeside = true);
@@ -336,6 +343,8 @@ private:
     Set pending_;                      // picked in the strip, not in front yet
     ULONGLONG pendingUntil_ = 0;
     StageOpenIntent openIntent_;
+    int maxWindows_ = 0;               // [CUSTOM] 0 = off, else the stage's window limit (LRU)
+    std::unordered_map<std::wstring, ULONGLONG> stageUsed_; // staged window key -> last time it was in front
     std::vector<HWND> excludedWindows_; // windows of excluded apps: never staged, still covering the strip
     std::vector<std::wstring> excluded_ = DefaultStageExcluded();
     std::unordered_set<HWND> higherIntegrityLogged_;

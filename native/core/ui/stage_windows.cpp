@@ -204,6 +204,80 @@ void StageManager::Stage(const Set& keys, bool add, HWND front, bool activate, c
     Save();
 }
 
+// [CUSTOM] Put a set of staged windows away to the strip. Mirror of ParkReplacedWindows but for the
+// named keys only: each becomes its own card, as when the front window supersedes the stage.
+void StageManager::PutAway(const Set& keys)
+{
+    std::vector<Set> put;
+    for (const TaskItem& t : items_) {
+        if (!HasKey(keys, t.key))
+            continue;
+        bool any = false;
+        for (HWND h : t.windows)
+            if (ShouldParkStageWindow(parked_.contains(h), IsWindowVisible(h) != FALSE, IsIconic(h) != FALSE, OnMonitor(h, monitor_), Transient(h),
+                                      FillsScreen(h), IsWindowEnabled(h) != FALSE)) {
+                Park(h, t.key);
+                any = true;
+            }
+        if (any)
+            put.push_back(Set{t.key});
+    }
+    for (const Set& s : put) {
+        RemoveKeysFromRecent(s);
+    }
+    recent_.insert(recent_.begin(), put.begin(), put.end());
+    // Whatever we were asked to put away leaves the stage, even if its window already went away and
+    // could not be parked: a stale key must not linger and keep being picked as the oldest.
+    for (const std::wstring& k : keys) {
+        std::erase(stage_, k);
+        stageUsed_.erase(k);
+    }
+}
+
+void StageManager::TouchStageUsed(const std::wstring& key)
+{
+    stageUsed_[key] = GetTickCount64();
+}
+
+// [CUSTOM] Keep at most maxWindows_ windows on the stage. The front window and a set still waiting
+// on a flight are never evicted. When over the limit, the least-recently used staged window goes
+// back to the strip. Windows with no use stamp yet count as oldest (they were staged by an older run).
+void StageManager::EnforceMaxWindows(HWND front)
+{
+    if (maxWindows_ <= 0 || stage_.size() <= size_t(maxWindows_))
+        return;
+    std::wstring frontKey;
+    if (front)
+        for (const TaskItem& t : items_)
+            if (std::ranges::find(t.windows, front) != t.windows.end()) { frontKey = t.key; break; }
+    Set victims;
+    while (stage_.size() > size_t(maxWindows_)) {
+        std::wstring oldest;
+        ULONGLONG oldestAt = ULLONG_MAX;
+        for (const std::wstring& k : stage_) {
+            if (!frontKey.empty() && k == frontKey)
+                continue;
+            if (HasKey(pending_, k))
+                continue;
+            const ULONGLONG at = stageUsed_.count(k) ? stageUsed_[k] : 0;
+            if (at < oldestAt) { oldestAt = at; oldest = k; }
+        }
+        if (oldest.empty())
+            break; // only the front (or pending) is left: never evict it
+        victims.push_back(oldest);
+        std::erase(stage_, oldest);
+    }
+    if (!victims.empty()) {
+        Log(L"stage: window limit %d, putting away %zu (least used)", maxWindows_, victims.size());
+        // stage_ entries were removed above; re-add so PutAway can find & park the windows, it
+        // removes them again itself.
+        for (const std::wstring& k : victims)
+            stage_.push_back(k);
+        PutAway(victims);
+        Save();
+    }
+}
+
 // The window's picture is taken first (a minimized window has none); it goes down once it has, or
 // after kDownMs whatever happened.
 void StageManager::Park(HWND window, const std::wstring& key)

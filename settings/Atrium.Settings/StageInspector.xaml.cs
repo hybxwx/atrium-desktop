@@ -33,6 +33,7 @@ public sealed partial class StageInspector : UserControl
         StageCloseButtonSwitch.IsOn = s.StageCloseButton;
         StageScrollWrapSwitch.IsOn = s.StageScrollWrap;
         StageAvoidSwitch.IsOn = s.StageAvoid;
+        (s.StageMaxWindows switch { 0 => StageMaxOff, 2 => StageMax2, 4 => StageMax4, _ => StageMax3 }).IsChecked = true;
     }
 
     internal void SetSide(bool isRight)
@@ -78,4 +79,11 @@ public sealed partial class StageInspector : UserControl
 
     private void OnStageScrollWrapToggled(object sender, RoutedEventArgs e) =>
         Apply(s => s.StageScrollWrap = StageScrollWrapSwitch.IsOn);
+
+    private void OnStageMaxChecked(object sender, RoutedEventArgs e)
+    {
+        if (sender is not RadioButton { Tag: string tag } || !int.TryParse(tag, out int n))
+            return;
+        Apply(s => s.StageMaxWindows = n);
+    }
 }

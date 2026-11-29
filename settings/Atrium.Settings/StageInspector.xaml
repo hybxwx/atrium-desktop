@@ -10,6 +10,21 @@
             <TextBlock Text="Windows" Style="{StaticResource SectionStyle}" />
             <local:ToggleTile x:Name="StageSwitch" Title="Stage Manager" SwitchName="Stage Manager" Toggled="OnStageToggled" Flat="True"
                               Note="The app in front stays in the middle; other apps' windows stand at an angle at the side, each with its shadow and app icon." />
+            <StackPanel Style="{StaticResource FlatRowStyle}" Spacing="2">
+                <TextBlock Text="Windows kept on stage" Style="{StaticResource RowTitleStyle}" />
+                <local:SegmentTrack>
+                    <RadioButton x:Name="StageMaxOff" GroupName="stagemax" Content="One at a time" Tag="0"
+                                 Style="{StaticResource SegmentStyle}" Checked="OnStageMaxChecked" />
+                    <RadioButton x:Name="StageMax2" GroupName="stagemax" Content="2" Tag="2"
+                                 Style="{StaticResource SegmentStyle}" Checked="OnStageMaxChecked" />
+                    <RadioButton x:Name="StageMax3" GroupName="stagemax" Content="3" Tag="3"
+                                 Style="{StaticResource SegmentStyle}" Checked="OnStageMaxChecked" />
+                    <RadioButton x:Name="StageMax4" GroupName="stagemax" Content="4" Tag="4"
+                                 Style="{StaticResource SegmentStyle}" Checked="OnStageMaxChecked" />
+                </local:SegmentTrack>
+                <TextBlock Text="How many windows stay open on the stage at once. New ones come up without Shift; the least recently used goes back to the strip."
+                           Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
+            </StackPanel>
             <StackPanel Style="{StaticResource FlatRowStyle}">
                 <TextBlock Text="Recent apps" Style="{StaticResource RowTitleStyle}" />
                 <local:SegmentTrack>

@@ -146,6 +146,8 @@ void ReadModuleSettingsJson(const json::JsonObject& o, Settings& s)
     flag(L"stageAvoid", s.stageAvoid);
     flag(L"stageCloseButton", s.stageCloseButton);
     flag(L"stageScrollWrap", s.stageScrollWrap);
+    if (o.HasKey(L"stageMaxWindows") && o.GetNamedValue(L"stageMaxWindows").ValueType() == json::JsonValueType::Number)
+        s.stageMaxWindows = int(o.GetNamedNumber(L"stageMaxWindows"));
     flag(L"hideTaskbar", s.hideTaskbar);
     flag(L"dockMirrorEnds", s.dockMirrorEnds);
     flag(L"genieMinimize", s.genieMinimize);
@@ -428,6 +430,7 @@ void WriteSystemJson(const json::JsonObject& o, const Settings& s)
     flag(L"stageAvoid", s.stageAvoid);
     flag(L"stageCloseButton", s.stageCloseButton);
     flag(L"stageScrollWrap", s.stageScrollWrap);
+    num(L"stageMaxWindows", s.stageMaxWindows);
     WriteStringArrayJson(o, L"stageExcluded", s.stageExcluded);
     flag(L"hideTaskbar", s.hideTaskbar);
     flag(L"dockMirrorEnds", s.dockMirrorEnds);
@@ -499,6 +502,11 @@ void Settings::Clamp()
         double a = fpsTier;
         c(a, 0, 2, d.fpsTier);
         fpsTier = int(a);
+    }
+    {
+        double a = stageMaxWindows;
+        c(a, 0, 8, d.stageMaxWindows);
+        stageMaxWindows = int(a);
     }
     {
         double t = perfTier;

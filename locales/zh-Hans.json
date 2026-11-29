@@ -1260,6 +1260,9 @@
   "No games were found on this PC.": "本机没有找到游戏。",
   "Opening the uninstaller for {0}…": "正在为 {0} 打开卸载程序…",
   "Auto (recommended)": "自动识别（推荐）",
-  "Auto: when a game starts, a Windows built-in plan is raised to the fastest one this PC has; a power plan you tuned yourself is never changed.": "自动识别：游戏开始时，若当前是 Windows 自带电源计划，就切到本机最快的一档；如果是你自己调过的计划，则完全不动。"
+  "Auto: when a game starts, a Windows built-in plan is raised to the fastest one this PC has; a power plan you tuned yourself is never changed.": "自动识别：游戏开始时，若当前是 Windows 自带电源计划，就切到本机最快的一档；如果是你自己调过的计划，则完全不动。",
+  "Windows kept on stage": "台上保留的窗口数",
+  "One at a time": "一次一个",
+  "How many windows stay open on the stage at once. New ones come up without Shift; the least recently used goes back to the strip.": "台前调度中同时保持打开的窗口数量。新窗口无需按 Shift 即可上台；超过这个数时，最久没用的窗口会自动收回侧边条。"
  }
 }
