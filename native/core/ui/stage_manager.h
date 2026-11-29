@@ -195,7 +195,8 @@ private:
     void TouchStageUsed(const std::wstring& key);
     void RemoveKeysFromRecent(const Set& keys);
     void Park(HWND window, const std::wstring& key);
-    void Unpark(const Set& keys, HWND front, bool activate, const std::unordered_map<HWND, Pose>* fly = nullptr, bool moveBeside = true);
+    // A returning window keeps its own place: Stage Manager never moves staged windows.
+    void Unpark(const Set& keys, HWND front, bool activate, const std::unordered_map<HWND, Pose>* fly = nullptr, bool moveBeside = false);
     void Pick(const Set& keys, bool add, HWND front = nullptr);
     void PictureTaken();       // WM_STAGE_PICTURE
     void ApplyShrinkResult(const WindowSnapshots::Result& r);

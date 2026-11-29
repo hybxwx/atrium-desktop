@@ -175,7 +175,7 @@ struct Settings {
     bool stageAutoHide = false;      // the strip only comes out while the pointer rests on its edge of the screen
     bool stageMinimize = false;      // a window minimized on the stage goes to the strip
     bool stageDragMerge = true;      // a window released over a group in the strip joins it
-    bool stageAvoid = true;          // always shown, a window taking the stage over the strip moves beside it
+    bool stageAvoid = false;         // legacy (the avoid option was removed): windows keep their own place
     bool stageCloseButton = true;    // a card in the strip shows a close button (its top right) under the pointer
     bool stageScrollWrap = true;     // scrolling the strip wraps past the last card back to the first
     // [CUSTOM] How many windows stay on the stage at once (1..5). Activating a window adds it

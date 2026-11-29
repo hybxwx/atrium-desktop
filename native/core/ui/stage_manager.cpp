@@ -392,7 +392,8 @@ void StageManager::Update(const std::vector<TaskItem>& items)
                 // oldest away if we are over the limit. With the limit off, keep the original behaviour.
                 const bool keep = maxWindows_ > 0 && !sameApp;
                 Stage(sameApp || keep ? Set{active->key} : SetOf(active->key), sameApp || keep, root, false);
-                MoveBeside(root); // a window taking the stage over the strip moves beside it
+                // A window keeps the place the user put it at: Stage Manager never moves or resizes
+                // staged windows, it only puts the least-recently-used ones away to the strip.
                 TouchStageUsed(active->key);
                 EnforceMaxWindows(root);
             } else {

@@ -181,7 +181,9 @@ void StageManager::ParkReplacedWindows(const Set& keys, std::vector<Set>& left, 
 // stage at the top, each on a card of its own (only a drag puts windows together in one set).
 void StageManager::Stage(const Set& keys, bool add, HWND front, bool activate, const std::unordered_map<HWND, Pose>* fly)
 {
-    Unpark(keys, front, activate, fly);
+    // moveBeside=false: a returning window keeps the place the user left it at. Stage Manager
+    // never moves or resizes staged windows — it only puts the least-recently used ones away.
+    Unpark(keys, front, activate, fly, false);
     if (!add) {
         openIntent_.Cancel(); // a different stage supersedes an app launch still waiting for a window
         std::vector<Set> left, others; // the stage's windows that were up; the rest
@@ -639,42 +641,11 @@ void StageManager::Prune()
 // its place to come back to (its picture lands there). Maximized windows stay as they are, under
 // the strip, and so do minimized ones that come back maximized (IsZoomed is false while they are down):
 // moved, the picture would land beside the strip and the window then come up over all of the screen.
-void StageManager::MoveBeside(HWND window)
+void StageManager::MoveBeside(HWND /*window*/)
 {
-    if (!window || !IsWindow(window) || !IsWindowEnabled(window) || IsZoomed(window) || !OnMonitor(window, monitor_))
-        return;
-    const bool down = IsIconic(window) != FALSE;
-    WINDOWPLACEMENT wp{sizeof(wp)};
-    if (down ? (GetWindowPlacement(window, &wp) && (wp.flags & WPF_RESTORETOMAXIMIZED)) : Transient(window))
-        return;
-    auto parked = parked_.find(window);
-    RECT frame{};
-    if (down) {
-        if (parked == parked_.end() || !enabled_ || autoHide_ || IsRectEmpty(&rect_))
-            return;
-        frame = parked->second.frame;
-        if (IsRectEmpty(&frame)) {
-            EnqueueAction({Action::Kind::MoveBeside, window, {}, Zone(), WorkArea(), onRight_});
-            return;
-        }
-    } else if (FAILED(DwmGetWindowAttribute(window, DWMWA_EXTENDED_FRAME_BOUNDS, &frame, sizeof(frame)))) {
-        return;
-    }
-    RECT to = frame;
-    if (!Beside(to))
-        return;
-    const LONG dl = to.left - frame.left, dr = to.right - frame.right;
-    if (parked != parked_.end())
-        parked->second.frame = to;
-    if (down) {
-        EnqueueAction({Action::Kind::MoveBeside, window, frame, Zone(), WorkArea(), onRight_});
-    } else {
-        RECT r{};
-        GetWindowRect(window, &r);
-        SetWindowPos(window, nullptr, r.left + dl, r.top, r.right + dr - r.left - dl, r.bottom - r.top,
-                     SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_ASYNCWINDOWPOS);
-    }
-    Log(L"stage: %p moved beside the strip", window);
+    // No-op by design: Stage Manager never repositions staged windows. The user places them;
+    // Atrium only puts the least-recently-used ones away to the strip and brings them back to
+    // exactly where they were. Kept so callers need no special-casing.
 }
 
 } // namespace atrium

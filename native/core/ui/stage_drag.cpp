@@ -80,7 +80,6 @@ void StageManager::FinishDrag(HWND window)
     for (HWND w : entries_[size_t(hit)].windows)
         if (Pose pose; StripPose(w, pose))
             from[w] = pose;
-    MoveBeside(window);
     std::erase(stage_, key);
     pending_ = nextStage;
     pendingUntil_ = GetTickCount64() + kPendingMs + ULONGLONG(kFlightMs);

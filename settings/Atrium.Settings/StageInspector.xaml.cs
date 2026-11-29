@@ -43,7 +43,6 @@ public sealed partial class StageInspector : UserControl
         StageDragMergeSwitch.IsOn = s.StageDragMerge;
         StageCloseButtonSwitch.IsOn = s.StageCloseButton;
         StageScrollWrapSwitch.IsOn = s.StageScrollWrap;
-        StageAvoidSwitch.IsOn = s.StageAvoid;
     }
 
     internal void SetSide(bool isRight)
@@ -89,9 +88,6 @@ public sealed partial class StageInspector : UserControl
 
     private void OnStageDragMergeToggled(object sender, RoutedEventArgs e) =>
         Apply(s => s.StageDragMerge = StageDragMergeSwitch.IsOn);
-
-    private void OnStageAvoidToggled(object sender, RoutedEventArgs e) =>
-        Apply(s => s.StageAvoid = StageAvoidSwitch.IsOn);
 
     private void OnStageCloseButtonToggled(object sender, RoutedEventArgs e) =>
         Apply(s => s.StageCloseButton = StageCloseButtonSwitch.IsOn);

@@ -104,7 +104,7 @@ void ApplyDesktopAndSystemSettings(const Settings& s)
     g_app.stage->SetExcluded(s.stageExcluded), SetUserGames(s.stageExcluded);
     g_app.stage->SetCloseButton(s.stageCloseButton), g_app.stage->SetScrollWrap(s.stageScrollWrap);
     g_app.stage->SetMaxWindows(s.stageMaxWindows);
-    g_app.stage->SetAvoid(s.stageAvoid), g_app.stage->SetEnabled(s.stageManager);
+    g_app.stage->SetAvoid(false), g_app.stage->SetEnabled(s.stageManager); // windows keep their own place; the avoid option was removed
     g_app.genie->SetEnabled(s.genieMinimize && s.bar);
     g_app.preview->SetPeek(s.windowPeek);
     g_app.control->SetStage(s.stageManager, s.stageOnRight);
