@@ -50,7 +50,7 @@
                         <TextBlock Text="Update source" Style="{StaticResource RowTitleStyle}" />
                         <local:SegmentTrack>
                             <RadioButton x:Name="SourceFork" GroupName="updateSource" Content="This edition" Tag="fork"
-                                         Style="{StaticResource SegmentStyle}" IsChecked="True" Checked="OnSourceChecked" />
+                                         Style="{StaticResource SegmentStyle}" Checked="OnSourceChecked" />
                             <RadioButton x:Name="SourceUpstream" GroupName="updateSource" Content="Original project" Tag="upstream"
                                          Style="{StaticResource SegmentStyle}" Checked="OnSourceChecked" />
                         </local:SegmentTrack>

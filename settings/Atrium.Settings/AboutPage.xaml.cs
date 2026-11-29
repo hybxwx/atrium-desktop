@@ -28,13 +28,16 @@ public sealed partial class AboutPage : UserControl
     internal event RoutedEventHandler? InstallReleaseClicked;
     internal event RoutedEventHandler? AutoUpdateToggled;
     internal event RoutedEventHandler? UpdateSourceChanged;
+    private bool _loading;
 
     internal void Load(BarSettings s)
     {
+        _loading = true;
         AutoUpdateSwitch.IsOn = s.AutoUpdate;
         bool upstream = s.UpdateSource == "upstream";
         SourceFork.IsChecked = !upstream;
         SourceUpstream.IsChecked = upstream;
+        _loading = false;
         ShowSourceNote(upstream);
         string repo = upstream ? ReleaseInfo.UpstreamRepo : ReleaseInfo.ForkRepo;
         RepoLink.NavigateUri = new Uri("https://github.com/" + repo);
@@ -53,6 +56,7 @@ public sealed partial class AboutPage : UserControl
     private void OnAutoUpdateToggled(object sender, RoutedEventArgs e) => AutoUpdateToggled?.Invoke(sender, e);
     private void OnSourceChecked(object sender, RoutedEventArgs e)
     {
+        if (_loading) return;
         bool upstream = SourceUpstream.IsChecked == true;
         ShowSourceNote(upstream);
         UpdateSourceChanged?.Invoke(sender, e);
