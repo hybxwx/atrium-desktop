@@ -35,7 +35,7 @@ internal sealed class BarSettings
     public double Width { get; set; } = 1200;
     public double Height { get; set; } = 60;
     public double Margin { get; set; } = 10;
-    public double IconSize { get; set; } = 30;
+    public double IconSize { get; set; } = 36; // a little larger: 30 looked small/soft on 1440p at 100% DPI
     public double IconSpacing { get; set; } = 5;       // DIP between neighbouring icon plates (apps and right-hand entries)
     public double Magnify { get; set; } = 1.7;         // icon scale under the pointer, 1 = off
     public bool HoverRise { get; set; }               // glass follows the magnification wave (off unless chosen)

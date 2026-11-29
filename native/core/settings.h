@@ -37,7 +37,7 @@ struct Settings {
     double width = 1200;             // maximum width when autoWidth
     double height = 60;
     double margin = 10;              // gap above the bottom of the work area
-    double iconSize = 30;
+    double iconSize = 36; // a little larger: 30 looked small/soft on 1440p displays at 100% DPI
     double iconSpacing = 5;          // gap between neighbouring icon plates (bar and right-hand entries)
     double magnify = 1.7;            // dock magnification under the pointer: icon scale, 1 = off
     bool startTray = true;           // the tray's button in the start menu's capsule
