@@ -164,6 +164,9 @@ internal sealed class BarSettings
     public bool StartOnLogin { get; set; } = true;
     public string StartupMode { get; set; } = "run";   // run | task
     public bool AutoUpdate { get; set; } = true;
+    // [CUSTOM] Where releases are checked: "fork" (this edition, hybxwx/atrium-desktop) or
+    // "upstream" (the original wynter-yaxley/atrium-desktop). Both are kept.
+    public string UpdateSource { get; set; } = "fork";
     // Null = the key was absent (never saved); the core then imports the Windows pins.
     public List<PinnedApp>? Pins { get; set; }
 
@@ -325,6 +328,7 @@ internal sealed class BarSettings
             ["startOnLogin"] = StartOnLogin,
             ["startupMode"] = StartupMode,
             ["autoUpdate"] = AutoUpdate,
+            ["updateSource"] = UpdateSource,
         };
         static JsonArray ToStringArray(List<string> list)
         {
@@ -465,6 +469,8 @@ internal sealed class BarSettings
         s.StartOnLogin = Flag("startOnLogin", f.StartOnLogin);
         s.StartupMode = Str("startupMode", f.StartupMode) == "task" ? "task" : "run";
         s.AutoUpdate = Flag("autoUpdate", f.AutoUpdate);
+        string source = Str("updateSource", f.UpdateSource);
+        s.UpdateSource = source == "upstream" ? "upstream" : "fork";
         string mode = Str("dockDisplayMode", f.DockDisplayMode);
         s.DockDisplayMode = mode is "primary" or "fixed" or "all" ? mode : "follow";
         s.DockDisplayDelay = Math.Clamp(Num("dockDisplayDelay", f.DockDisplayDelay), 100, 2000);
@@ -643,6 +649,7 @@ internal sealed class BarSettings
         RemoteVisible == o.RemoteVisible &&
         WinKeyStart == o.WinKeyStart && WinNumbers == o.WinNumbers &&
         StartOnLogin == o.StartOnLogin && StartupMode == o.StartupMode && AutoUpdate == o.AutoUpdate &&
+        UpdateSource == o.UpdateSource &&
         DockDisplayMode == o.DockDisplayMode && DockDisplayDelay == o.DockDisplayDelay && DockDisplay == o.DockDisplay && DesktopDisplay == o.DesktopDisplay &&
         TaskbarApps == o.TaskbarApps && TaskbarRightPrimaryOnly == o.TaskbarRightPrimaryOnly &&
         WindowsContextMenu == o.WindowsContextMenu && ClickWindowPicker == o.ClickWindowPicker &&

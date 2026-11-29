@@ -5,108 +5,140 @@
     xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
     xmlns:local="using:Atrium.Settings">
 
-    <StackPanel x:Name="RootStack" Spacing="28">
-        <!-- Gaming: the plan Windows runs while a game holds the screen. -->
-        <StackPanel>
-            <TextBlock Text="Gaming" Style="{StaticResource SectionStyle}" />
-            <StackPanel Spacing="12">
-                <Border Style="{StaticResource TileStyle}">
-                    <StackPanel Spacing="10">
-                        <TextBlock Text="Performance tier" Style="{StaticResource RowTitleStyle}" />
-                        <local:SegmentTrack>
-                            <RadioButton x:Name="TierEco" GroupName="tier" Content="Eco" Tag="0"
-                                         Style="{StaticResource SegmentStyle}" Checked="OnTierChecked" />
-                            <RadioButton x:Name="TierBalanced" GroupName="tier" Content="Balanced" Tag="1"
-                                         Style="{StaticResource SegmentStyle}" Checked="OnTierChecked" />
-                            <RadioButton x:Name="TierPerformance" GroupName="tier" Content="Performance" Tag="2"
-                                         Style="{StaticResource SegmentStyle}" Checked="OnTierChecked" />
-                            <RadioButton x:Name="TierBeast" GroupName="tier" Content="Beast" Tag="3"
-                                         Style="{StaticResource SegmentStyle}" Checked="OnTierChecked" />
-                        </local:SegmentTrack>
-                        <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
-                                   Text="A tier is only a preset for the switches below and the bar's refresh rate. It never changes your power plan — that stays whatever you picked." />
-                    </StackPanel>
-                </Border>
-                <local:ToggleTile x:Name="AutoSwitch" Title="Follow the machine" SwitchName="Follow the machine"
-                                  Toggled="OnAutoToggled"
-                                  Note="On battery the game is left at rest; on mains a game gets the performance switches. When nothing is in front, what you set below is used." />
-                <Border Style="{StaticResource TileStyle}">
-                    <StackPanel Spacing="10">
-                        <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
-                                   Text="Right-click the dock for the same tiers — no need to open this window." />
-                    </StackPanel>
-                </Border>
-                <Border Style="{StaticResource TileStyle}">
-                    <StackPanel Spacing="10">
-                        <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
-                                   Text="Not sure what to pick? Three questions, and the four settings below are filled in for you." />
-                        <Button x:Name="QuizButton" Content="Answer three questions" Click="OnQuiz" />
-                    </StackPanel>
-                </Border>
-                <local:ToggleTile x:Name="BoostSwitch" Title="Raise the game's priority" SwitchName="Raise the game's priority"
-                                  Toggled="OnBoostToggled"
-                                  Note="The game gets CPU time ahead of the background while it is in front. Only tells when something else competes for the CPU; put back when the game ends." />
-                <local:ToggleTile x:Name="DvrSwitch" Title="Turn off game recording" SwitchName="Turn off game recording"
-                                  Toggled="OnDvrToggled"
-                                  Note="Windows' Game DVR / Game Bar keeps capturing in the background. Off while a game is in front, and your setting comes back afterwards." />
-                <Border Style="{StaticResource TileStyle}">
-                <StackPanel Spacing="8">
-                    <TextBlock Text="Power plan while a game is in front" Style="{StaticResource RowTitleStyle}" />
-                    <ComboBox x:Name="GamePowerPicker" HorizontalAlignment="Stretch" SelectionChanged="OnGamePowerChanged"
-                              AutomationProperties.Name="Power plan while a game is in front" />
-                    <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
-                               Text="Only while a full-screen game is in front, and the plan you had comes back the moment the game ends. Every plan this PC has is listed — including your own and a tuning suite's — so nothing here overrides your choice." />
+    <StackPanel x:Name="RootStack" Spacing="20">
+        <!-- Two levels: games and everyday tools are different jobs, so they get separate shelves. -->
+        <local:SegmentTrack HorizontalAlignment="Left">
+            <RadioButton x:Name="TabGames" GroupName="toolTab" Content="Game tools" Tag="games"
+                         Style="{StaticResource SegmentStyle}" IsChecked="True" Checked="OnTabChecked" />
+            <RadioButton x:Name="TabDaily" GroupName="toolTab" Content="Everyday tools" Tag="daily"
+                         Style="{StaticResource SegmentStyle}" Checked="OnTabChecked" />
+        </local:SegmentTrack>
+
+        <!-- ==== Games ==== -->
+        <StackPanel x:Name="GameShelf" Spacing="28">
+            <!-- Performance tier: a real preset across five knobs, with a table so the four steps are clear. -->
+            <StackPanel>
+                <TextBlock Text="Gaming" Style="{StaticResource SectionStyle}" />
+                <StackPanel Spacing="12">
+                    <Border Style="{StaticResource TileStyle}">
+                        <StackPanel Spacing="12">
+                            <TextBlock Text="Performance tier" Style="{StaticResource RowTitleStyle}" />
+                            <local:SegmentTrack>
+                                <RadioButton x:Name="TierEco" GroupName="tier" Content="Eco" Tag="0"
+                                             Style="{StaticResource SegmentStyle}" Checked="OnTierChecked" />
+                                <RadioButton x:Name="TierBalanced" GroupName="tier" Content="Balanced" Tag="1"
+                                             Style="{StaticResource SegmentStyle}" Checked="OnTierChecked" />
+                                <RadioButton x:Name="TierPerformance" GroupName="tier" Content="Performance" Tag="2"
+                                             Style="{StaticResource SegmentStyle}" Checked="OnTierChecked" />
+                                <RadioButton x:Name="TierBeast" GroupName="tier" Content="Beast" Tag="3"
+                                             Style="{StaticResource SegmentStyle}" Checked="OnTierChecked" />
+                            </local:SegmentTrack>
+                            <!-- What each tier really does, in one glance. -->
+                            <Border Background="{ThemeResource CardBackgroundFillColorDefaultBrush}"
+                                    CornerRadius="8" Padding="12,10" HorizontalAlignment="Stretch">
+                                <Grid x:Name="TierTable" HorizontalAlignment="Stretch">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="1.4*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                        <ColumnDefinition Width="*" />
+                                    </Grid.ColumnDefinitions>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                        <RowDefinition Height="Auto" />
+                                    </Grid.RowDefinitions>
+                                </Grid>
+                            </Border>
+                            <TextBlock x:Name="TierNote" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                    <local:ToggleTile x:Name="AutoSwitch" Title="Follow the machine" SwitchName="Follow the machine"
+                                      Toggled="OnAutoToggled"
+                                      Note="On battery the game is left at rest; on mains a game gets the performance switches. When nothing is in front, what you set below is used." />
+                    <Border Style="{StaticResource TileStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
+                                       Text="Right-click the dock for the same tiers — no need to open this window." />
+                        </StackPanel>
+                    </Border>
+                    <Border Style="{StaticResource TileStyle}">
+                        <StackPanel Spacing="10">
+                            <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
+                                       Text="Not sure what to pick? Three questions, and the settings below are filled in for you." />
+                            <Button x:Name="QuizButton" Content="Answer three questions" Click="OnQuiz" />
+                        </StackPanel>
+                    </Border>
+                    <local:ToggleTile x:Name="BoostSwitch" Title="Raise the game's priority" SwitchName="Raise the game's priority"
+                                      Toggled="OnBoostToggled"
+                                      Note="The game gets CPU time ahead of the background while it is in front. Only tells when something else competes for the CPU; put back when the game ends." />
+                    <local:ToggleTile x:Name="DvrSwitch" Title="Turn off game recording" SwitchName="Turn off game recording"
+                                      Toggled="OnDvrToggled"
+                                      Note="Windows' Game DVR / Game Bar keeps capturing in the background. Off while a game is in front, and your setting comes back afterwards." />
+                    <Border Style="{StaticResource TileStyle}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="Power plan while a game is in front" Style="{StaticResource RowTitleStyle}" />
+                            <ComboBox x:Name="GamePowerPicker" HorizontalAlignment="Stretch" SelectionChanged="OnGamePowerChanged"
+                                      AutomationProperties.Name="Power plan while a game is in front" />
+                            <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
+                                       Text="Only while a full-screen game is in front, and the plan you had comes back the moment the game ends. Every plan this PC has is listed — including your own and a tuning suite's — so nothing here overrides your choice." />
+                        </StackPanel>
+                    </Border>
                 </StackPanel>
-                </Border>
             </StackPanel>
         </StackPanel>
 
-        <!-- Memory: the foreground app is the one kept whole; everything behind it gives its memory back. -->
-        <StackPanel>
-            <TextBlock Text="Memory" Style="{StaticResource SectionStyle}" />
-            <StackPanel Spacing="12">
-                <local:ToggleTile x:Name="TrimSwitch" Title="Free memory for the app in front" SwitchName="Free memory for the app in front"
-                                  Toggled="OnTrimToggled"
-                                  Note="The app you are working in keeps its memory; the ones behind it hand theirs back, as Mem Reduct does. Windows' own processes and Atrium are never touched." />
+        <!-- ==== Everyday tools ==== -->
+        <StackPanel x:Name="DailyShelf" Spacing="28" Visibility="Collapsed">
+            <StackPanel>
+                <TextBlock Text="Memory" Style="{StaticResource SectionStyle}" />
+                <StackPanel Spacing="12">
+                    <local:ToggleTile x:Name="TrimSwitch" Title="Free memory for the app in front" SwitchName="Free memory for the app in front"
+                                      Toggled="OnTrimToggled"
+                                      Note="The app you are working in keeps its memory; the ones behind it hand theirs back, as Mem Reduct does. Windows' own processes and Atrium are never touched." />
+                    <Border Style="{StaticResource TileStyle}">
+                        <StackPanel Spacing="8">
+                            <TextBlock Text="How often" Style="{StaticResource RowTitleStyle}" />
+                            <ComboBox x:Name="TrimIntervalPicker" HorizontalAlignment="Stretch" SelectionChanged="OnTrimIntervalChanged"
+                                      AutomationProperties.Name="How often to free memory">
+                                <ComboBoxItem Content="Every minute" Tag="60" />
+                                <ComboBoxItem Content="Every 2 minutes" Tag="120" />
+                                <ComboBoxItem Content="Every 3 minutes" Tag="180" />
+                                <ComboBoxItem Content="Every 5 minutes" Tag="300" />
+                                <ComboBoxItem Content="Every 10 minutes" Tag="600" />
+                            </ComboBox>
+                            <TextBlock x:Name="TrimStatus" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </StackPanel>
+
+            <StackPanel>
+                <TextBlock Text="Repair" Style="{StaticResource SectionStyle}" />
                 <Border Style="{StaticResource TileStyle}">
-                    <StackPanel Spacing="8">
-                        <TextBlock Text="How often" Style="{StaticResource RowTitleStyle}" />
-                        <ComboBox x:Name="TrimIntervalPicker" HorizontalAlignment="Stretch" SelectionChanged="OnTrimIntervalChanged"
-                                  AutomationProperties.Name="How often to free memory">
-                            <ComboBoxItem Content="Every minute" Tag="60" />
-                            <ComboBoxItem Content="Every 2 minutes" Tag="120" />
-                            <ComboBoxItem Content="Every 5 minutes" Tag="300" />
-                            <ComboBoxItem Content="Every 10 minutes" Tag="600" />
-                        </ComboBox>
-                        <TextBlock x:Name="TrimStatus" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Windows taskbar" Style="{StaticResource RowTitleStyle}" />
+                        <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
+                                   Text="Atrium hides Windows' taskbar while it runs and puts it back when it quits. If it was killed before it could, the taskbar can be left hidden — this brings it back." />
+                        <Button x:Name="FixTaskbarButton" Content="Bring the taskbar back" Click="OnFixTaskbar" />
                     </StackPanel>
                 </Border>
             </StackPanel>
-        </StackPanel>
 
-        <!-- Repairs: what to reach for when something is left behind. -->
-        <StackPanel>
-            <TextBlock Text="Repair" Style="{StaticResource SectionStyle}" />
-            <Border Style="{StaticResource TileStyle}">
-                <StackPanel Spacing="10">
-                    <TextBlock Text="Windows taskbar" Style="{StaticResource RowTitleStyle}" />
-                    <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
-                               Text="Atrium hides Windows' taskbar while it runs and puts it back when it quits. If it was killed before it could, the taskbar can be left hidden — this brings it back." />
-                    <Button x:Name="FixTaskbarButton" Content="Bring the taskbar back" Click="OnFixTaskbar" />
-                </StackPanel>
-            </Border>
-        </StackPanel>
-        <!-- Removing the software itself: the same command Windows' own list of apps runs. -->
-        <StackPanel>
-            <TextBlock Text="Uninstall" Style="{StaticResource SectionStyle}" />
-            <Border Style="{StaticResource TileStyle}">
-                <StackPanel Spacing="10">
-                    <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
-                               Text="Removes Atrium from this computer: the program, the dock and the widgets. Your settings and your desktop layout are kept, so putting it back later leaves everything as it was." />
-                    <Button x:Name="UninstallButton" Content="Uninstall Atrium" Click="OnUninstall" />
-                    <TextBlock x:Name="UninstallStatus" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
-                </StackPanel>
-            </Border>
+            <StackPanel>
+                <TextBlock Text="Uninstall" Style="{StaticResource SectionStyle}" />
+                <Border Style="{StaticResource TileStyle}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap"
+                                   Text="Removes Atrium from this computer: the program, the dock and the widgets. Your settings and your desktop layout are kept, so putting it back later leaves everything as it was." />
+                        <Button x:Name="UninstallButton" Content="Uninstall Atrium" Click="OnUninstall" />
+                        <TextBlock x:Name="UninstallStatus" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+            </StackPanel>
         </StackPanel>
     </StackPanel>
 </UserControl>

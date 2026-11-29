@@ -20,6 +20,14 @@ public sealed partial class MainWindow
         MainAbout.CheckForUpdatesClicked += OnCheckForUpdates;
         MainAbout.InstallReleaseClicked += OnInstallRelease;
         MainAbout.AutoUpdateToggled += OnAutoUpdateToggled;
+        MainAbout.UpdateSourceChanged += OnUpdateSourceChanged;
+    }
+
+    private void OnUpdateSourceChanged(object sender, RoutedEventArgs e)
+    {
+        if (_loading) return;
+        CurrentSettings.UpdateSource = MainAbout.SourceUpstreamOption.IsChecked == true ? "upstream" : "fork";
+        Changed();
     }
 
     private void OnAutoUpdateToggled(object sender, RoutedEventArgs e)
@@ -65,14 +73,14 @@ public sealed partial class MainWindow
             {
                 MainAbout.UpdateStatusText.Text = Loc.T("Update ready; restart to install");
                 UpdateAvailableButton.Visibility = MainAbout.ReleaseLinksPanel.Visibility = Visibility.Visible;
-                MainAbout.ReleaseNotesLink.NavigateUri ??= new Uri("https://github.com/wynter-yaxley/atrium-desktop/releases/latest");
+                MainAbout.ReleaseNotesLink.NavigateUri ??= new Uri(ReleaseInfo.PageFor(CurrentSettings.UpdateSource));
                 _downloadTimer?.Stop();
             }
             else if (_transferStatus != null)
             {
                 MainAbout.UpdateStatusText.Text = _transferStatus.Text;
                 UpdateAvailableButton.Visibility = MainAbout.ReleaseLinksPanel.Visibility = Visibility.Visible;
-                MainAbout.ReleaseNotesLink.NavigateUri ??= new Uri("https://github.com/wynter-yaxley/atrium-desktop/releases/latest");
+                MainAbout.ReleaseNotesLink.NavigateUri ??= new Uri(ReleaseInfo.PageFor(CurrentSettings.UpdateSource));
                 if (_transferStatus.CanRetry) _downloadTimer?.Stop();
                 else ObserveDownload();
             }
@@ -152,13 +160,13 @@ public sealed partial class MainWindow
             {
                 UpdateAvailableButton.Visibility = MainAbout.ReleaseLinksPanel.Visibility = Visibility.Visible;
                 MainAbout.UpdateStatusText.Text = failText ?? Loc.T("Update ready; restart to install");
-                MainAbout.ReleaseNotesLink.NavigateUri = new Uri("https://github.com/wynter-yaxley/atrium-desktop/releases/latest");
+                MainAbout.ReleaseNotesLink.NavigateUri = new Uri(ReleaseInfo.PageFor(CurrentSettings.UpdateSource));
                 ShowInstallAction();
                 return;
             }
             if (failText != null) UpdateAvailableButton.Visibility = Visibility.Visible;
             else if (_transferStatus is { CanRetry: false }) await QueueDownloadAsync(null, isAuto);
-            var release = await ReleaseInfo.FetchLatestAsync(cancel.Token);
+            var release = await ReleaseInfo.FetchLatestAsync(cancel.Token, CurrentSettings.UpdateSource);
             if (cancel.IsCancellationRequested) return;
             if (release == null)
             {

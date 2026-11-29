@@ -11,19 +11,19 @@
 </p>
 
 <p align="center">
-  <b>3.1.0</b> · Frame-rate and performance tiers, live desktop wallpaper, game tools,<br>
+  <b>3.2.0</b> · Frame-rate and performance tiers, live desktop wallpaper, game tools,<br>
   customisable Dock and a built-in uninstaller — now delivered as a setup program.
 </p>
 
 <p align="center">
-  <a href="https://github.com/wynter-yaxley/atrium-desktop/releases/latest"><b>Download</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#features"><b>Features</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#getting-started"><b>Getting started</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="README.md"><b>简体中文</b></a>
+  <a href="https://github.com/hybxwx/atrium-desktop/releases/latest"><b>Download</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#features"><b>Features</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#getting-started"><b>Getting started</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="README.md"><b>简体中文</b></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/wynter-yaxley/atrium-desktop/releases/latest"><img src="https://img.shields.io/github/v/release/wynter-yaxley/atrium-desktop?style=flat-square&label=version&labelColor=1d1d1f&color=3a3a3c" alt="version"></a>
-  <a href="https://github.com/wynter-yaxley/atrium-desktop/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/wynter-yaxley/atrium-desktop/build.yml?branch=main&style=flat-square&label=build&labelColor=1d1d1f" alt="build"></a>
+  <a href="https://github.com/hybxwx/atrium-desktop/releases/latest"><img src="https://img.shields.io/github/v/release/hybxwx/atrium-desktop?style=flat-square&label=version&labelColor=1d1d1f&color=3a3a3c" alt="version"></a>
+  <a href="https://github.com/hybxwx/atrium-desktop/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/hybxwx/atrium-desktop/build.yml?branch=main&style=flat-square&label=build&labelColor=1d1d1f" alt="build"></a>
   <img src="https://img.shields.io/badge/Windows-11-3a3a3c?style=flat-square&labelColor=1d1d1f" alt="Windows 11">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/wynter-yaxley/atrium-desktop?style=flat-square&labelColor=1d1d1f&color=3a3a3c" alt="license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/hybxwx/atrium-desktop?style=flat-square&labelColor=1d1d1f&color=3a3a3c" alt="license"></a>
 </p>
 
 <p align="center">
@@ -40,6 +40,26 @@ The Windows desktop is several generations of design stacked on top of each othe
 - **Three independent modules**: the taskbar, desktop widgets and Stage Manager turn on and off on their own. Use just one if you like.
 - **Multilingual interface**: choose **Follow the system**, 简体中文 or English under System → Language; the bar, panels, menus, notifications, widgets and settings switch together. Strings live under `locales/`, one JSON file per language; an untranslated key falls back to English.
 - **Clean**: no code injected into system processes, no system files changed, no services, no administrator rights. When you quit, Windows' own taskbar comes back as usual.
+
+## What changed in this fork (3.2.0)
+
+This repository is a fork of [the original Atrium Desktop](https://github.com/wynter-yaxley/atrium-desktop), keeping the original MIT license and all credits. On top of upstream, this edition adds:
+
+- **Frame-rate tiers**: desktop glass refresh at eco (~15 fps), balanced (30 fps) or performance (60 fps), to cut usage and heat.
+- **Performance tiers** (four, clearly distinct): Eco, Balanced, Performance, Beast — each sets refresh rate, game process priority, background recording and memory-upkeep frequency, with a comparison table in Settings → Tools → Game tools.
+- **Follow the machine**: on battery it stays quiet; on mains in a game it applies the performance switches.
+- **Game tools**: while a game is in front it really raises process priority, turns off Game DVR/Game Bar recording, and can hand background memory back to the foreground app; everything is restored when the game ends. The power plan is never hard-coded — pick any plan on this PC, including your own tuned one.
+- **Live desktop wallpaper**: the wallpaper material can be the real desktop (including Wallpaper Engine); the preview samples the screen in real coordinates where the dock sits, instead of a wrong centered crop.
+- **Dock customisation**: nudge the dock sideways/up/down and size it independently; a built-in HiBit-style bin — drag an app icon onto it to start its uninstall (runs the program's own remover, scans leftovers, backs up, then cleans the registry).
+- **Unified dark UI**: one design language across panels, menus, notifications, widgets and Settings; language follows the system or can be set to 简体中文 / English.
+- **Built-in uninstaller**: Settings → Tools → Everyday tools → Uninstall removes this software while keeping your settings and desktop layout.
+- **Installer delivery**: a double-click installer that creates desktop and Start-menu shortcuts and registers an uninstall entry — no zip.
+- **Lighter Settings**: the preview is capped around 30 fps and redraws only when something visible changes; average CPU ~0.3%, memory ~244 MB (was ~19% / 347 MB).
+- **Dual update source**: Settings → About → Update source switches between this fork's repository and the original repository; both are kept.
+
+## Update sources
+
+Update checks default to this fork's repository (`hybxwx/atrium-desktop`). In Settings → About → Update source you can switch to the original repository (`wynter-yaxley/atrium-desktop`). Both addresses are kept so you choose which line to follow.
 
 ## Features
 
@@ -180,7 +200,7 @@ Additional strip controls:
 
 ## Getting started
 
-1. Download `Atrium-Setup-<version>-win-x64.exe` from [Releases](https://github.com/wynter-yaxley/atrium-desktop/releases/latest).
+1. Download `Atrium-Setup-<version>-win-x64.exe` from [Releases](https://github.com/hybxwx/atrium-desktop/releases/latest).
 2. Double-click it. It installs for the current user (`%LOCALAPPDATA%\Programs\Atrium`), needs no administrator rights, and leaves a shortcut on the desktop and in the Start menu. It also appears under “Apps & features”, so it can be removed at any time.
 3. Atrium starts by itself. The glass taskbar appears at the bottom of the screen; on first run it imports the apps pinned to the Windows taskbar.
 4. Double-click Atrium's tray icon, or right-click it and choose 外观设置… (Appearance settings…), to open the settings: material, size, pinned apps, notifications, widgets and the three modules' switches. Check for updates on the 关于 (About) page.

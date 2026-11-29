@@ -190,6 +190,7 @@ void ReadExtrasSettingsJson(const json::JsonObject& o, Settings& s)
         if (o.HasKey(k) && o.GetNamedValue(k).ValueType() == json::JsonValueType::String)
             v = std::wstring(o.GetNamedString(k));
     };
+    str(L"updateSource", s.updateSource);
     flag(L"showLaunchpad", s.showLaunchpad);
     str(L"launchpadMaterial", s.launchpadMaterial);
     str(L"launchpadLayout", s.launchpadLayout);
@@ -437,6 +438,7 @@ void WriteSystemJson(const json::JsonObject& o, const Settings& s)
     flag(L"startOnLogin", s.startOnLogin);
     str(L"startupMode", s.startupMode);
     flag(L"autoUpdate", s.autoUpdate);
+    str(L"updateSource", s.updateSource);
 }
 
 void WritePinsJson(const json::JsonObject& o, const std::optional<std::vector<PinnedApp>>& pins)

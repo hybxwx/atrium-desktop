@@ -38,3 +38,6 @@ setup/*.png
 # Python's leftovers
 __pycache__/
 *.pyc
+
+# Staging directory used while assembling a release payload
+dist-publish/

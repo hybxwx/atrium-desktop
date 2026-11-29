@@ -14,12 +14,14 @@ namespace atrium {
 
 class UpdateChecker {
 public:
-    UpdateChecker(HWND notify, UINT message, bool autoCheck = true);
+    UpdateChecker(HWND notify, UINT message, bool autoCheck = true, std::wstring source = L"fork");
     ~UpdateChecker();
     UpdateChecker(const UpdateChecker&) = delete;
     UpdateChecker& operator=(const UpdateChecker&) = delete;
     // Enables or disables automatic checks (startup, power-resume, periodic timer).
     void SetAutoCheck(bool on);
+    // [CUSTOM] Which repository releases come from: "fork" (this edition) or "upstream" (original).
+    void SetSource(const std::wstring& source);
     // Triggers an immediate release check regardless of SetAutoCheck(false).
     void CheckNow();
     // Wakes the background checker on system resume when automatic checks are enabled.
@@ -36,6 +38,7 @@ private:
     std::wstring cache_;
     std::mutex mutex_;
     bool autoCheck_;
+    std::wstring source_;   // guarded by mutex_
     bool manualRequested_ = false;
     std::thread worker_;
 };

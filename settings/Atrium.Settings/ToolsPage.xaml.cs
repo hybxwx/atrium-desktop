@@ -1,6 +1,7 @@
 using System.Diagnostics;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
+using Microsoft.UI.Xaml.Media;
 
 namespace Atrium.Settings;
 
@@ -15,9 +16,86 @@ public sealed partial class ToolsPage : UserControl
     public ToolsPage()
     {
         InitializeComponent();
+        BuildTierTable();
     }
 
     internal Panel Sections => RootStack;
+
+    // ---- Two levels: games on one shelf, everyday tools on the other ----
+    private void OnTabChecked(object sender, RoutedEventArgs e)
+    {
+        bool games = TabGames.IsChecked == true;
+        GameShelf.Visibility = games ? Visibility.Visible : Visibility.Collapsed;
+        DailyShelf.Visibility = games ? Visibility.Collapsed : Visibility.Visible;
+    }
+
+    // A compact table of what each tier actually changes. The four steps used to differ by one
+    // switch at a time, which read as "four names for the same thing"; showing all five knobs
+    // side by side makes the boundary between them obvious before the user picks one.
+    private void BuildTierTable()
+    {
+        // Row 0: headers. Rows 1..4: the knobs. The value cells carry their tier as Tag so the
+        // active tier's column can be highlighted when the choice changes.
+        string[] headers = [Loc.T("Setting"), Loc.T("Eco"), Loc.T("Balanced"), Loc.T("Performance"), Loc.T("Beast")];
+        // Rows: label, then the four values. On / off read as a tick or a dash.
+        string yes = "\u2713", no = "\u2014";
+        (string Label, string[] Values)[] rows =
+        [
+            (Loc.T("Desktop refresh"), ["15 fps", "30 fps", "60 fps", "60 fps"]),
+            (Loc.T("Priority + no recording"), [no, no, yes, yes]),
+            (Loc.T("Memory upkeep"), [no, no, no, Loc.T("Every 60s")]),
+            (Loc.T("Best for"), [Loc.T("Battery / quiet"), Loc.T("Everyday"), Loc.T("Gaming"), Loc.T("Heavy games")]),
+        ];
+        var ink = (SolidColorBrush)Application.Current.Resources["TextFillColorPrimaryBrush"];
+        var sub = (SolidColorBrush)Application.Current.Resources["TextFillColorSecondaryBrush"];
+        var accent = Tokens.Brush("AccentBrush");
+
+        void Cell(string text, int row, int col, bool header, bool strong)
+        {
+            var block = new TextBlock
+            {
+                Text = text,
+                TextWrapping = TextWrapping.Wrap,
+                FontSize = 12,
+                Foreground = header ? accent : (strong ? ink : sub),
+                HorizontalAlignment = col == 0 ? HorizontalAlignment.Left : HorizontalAlignment.Center,
+                VerticalAlignment = VerticalAlignment.Center,
+                Margin = new Thickness(2, 5, 2, 5),
+            };
+            Grid.SetRow(block, row);
+            Grid.SetColumn(block, col);
+            if (col > 0) block.Tag = col - 1; // the tier this column stands for
+            TierTable.Children.Add(block);
+        }
+        for (int c = 0; c < headers.Length; c++) Cell(headers[c], 0, c, true, true);
+        for (int r = 0; r < rows.Length; r++)
+        {
+            Cell(rows[r].Label, r + 1, 0, false, true);
+            for (int c = 0; c < 4; c++) Cell(rows[r].Values[c], r + 1, c + 1, false, rows[r].Values[c] != no);
+        }
+    }
+
+    // Dim the other columns and mark the one in force; the note says the same in words.
+    private void HighlightTier(int tier)
+    {
+        foreach (var child in TierTable.Children)
+        {
+            if (child is not TextBlock block || block.Tag is not int col) continue;
+            var sub = (SolidColorBrush)Application.Current.Resources["TextFillColorSecondaryBrush"];
+            bool on = col == tier;
+            block.Opacity = tier < 0 || on ? 1.0 : 0.42;
+            if (tier >= 0 && on) block.Foreground = Tokens.Brush("AccentBrush");
+            else if (block.Text is not ("\u2713" or "\u2014")) block.Foreground = sub;
+        }
+        TierNote.Text = tier switch
+        {
+            0 => Loc.T("Eco: the desktop redraws at about 15 fps and nothing is boosted. Quiet and cool — best on battery."),
+            1 => Loc.T("Balanced: about 30 fps, no game tweaks. The everyday setting."),
+            2 => Loc.T("Performance: 60 fps; while a game is in front it gets CPU priority and recording is off."),
+            3 => Loc.T("Beast: everything in Performance, plus background memory is handed back every 60 seconds."),
+            _ => Loc.T("Custom: the switches below are set by hand. Right-click the dock to pick a tier again."),
+        };
+    }
 
     internal void Bind(Func<BarSettings> settings, Func<bool> isLoading, Action onChanged)
     {
@@ -33,6 +111,7 @@ public sealed partial class ToolsPage : UserControl
         _populating = true;
         (s.PerfTier switch { 0 => TierEco, 2 => TierPerformance, 3 => TierBeast, _ => TierBalanced }).IsChecked = true;
         _populating = false;
+        HighlightTier(s.PerfTier);
         BoostSwitch.IsOn = s.GameBoostPriority;
         DvrSwitch.IsOn = s.GameDisableDvr;
         TrimSwitch.IsOn = s.GameMemoryTrim;
@@ -40,8 +119,9 @@ public sealed partial class ToolsPage : UserControl
         {
             <= 60 => 0,
             <= 120 => 1,
-            <= 300 => 2,
-            _ => 3,
+            <= 180 => 2,
+            <= 300 => 3,
+            _ => 4,
         };
         TrimIntervalPicker.IsEnabled = s.GameMemoryTrim;
         TrimStatus.Text = s.GameMemoryTrim
@@ -222,19 +302,20 @@ public sealed partial class ToolsPage : UserControl
     }
 
     // What a tier turns on — the same table the core uses (settings.h PerfTierOf).
-    private static (bool Boost, bool Dvr, bool Trim, int Fps) KnobsOf(int tier) => tier switch
+    private static (bool Boost, bool Dvr, bool Trim, int Fps, int Interval) KnobsOf(int tier) => tier switch
     {
-        0 => (false, false, false, 0),
-        2 => (true, true, false, 1),
-        3 => (true, true, true, 2),
-        _ => (false, false, false, 1),
+        0 => (false, false, false, 0, 300),
+        1 => (false, false, false, 1, 180),
+        2 => (true, true, false, 2, 120),
+        3 => (true, true, true, 2, 60),
+        _ => (false, false, false, 1, 180),
     };
 
     private void OnTierChecked(object sender, RoutedEventArgs e)
     {
         if (_populating || _isLoading?.Invoke() != false || _settings == null) return;
         if (sender is not RadioButton { Tag: string tag } || !int.TryParse(tag, out int tier)) return;
-        var (boost, dvr, trim, fps) = KnobsOf(tier);
+        var (boost, dvr, trim, fps, interval) = KnobsOf(tier);
         Apply(s =>
         {
             s.PerfTier = tier;
@@ -242,13 +323,16 @@ public sealed partial class ToolsPage : UserControl
             s.GameDisableDvr = dvr;
             s.GameMemoryTrim = trim;
             s.FpsTier = fps;
+            s.GameTrimInterval = interval;
         });
         _populating = true;
         BoostSwitch.IsOn = boost;
         DvrSwitch.IsOn = dvr;
         TrimSwitch.IsOn = trim;
+        TrimIntervalPicker.SelectedIndex = interval switch { <= 60 => 0, <= 120 => 1, <= 180 => 2, <= 300 => 3, _ => 4 };
         TrimIntervalPicker.IsEnabled = trim;
         _populating = false;
+        HighlightTier(tier);
         TrimStatus.Text = trim
             ? Loc.T("On: the app in front keeps its memory, the ones behind it hand theirs back.")
             : Loc.T("Off: nothing is freed.");

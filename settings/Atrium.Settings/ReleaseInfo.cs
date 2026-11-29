@@ -17,9 +17,17 @@ internal sealed record ReleaseInfo(Version Version, string Tag, Uri Page, Uri? D
         },
     };
 
-    public static async Task<ReleaseInfo?> FetchLatestAsync(CancellationToken cancel)
+    // [CUSTOM] Two repositories are kept as update sources. The caller picks by the user's
+    // setting; the fork (this edition) is the default.
+    public const string ForkRepo = "hybxwx/atrium-desktop";
+    public const string UpstreamRepo = "wynter-yaxley/atrium-desktop";
+    public static string PageFor(string source) =>
+        "https://github.com/" + (source == "upstream" ? UpstreamRepo : ForkRepo) + "/releases/latest";
+
+    public static async Task<ReleaseInfo?> FetchLatestAsync(CancellationToken cancel, string source = "fork")
     {
-        using var response = await Http.GetAsync("https://api.github.com/repos/wynter-yaxley/atrium-desktop/releases/latest", cancel);
+        string repo = source == "upstream" ? UpstreamRepo : ForkRepo;
+        using var response = await Http.GetAsync($"https://api.github.com/repos/{repo}/releases/latest", cancel);
         if (response.StatusCode == HttpStatusCode.NotFound) return null;
         response.EnsureSuccessStatusCode();
         using var stream = await response.Content.ReadAsStreamAsync(cancel);

@@ -67,6 +67,9 @@ struct BarScene {
     std::wstring hoverKey;     // item (or L"#clock") under the pointer
     std::wstring pressedKey;
     std::wstring dragKey;      // item being dragged: follows the pointer, drawn on top
+    // [CUSTOM] The bin is armed: a dragged app sits over it, so the drop will uninstall
+    // that app. The bin's glyph turns red and the plate lifts to say so.
+    bool binArmed = false;
     // Magnification: icons near the pointer grow up to `magnify` times, over a
     // wave `magnifyRange` px wide on each side; the glass stretches and rises with it.
     float magnify = 1;         // 1 = off

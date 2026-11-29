@@ -242,6 +242,15 @@ void BarPainter::DrawItem(ID2D1DeviceContext2* d2d, const BarScene& scene, const
 
     DrawItemPlates(d2d, scene, brush, wash, plateArea, plateAnchor, plateShift, grow, magnifying, hover, lift, m.alert, m.appear, m.alertSince, lastMs_);
 
+    // [CUSTOM] The armed bin gets a red wash under it, so the eye finds it while the
+    // dragged app is still on its way across the bar.
+    if (it.key == L"#trash" && scene.binArmed) {
+        D2D1_COLOR_F c = D2D1::ColorF(1.0f, 0.30f, 0.28f, 0.34f);
+        brush->SetColor(c);
+        d2d->SetTransform(D2D1::Matrix3x2F::Scale(grow, grow, plateAnchor) * D2D1::Matrix3x2F::Translation(plateShift.x, plateShift.y));
+        FillContinuousRect(d2d, plateArea, scene.plateRadius, brush);
+    }
+
     const float k = grow * (magnifying ? 1.f : 1 + 0.06f * hover) * (1 + 0.08f * lift) * (1 - 0.08f * m.press) * (0.85f + 0.15f * m.appear) *
                     (m.leaving ? 0.45f + 0.55f * m.appear : 1.f);
     const float up = m.hop * 0.32f * size + (magnifying ? 0.f : 1.5f * s * hover) + 2.0f * s * lift;
@@ -277,8 +286,14 @@ void BarPainter::DrawItem(ID2D1DeviceContext2* d2d, const BarScene& scene, const
     }
     if (extras_.Draw(it.key, d2d, iconArea, brush, ink, m.appear, music_)) {
     } else if (!it.glyph.empty()) {
+        // [CUSTOM] The bin turns red while a dragged app is over it: the drop will uninstall
+        // that app, and the colour says so before the mouse button comes up.
+        D2D1_COLOR_F glyphInk = ink;
+        if (it.key == L"#trash" && scene.binArmed) {
+            glyphInk = D2D1::ColorF(1.0f, 0.34f, 0.32f, ink.a);
+        }
         if (IDWriteTextFormat* f = Format(size * 0.62f, DWRITE_FONT_WEIGHT_NORMAL, IconFontFamily())) {
-            brush->SetColor(ink);
+            brush->SetColor(glyphInk);
             d2d->DrawText(it.glyph.c_str(), UINT32(it.glyph.size()), f, iconArea, brush);
         }
     } else if (ID2D1Bitmap1* bmp = BitmapFor(d2d, it)) {

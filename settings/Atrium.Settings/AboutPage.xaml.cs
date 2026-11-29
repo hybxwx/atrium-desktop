@@ -21,14 +21,40 @@ public sealed partial class AboutPage : UserControl
     internal Button InstallButton => InstallRelease;
     internal HyperlinkButton ReleaseNotesLink => ReleaseNotes;
     internal ToggleTile AutoUpdateToggle => AutoUpdateSwitch;
+    internal RadioButton SourceForkOption => SourceFork;
+    internal RadioButton SourceUpstreamOption => SourceUpstream;
 
     internal event RoutedEventHandler? CheckForUpdatesClicked;
     internal event RoutedEventHandler? InstallReleaseClicked;
     internal event RoutedEventHandler? AutoUpdateToggled;
+    internal event RoutedEventHandler? UpdateSourceChanged;
 
-    internal void Load(BarSettings s) => AutoUpdateSwitch.IsOn = s.AutoUpdate;
+    internal void Load(BarSettings s)
+    {
+        AutoUpdateSwitch.IsOn = s.AutoUpdate;
+        bool upstream = s.UpdateSource == "upstream";
+        SourceFork.IsChecked = !upstream;
+        SourceUpstream.IsChecked = upstream;
+        ShowSourceNote(upstream);
+        string repo = upstream ? ReleaseInfo.UpstreamRepo : ReleaseInfo.ForkRepo;
+        RepoLink.NavigateUri = new Uri("https://github.com/" + repo);
+        RepoLinkText.Text = "github.com/" + repo;
+    }
+
+    private void ShowSourceNote(bool upstream)
+    {
+        SourceNote.Text = upstream
+            ? Loc.T("Original project: releases from the original author's repository.")
+            : Loc.T("This edition: releases from this fork's own repository.");
+    }
 
     private void OnCheckForUpdates(object sender, RoutedEventArgs e) => CheckForUpdatesClicked?.Invoke(sender, e);
     private void OnInstallRelease(object sender, RoutedEventArgs e) => InstallReleaseClicked?.Invoke(sender, e);
     private void OnAutoUpdateToggled(object sender, RoutedEventArgs e) => AutoUpdateToggled?.Invoke(sender, e);
+    private void OnSourceChecked(object sender, RoutedEventArgs e)
+    {
+        bool upstream = SourceUpstream.IsChecked == true;
+        ShowSourceNote(upstream);
+        UpdateSourceChanged?.Invoke(sender, e);
+    }
 }

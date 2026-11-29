@@ -21,6 +21,87 @@ public sealed partial class UninstallerPage : UserControl
         InitializeComponent();
         LoadPrograms();
         LoadHistory();
+        ApplyPendingRequest();
+    }
+
+    /// <summary>
+    /// The dock's bin asked for a program to be uninstalled: the core wrote the target down and
+    /// opened this page. The program is found by its file, and the page shows it ready to go.
+    /// </summary>
+    private void ApplyPendingRequest()
+    {
+        string? target = PendingUninstall.Take();
+        if (target == null) return;
+
+        var match = FindByFile(target);
+        if (match == null)
+        {
+            StatusLine.Text = Loc.T("That program was not found in the list of installed programs.");
+            return;
+        }
+        // Show it in the list: clear the search, then select the entry.
+        SearchBox.Text = "";
+        ApplyFilter();
+        var entry = _all.FirstOrDefault(e => ReferenceEquals(e.Program, match));
+        if (entry != null)
+        {
+            ProgramList.SelectedItem = entry;
+            ShowProgram(entry.Program);
+        }
+        else
+        {
+            ShowProgram(match);
+        }
+        DetailPanel.StartBringIntoView();
+        StatusLine.Text = Loc.T("This app is to be uninstalled. Check the details, then start the removal.");
+    }
+
+    /// <summary>
+    /// The program whose files cover `path`: the same folder, or the file itself. The uninstall
+    /// entry rarely names the program, but it nearly always names where it lives.
+    /// </summary>
+    private static InstalledProgram? FindByFile(string path)
+    {
+        if (path.Length == 0) return null;
+        string full;
+        try { full = Path.GetFullPath(path); }
+        catch (Exception) { full = path; }
+        string? folder = Path.GetDirectoryName(full);
+        string fileName = Path.GetFileName(full);
+
+        InstalledProgram? best = null;
+        int bestScore = 0;
+        foreach (var program in InstalledPrograms.All())
+        {
+            string location = program.InstallLocation;
+            if (location.Length == 0) continue;
+            string locFull;
+            try { locFull = Path.GetFullPath(location.TrimEnd('\\')); }
+            catch (Exception) { locFull = location; }
+            int score = 0;
+            if (!string.IsNullOrEmpty(folder))
+            {
+                string folderFull;
+                try { folderFull = Path.GetFullPath(folder); }
+                catch (Exception) { folderFull = folder; }
+                if (string.Equals(folderFull, locFull, StringComparison.OrdinalIgnoreCase)) score = 3;
+                else if (folderFull.StartsWith(locFull + "\\", StringComparison.OrdinalIgnoreCase)) score = 2;
+            }
+            // The uninstall command may name the very file that was dragged.
+            if (score == 0 && program.UninstallString.Contains(full, StringComparison.OrdinalIgnoreCase)) score = 1;
+            if (score > bestScore)
+            {
+                bestScore = score;
+                best = program;
+            }
+        }
+        if (best != null) return best;
+        // Nothing matched by folder: fall back to the name of the file.
+        string stem = Path.GetFileNameWithoutExtension(fileName);
+        if (stem.Length < 2) return null;
+        return InstalledPrograms.All().FirstOrDefault(p =>
+            p.Name.Contains(stem, StringComparison.OrdinalIgnoreCase) ||
+            stem.Contains(p.Name, StringComparison.OrdinalIgnoreCase));
     }
 
     /// <summary>What the list shows: a program with its version, publisher and size.</summary>

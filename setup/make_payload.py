@@ -13,7 +13,7 @@ SOURCE = os.path.join(
 )
 STAGE = r"C:\Users\Administrator\AppData\Local\Temp\atrium-payload"
 OUT_ZIP = r"C:\atrium_src\setup\payload.zip"
-VERSION = "3.1.0"
+VERSION = "3.2.0"
 
 
 def sha256(path):

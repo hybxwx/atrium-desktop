@@ -398,6 +398,9 @@ void Bar::BuildLayoutScene(const RelayoutTarget& target, const LayoutMetrics& m)
     for (auto& e : right)
         e.left = rightSlot(e.width, e.shown);
     const int rightLeft = m.rightCount ? cursor + m.gap : m.insetX + m.barW - m.pad;
+    // [CUSTOM] Where the bin sits, known before the apps are placed: the dragged icon
+    // has to be able to travel onto it.
+    const int binLeft = right[1].shown ? right[1].left : 0;
     const int launchLeft = startLeft + m.plate + m.gap; // Launchpad, one slot right of the logo
     const int appsMin = (settings_.showLaunchpad ? launchLeft : startLeft) + m.plate + 2 * m.gap;
     const int slots = m.shownApps + (m.overflow ? 1 : 0);
@@ -419,8 +422,15 @@ void Bar::BuildLayoutScene(const RelayoutTarget& target, const LayoutMetrics& m)
         SceneItem it;
         it.key = t.key;
         float left = float(appsLeft + k * m.pitch);
-        if (i == dragIndex) // follows the pointer, kept within the app strip
+        if (i == dragIndex) { // follows the pointer, kept within the app strip
             left = std::clamp(float(dragX_ - grabDx_) - float(m.plate) / 2, float(appsLeft - m.gap), float(appsLeft + m.shownApps * m.pitch - m.plate));
+            // [CUSTOM] Over the bin the dragged icon travels on, so the user sees it
+            // reach the target instead of stopping at the edge of the app strip.
+            // The bin slot and the dragged plate are both m.plate wide, so its left edge
+            // lines up with the bin's own left edge.
+            if (binArmed_)
+                left = float(binLeft);
+        }
         it.plate = D2D1::RectF(left, plateTop, left + float(m.plate), plateTop + float(m.plate));
         float iconLeft = left + float(m.plate - m.icon) / 2;
         it.icon = D2D1::RectF(iconLeft, iconTop, iconLeft + float(m.icon), iconTop + float(m.icon));
@@ -456,6 +466,8 @@ void Bar::BuildLayoutScene(const RelayoutTarget& target, const LayoutMetrics& m)
     scene.imeGlyph = scene_.imeGlyph;
     scene.imePrevGlyph = scene_.imePrevGlyph;
     scene.imeMs = scene_.imeMs;
+    // [CUSTOM] The bin lights up while a dragged app is over it.
+    scene.binArmed = binArmed_;
     scene_ = std::move(scene);
 }
 

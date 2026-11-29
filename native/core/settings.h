@@ -187,6 +187,10 @@ struct Settings {
     bool startOnLogin = true;        // independent of starting/stopping the current session
     std::wstring startupMode = L"run"; // run (HKCU Run entry) | task (Task Scheduler logon task)
     bool autoUpdate = true;          // check GitHub releases on startup and periodically
+    // [CUSTOM] Which GitHub repository releases are checked against. "fork" is this edition's own
+    // repository (hybxwx/atrium-desktop, the default); "upstream" is the original project's
+    // repository. Both are kept so the user can switch where updates come from.
+    std::wstring updateSource = L"fork";
     // Pinned apps; nullopt = never saved yet (first run imports the Windows pins).
     std::optional<std::vector<PinnedApp>> pins;
 
@@ -227,20 +231,29 @@ bool IsDevelopmentBuild();
 
 // [CUSTOM] What a performance tier turns on. The power plan is not part of it: that stays the
 // user's own choice, so a tier never forces a plan on anyone.
+//
+// Each tier is a real, distinct policy across five independent knobs, so the four steps are
+// visibly different in use rather than being four names for nearly the same thing:
+//   eco        15 fps, nothing boosted - quiet and cool, for battery
+//   balanced   30 fps, nothing boosted - everyday desktop
+//   performance 60 fps, the game gets CPU priority and recording is off - for games
+//   beast      60 fps + the above + background memory is handed back every 60s - for heavy games
 struct PerfTierKnobs {
-    bool boost;
-    bool dvr;
-    bool trim;
-    int fpsTier;
+    bool boost;        // raise the game's process priority while it is in front
+    bool dvr;          // turn Windows' game recording off while a game is in front
+    bool trim;         // hand background memory back to the app in front
+    int fpsTier;       // desktop glass refresh: 0 ~15, 1 ~30, 2 ~60 fps
+    double trimInterval; // seconds between memory upkeep rounds
 };
 
 inline PerfTierKnobs PerfTierOf(int tier)
 {
     switch (tier) {
-    case 0: return {false, false, false, 0}; // eco: cool and quiet, the bar redraws slowly too
-    case 2: return {true, true, false, 1};   // performance: the game gets the CPU, recording off
-    case 3: return {true, true, true, 2};    // beast: and the background gives its memory back
-    default: return {false, false, false, 1};
+    case 0: return {false, false, false, 0, 300}; // eco: quiet, slow desktop, no game tweaks
+    case 1: return {false, false, false, 1, 180}; // balanced: everyday, no game tweaks
+    case 2: return {true, true, false, 2, 120};   // performance: 60 fps + game CPU, recording off
+    case 3: return {true, true, true, 2, 60};     // beast: + memory upkeep, more often
+    default: return {false, false, false, 1, 180};
     }
 }
 
@@ -253,6 +266,7 @@ inline void ApplyPerfTierTo(Settings& s, int tier)
     s.gameDisableDvr = k.dvr;
     s.gameMemoryTrim = k.trim;
     s.fpsTier = k.fpsTier;
+    s.gameTrimInterval = k.trimInterval;
 }
 
 } // namespace atrium

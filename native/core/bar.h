@@ -158,6 +158,9 @@ public:
     std::function<void(const std::wstring& key)> onFileDragHover;
     std::function<bool(const std::wstring& key)> canOpenFiles;
     std::function<void(const std::wstring& key, const std::vector<std::wstring>& files)> onDropFiles;
+    // [CUSTOM] An app dragged from the bar onto the bin: it is to be uninstalled. The
+    // key is the app's, so the core can find its executable and hand it to the uninstaller.
+    std::function<void(const std::wstring& key)> onUninstallDrop;
     std::function<void()> onCloseRequest; // WM_CLOSE on a bar window (taskkill, logoff)
     // True while a popup opened from the bar is open: an auto-hidden bar stays up.
     std::function<bool()> keepShown;
@@ -262,6 +265,7 @@ private:
     void BeginDrag(POINT pt);
     void UpdateDrag(POINT pt);
     void EndDrag(bool commit);
+    bool OverBin(POINT pt) const; // [CUSTOM] is the point over the bin's hit cell?
     friend struct BarDropTarget;
     friend struct BarRender;
     std::wstring FileDragOver(POINT screen); // returns the app under the point
@@ -328,6 +332,9 @@ private:
     std::wstring dragKey_;
     int dragInsert_ = -1;
     int dragX_ = 0, grabDx_ = 0;
+    // [CUSTOM] The dragged app is over the bin: the drop will uninstall it. The bin
+    // lights up while that is true, and the drop on it does not reorder anything.
+    bool binArmed_ = false;
     // App strip metrics of the last layout (client px).
     int appsLeft_ = 0, pitch_ = 1, plate_ = 0, shown_ = 0;
     std::vector<std::wstring> hidden_; // apps behind the overflow entry

@@ -26,7 +26,15 @@ namespace atrium {
 namespace {
 namespace json = winrt::Windows::Data::Json;
 constexpr int64_t kIntervalSeconds = 6 * 60 * 60;
-constexpr wchar_t kLatest[] = L"https://api.github.com/repos/wynter-yaxley/atrium-desktop/releases/latest";
+// [CUSTOM] Two update sources are kept: this edition's own fork (the default) and the original
+// project. The user can switch between them in Settings → About, so neither line is lost.
+constexpr wchar_t kForkRepo[] = L"hybxwx/atrium-desktop";
+constexpr wchar_t kUpstreamRepo[] = L"wynter-yaxley/atrium-desktop";
+std::wstring ApiLatest(const std::wstring& source)
+{
+    const wchar_t* repo = source == L"upstream" ? kUpstreamRepo : kForkRepo;
+    return std::wstring(L"https://api.github.com/repos/") + repo + L"/releases/latest";
+}
 using Version = std::array<unsigned, 4>;
 
 std::optional<Version> ParseVersion(std::wstring_view tag)
@@ -160,13 +168,15 @@ void DownloadRelease(const json::JsonObject& release, const Version& current, co
     }
 }
 
-bool CheckLatestRelease(HANDLE stop, const Version& current, bool autoCheck, const std::function<bool(const std::wstring&)>& launchDownload)
+bool CheckLatestRelease(HANDLE stop, const Version& current, bool autoCheck, const std::wstring& source,
+                        const std::function<bool(const std::wstring&)>& launchDownload)
 {
     try {
         winrt::Windows::Web::Http::HttpClient http;
         http.DefaultRequestHeaders().UserAgent().TryParseAdd(L"Atrium-Desktop/1.0");
         http.DefaultRequestHeaders().Accept().TryParseAdd(L"application/vnd.github+json");
-        auto request = http.GetStringAsync(winrt::Windows::Foundation::Uri(kLatest));
+        const std::wstring url = ApiLatest(source);
+        auto request = http.GetStringAsync(winrt::Windows::Foundation::Uri(url));
         const auto start = GetTickCount64();
         while (request.Status() == winrt::Windows::Foundation::AsyncStatus::Started) {
             if (WaitForSingleObject(stop, 100) == WAIT_OBJECT_0 || GetTickCount64() - start >= 15000) {
@@ -190,13 +200,14 @@ bool CheckLatestRelease(HANDLE stop, const Version& current, bool autoCheck, con
 }
 } // namespace
 
-UpdateChecker::UpdateChecker(HWND notify, UINT message, bool autoCheck)
+UpdateChecker::UpdateChecker(HWND notify, UINT message, bool autoCheck, std::wstring source)
     : notify_(notify),
       message_(message),
       stop_(CreateEventW(nullptr, TRUE, FALSE, nullptr)),
       wake_(CreateEventW(nullptr, FALSE, FALSE, nullptr)),
       cache_(UpdateCache()),
-      autoCheck_(autoCheck)
+      autoCheck_(autoCheck),
+      source_(std::move(source))
 {
     if (!stop_ || !wake_) {
         const DWORD err = GetLastError();
@@ -230,6 +241,17 @@ void UpdateChecker::SetAutoCheck(bool on)
     if (autoCheck_ == on)
         return;
     autoCheck_ = on;
+    SetEvent(wake_);
+}
+
+void UpdateChecker::SetSource(const std::wstring& source)
+{
+    std::lock_guard lock(mutex_);
+    if (source_ == source)
+        return;
+    source_ = source;
+    // Force a fresh check so the card reflects the newly chosen repository at once.
+    manualRequested_ = true;
     SetEvent(wake_);
 }
 
@@ -292,6 +314,15 @@ void UpdateChecker::Run()
                 manualRequested_ = false;
             }
             checked = Now();
+            // Read the source fresh at each check: the settings window can change it, and the
+            // settings file is the one place both processes agree on. Fall back to the in-memory
+            // value if the file cannot be read.
+            std::wstring source = source_;
+            {
+                Settings onDisk = LoadSettings();
+                if (!onDisk.updateSource.empty())
+                    source = onDisk.updateSource;
+            }
             auto launchDownload = [this, isAuto](const std::wstring& args) {
                 std::lock_guard lock(mutex_);
                 if (isAuto && !autoCheck_)
@@ -299,7 +330,7 @@ void UpdateChecker::Run()
                 StartWorker(args);
                 return true;
             };
-            if (!CheckLatestRelease(stop_, current, isAuto, launchDownload))
+            if (!CheckLatestRelease(stop_, current, isAuto, source, launchDownload))
                 break;
             state.SetNamedValue(L"checked", json::JsonValue::CreateNumberValue(double(checked)));
             if (!WriteTextFile(path, state.Stringify().c_str()))

@@ -324,7 +324,22 @@ void Bar::UpdateDrag(POINT pt)
     const float centre = float(pt.x - grabDx_);
     const int slot = int(std::lround((centre - float(appsLeft_) - float(plate_) / 2) / float(pitch_)));
     dragInsert_ = std::clamp(slot, 0, std::max(shown_ - 1, 0));
+    // [CUSTOM] The bin is at the bar's right end, outside the app strip, so the dragged
+    // icon has to travel there for the drop to mean "uninstall".
+    const bool over = OverBin(pt);
+    if (over != binArmed_) {
+        binArmed_ = over;
+        Publish();
+    }
     Relayout();
+}
+
+bool Bar::OverBin(POINT pt) const
+{
+    for (const auto& hit : hits_)
+        if (hit.key == kTrashKey && PtInRect(&hit.rect, pt))
+            return true;
+    return false;
 }
 
 void Bar::EndDrag(bool commit)
@@ -334,6 +349,25 @@ void Bar::EndDrag(bool commit)
     dragging_ = false;
     const std::wstring key = dragKey_;
     dragKey_.clear(), pressed_.clear(), pressedLeft_ = false, scene_.pressedKey.clear();
+    // [CUSTOM] A drop on the bin means "uninstall this app", not "move it here".
+    // The pointer is asked once more here: a fast drag may not have sent a move.
+    bool onBin = binArmed_;
+    if (!onBin && commit) {
+        POINT cur{};
+        if (GetCursorPos(&cur)) {
+            ScreenToClient(input_, &cur);
+            onBin = OverBin(LayoutPoint(cur));
+        }
+    }
+    binArmed_ = false;
+    if (onBin && commit) {
+        scene_.hoverKey.clear();
+        Publish();
+        Relayout();
+        if (onUninstallDrop)
+            onUninstallDrop(key);
+        return;
+    }
     int from = -1;
     for (int i = 0; i < shown_ && i < int(items_.size()); ++i)
         if (items_[size_t(i)].key == key)

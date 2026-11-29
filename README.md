@@ -11,19 +11,19 @@
 </p>
 
 <p align="center">
-  <b>3.1.0</b> · 在原版之上补齐帧率档位、性能档位、实时桌面壁纸、游戏工具、Dock 自定义与内置卸载器，<br>
+  <b>3.2.0</b> · 在原版之上补齐帧率档位、性能档位、实时桌面壁纸、游戏工具、Dock 自定义与内置卸载器，<br>
   并改为安装包交付：双击安装、自动放桌面快捷方式、随时可卸载。
 </p>
 
 <p align="center">
-  <a href="https://github.com/wynter-yaxley/atrium-desktop/releases/latest"><b>下载</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#功能"><b>功能</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#开始使用"><b>开始使用</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="README_EN.md"><b>English</b></a>
+  <a href="https://github.com/hybxwx/atrium-desktop/releases/latest"><b>下载</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#功能"><b>功能</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#开始使用"><b>开始使用</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="README_EN.md"><b>English</b></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/wynter-yaxley/atrium-desktop/releases/latest"><img src="https://img.shields.io/github/v/release/wynter-yaxley/atrium-desktop?style=flat-square&label=version&labelColor=1d1d1f&color=3a3a3c" alt="version"></a>
-  <a href="https://github.com/wynter-yaxley/atrium-desktop/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/wynter-yaxley/atrium-desktop/build.yml?branch=main&style=flat-square&label=build&labelColor=1d1d1f" alt="build"></a>
+  <a href="https://github.com/hybxwx/atrium-desktop/releases/latest"><img src="https://img.shields.io/github/v/release/hybxwx/atrium-desktop?style=flat-square&label=version&labelColor=1d1d1f&color=3a3a3c" alt="version"></a>
+  <a href="https://github.com/hybxwx/atrium-desktop/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/hybxwx/atrium-desktop/build.yml?branch=main&style=flat-square&label=build&labelColor=1d1d1f" alt="build"></a>
   <img src="https://img.shields.io/badge/Windows-11-3a3a3c?style=flat-square&labelColor=1d1d1f" alt="Windows 11">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/wynter-yaxley/atrium-desktop?style=flat-square&labelColor=1d1d1f&color=3a3a3c" alt="license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/hybxwx/atrium-desktop?style=flat-square&labelColor=1d1d1f&color=3a3a3c" alt="license"></a>
 </p>
 
 <p align="center">
@@ -40,6 +40,26 @@ Windows 的桌面是几代设计叠起来的：任务栏、托盘、开始菜单
 - **三个独立模块**：任务栏、桌面小组件和台前调度可以分别打开，只用其中一个也行。
 - **多语言界面**：设置中心的“系统 → 语言”可选择**跟随系统**、简体中文或 English，默认跟随系统；栏、面板、菜单、通知、小组件和设置中心一起切换。语言文案在 `locales/` 下，每门语言一个 JSON 文件；没有翻译的词条回退英文。
 - **干净**：不向系统进程注入代码，不改系统文件，不装服务，不需要管理员权限。退出后，Windows 自己的任务栏照常回来。
+
+## 本版相对原版的变化（3.2.0）
+
+本仓库是 [原版 Atrium Desktop](https://github.com/wynter-yaxley/atrium-desktop) 的二改分支，保留原版 MIT 协议与全部致谢。在原版之上做了这些改动：
+
+- **帧率档位**：桌面玻璃刷新率可选省电（约 15 fps）／均衡（30 fps）／性能（60 fps），降低占用与发热。
+- **性能档位**（四档，界限分明）：节能、均衡、性能、野兽——每档明确改变刷新率、游戏进程优先级、后台录制和内存整理频率，不再是几个名字相同的开关。设置中心「工具 → 游戏工具」里有一张对照表。
+- **跟随环境自动切换**：用电池时保持安静，插电且在游戏时自动套用性能开关。
+- **游戏工具**：游戏在前台时真正提升进程优先级、关闭 Game DVR/Game Bar 录制、按需把后台内存交还前台应用，游戏结束全部还原。电源方案不写死，可选用本机任意方案（含自己调过的和厂商工具的）。
+- **实时桌面壁纸**：壁纸材质可直接取当前真实桌面（含 Wallpaper Engine），预览按屏幕坐标在 Dock 所在位置取景，不再居中裁错。
+- **Dock 自定义**：位置可左右上下微调，尺寸独立可调；内置 HiBit 式垃圾桶——把应用图标拖到垃圾桶即进入卸载流程（调用程序自带卸载器、扫描残留、备份后清理）。
+- **统一深色 UI**：所有面板、菜单、通知、小组件与设置中心同一套设计语言；语言可选跟随系统／简体中文／English。
+- **内置卸载器**：设置中心「工具 → 日常工具 → 卸载」可移除本软件，保留你的设置与桌面布局。
+- **安装包交付**：双击安装、自动在桌面与开始菜单建立快捷方式、注册卸载项；不再是 zip 压缩包。
+- **设置中心降耗**：预览限制约 30 fps，仅在参数/几何/壁纸变化时重绘；平均 CPU 约 0.3%、内存约 244 MB（此前约 19% / 347 MB）。
+- **双源更新**：设置中心「关于 → 更新来源」可在**本二改版仓库**与**原版仓库**之间切换，两者都保留，可自主选择更新来源。
+
+## 更新来源
+
+软件内检查更新的地址默认指向本仓库（`hybxwx/atrium-desktop`）。在「设置 → 关于 → 更新来源」里可切换到原版仓库（`wynter-yaxley/atrium-desktop`）。两处地址都保留，方便你随时自主选择跟哪个版本更新。
 
 ## 功能
 
@@ -180,7 +200,7 @@ Windows 的桌面是几代设计叠起来的：任务栏、托盘、开始菜单
 
 ## 开始使用
 
-1. 从 [Releases](https://github.com/wynter-yaxley/atrium-desktop/releases/latest) 下载 `Atrium-Setup-<版本>-win-x64.exe`。
+1. 从 [Releases](https://github.com/hybxwx/atrium-desktop/releases/latest) 下载 `Atrium-Setup-<版本>-win-x64.exe`。
 2. 双击安装。安装到当前用户（`%LOCALAPPDATA%\Programs\Atrium`），不需要管理员权限；桌面和开始菜单各放一个快捷方式，“应用和功能”里也会多一项，随时可以卸载。
 3. 安装完成后 Atrium 自动启动，屏幕底部出现玻璃任务栏，第一次运行时会导入 Windows 任务栏里固定的应用。
 4. 双击托盘里的 Atrium 图标，或右键选择“外观设置…”，打开设置中心。材质、尺寸、固定的应用、通知、小组件和三个模块的开关都在这里，“关于”页里可以检查更新。

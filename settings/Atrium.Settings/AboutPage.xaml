@@ -16,8 +16,8 @@
                     <TextBlock Style="{StaticResource RowNoteStyle}" Margin="0,6,0,0"
                                Text="A native glass desktop for Windows 11: a floating taskbar and desktop widgets with real-time refraction" />
                     <TextBlock Style="{StaticResource RowNoteStyle}" Margin="0,6,0,0">
-                        <Hyperlink NavigateUri="https://github.com/wynter-yaxley/atrium-desktop"
-                                   UnderlineStyle="None">github.com/wynter-yaxley/atrium-desktop</Hyperlink>
+                        <Hyperlink x:Name="RepoLink" NavigateUri="https://github.com/hybxwx/atrium-desktop"
+                                   UnderlineStyle="None"><Run x:Name="RepoLinkText" Text="github.com/hybxwx/atrium-desktop" /></Hyperlink>
                     </TextBlock>
                 </StackPanel>
             </Grid>
@@ -43,6 +43,18 @@
                             <Button x:Name="InstallRelease" Content="Download and install" Click="OnInstallRelease" Visibility="Collapsed" />
                             <HyperlinkButton x:Name="ReleaseNotes" Content="Release notes" Padding="0" />
                         </StackPanel>
+                    </StackPanel>
+                </Border>
+                <Border Style="{StaticResource TileStyle}">
+                    <StackPanel Spacing="10">
+                        <TextBlock Text="Update source" Style="{StaticResource RowTitleStyle}" />
+                        <local:SegmentTrack>
+                            <RadioButton x:Name="SourceFork" GroupName="updateSource" Content="This edition" Tag="fork"
+                                         Style="{StaticResource SegmentStyle}" IsChecked="True" Checked="OnSourceChecked" />
+                            <RadioButton x:Name="SourceUpstream" GroupName="updateSource" Content="Original project" Tag="upstream"
+                                         Style="{StaticResource SegmentStyle}" Checked="OnSourceChecked" />
+                        </local:SegmentTrack>
+                        <TextBlock x:Name="SourceNote" Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
                 <local:ToggleTile x:Name="AutoUpdateSwitch" Title="Check for updates automatically"
