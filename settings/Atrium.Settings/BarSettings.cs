@@ -140,7 +140,7 @@ internal sealed class BarSettings
     public double DockOffsetY { get; set; }
     // [CUSTOM] The power plan used while a game is in front, by GUID. Empty: the system's plan is
     // left alone. The plan is restored when the game ends.
-    public string GamePowerScheme { get; set; } = "";
+    public string GamePowerScheme { get; set; } = "auto";
     // [CUSTOM] Trim the background's working sets to keep the memory with the app in front (as Mem Reduct does).
     public bool GameMemoryTrim { get; set; }
     // [CUSTOM] While a game is in front: raise its process priority to High, and turn Windows' game

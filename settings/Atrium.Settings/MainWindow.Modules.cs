@@ -211,6 +211,9 @@ public sealed partial class MainWindow
     private static double TextWidth(string text, double size, bool bold = false)
     {
         if (TextWidths.TryGetValue((text, size, bold), out double w)) return w;
+        // [CUSTOM] The keys include arbitrary clock/time strings; without a cap this grows for
+        // the whole session. A few hundred entries is plenty for one frame's labels.
+        if (TextWidths.Count >= 512) TextWidths.Clear();
         var t = Words(size, AccentBrush, bold);
         t.Text = text;
         t.Measure(new Size(double.PositiveInfinity, double.PositiveInfinity));

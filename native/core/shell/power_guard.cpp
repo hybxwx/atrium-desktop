@@ -228,6 +228,40 @@ int MemoryUsePercent()
     return int(status.dwMemoryLoad);
 }
 
+// [CUSTOM] Windows' own power plans have fixed GUIDs. When the user picks "auto", a game should
+// move a stock plan up to the fastest one on this machine, but a plan the user tuned by hand is
+// left alone — its settings are theirs and must not be overwritten.
+bool IsStockScheme(const std::wstring& guid)
+{
+    static const wchar_t* kStock[] = {
+        L"381b4222-f694-41f0-9685-ff5bb260df2e", // Balanced
+        L"8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c", // High performance
+        L"a1841308-3541-4fab-bc81-f71556f20b4a", // Power saver
+        L"e9a42b02-d5df-448d-aa00-03f14749eb61", // Ultimate performance
+    };
+    const std::wstring lower = ToLower(guid);
+    return std::ranges::any_of(kStock, [&](const wchar_t* g) { return lower == g; });
+}
+
+// The fastest plan this machine actually has, best first. Only plans present in the machine's
+// list are returned; checking presence here has no side effect on the plan in force.
+std::wstring FastestStockScheme()
+{
+    static const wchar_t* kFast[] = {
+        L"e9a42b02-d5df-448d-aa00-03f14749eb61", // Ultimate performance
+        L"8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c", // High performance
+    };
+    auto present = [](const wchar_t* want) {
+        const std::wstring target = ToLower(want);
+        for (const auto& scheme : EnumeratePowerSchemes())
+            if (ToLower(scheme.guid) == target) return true;
+        return false;
+    };
+    for (const wchar_t* g : kFast)
+        if (present(g)) return g;
+    return {};
+}
+
 // Battery power means "away from the wall": following the machine picks the eco tier then.
 bool OnBattery()
 {
@@ -393,14 +427,33 @@ void GameKeeper::Run()
                 switched_ = false;
                 Log(L"game: a full-screen app is in front (pid %lu); plan %s", gamePid,
                     scheme_.empty() ? L"left alone" : scheme_.c_str());
-                if (!scheme_.empty()) {
+                // Which plan, if any, to use in this game:
+                //   empty        - leave the plan alone
+                //   "auto"       - a stock plan goes up to the fastest one here; a custom plan is kept
+                //   a GUID       - the plan the user picked
+                std::wstring target = scheme_ == L"none" ? std::wstring{} : scheme_; // explicit "leave alone"
+                if (scheme_ == L"auto") {
+                    const std::wstring active = ActivePowerSchemeGuid();
+                    if (!IsStockScheme(active)) {
+                        target.clear(); // a hand-tuned plan: never overwrite it
+                        Log(L"game: the active plan is custom; left alone");
+                    } else {
+                        target = FastestStockScheme();
+                        if (target.empty()) {
+                            Log(L"game: no faster stock plan here; left alone");
+                        } else if (ToLower(target) == ToLower(active)) {
+                            target.clear(); // already the fastest, nothing to switch or restore
+                        }
+                    }
+                }
+                if (!target.empty()) {
                     restoreScheme_ = ActivePowerSchemeGuid();
-                    if (!restoreScheme_.empty() && ToLower(restoreScheme_) != ToLower(scheme_)) {
-                        if (ApplyPowerScheme(scheme_)) {
+                    if (!restoreScheme_.empty() && ToLower(restoreScheme_) != ToLower(target)) {
+                        if (ApplyPowerScheme(target)) {
                             switched_ = true;
-                            Log(L"game: power plan switched to %s (was %s)", scheme_.c_str(), restoreScheme_.c_str());
+                            Log(L"game: power plan switched to %s (was %s)", target.c_str(), restoreScheme_.c_str());
                         } else {
-                            Log(L"game: could not switch to the plan %s; left as it was", scheme_.c_str());
+                            Log(L"game: could not switch to the plan %s; left as it was", target.c_str());
                         }
                     }
                 }

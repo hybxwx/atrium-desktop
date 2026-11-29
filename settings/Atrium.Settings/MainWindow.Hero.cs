@@ -246,6 +246,27 @@ public sealed partial class MainWindow
             s.ShowLaunchpad ? X(pad + p + gap) : -1, X(musicLeft), X(stacksLeft));
     }
 
+    // [CUSTOM] The hero's bitmaps are large (a full wallpaper strip at 1.5x). When the user
+    // leaves the three preview pages, hand that memory back instead of holding it for the whole
+    // session. Returning to a preview rebuilds it from the same cached render inputs.
+    internal void ReleaseHeroBitmaps()
+    {
+        _heroBrush.ImageSource = null;
+        _loupeBrush.ImageSource = null;
+        _glass.Source = null;
+        _photoBmp = null;
+        _glassBmp = null;
+        _loupeBmp = null;
+        _mainBg = null;
+        _loupeBg = null;
+        _mainKey = "";
+        _loupeKey = "";
+        _heroFrames = null;
+        _loupeFrames = null;
+        _renderFp = 0;
+        _heroDirty = false;
+    }
+
     private void UpdateHero()
     {
         UpdateReadout();

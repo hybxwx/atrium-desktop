@@ -137,7 +137,7 @@ struct Settings {
     double dockOffsetY = 0;
     // [CUSTOM] The power plan to switch to while a game is in front, by GUID; empty = leave the system's
     // plan alone. The plan that was active before is restored when the game ends.
-    std::wstring gamePowerScheme;
+    std::wstring gamePowerScheme = L"auto";
     // [CUSTOM] Memory upkeep while a game is in front (like Mem Reduct): trim the working sets of
     // background processes to give the game the memory back. Never touches the game itself.
     bool gameMemoryTrim = false;

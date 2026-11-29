@@ -12,6 +12,7 @@ public sealed partial class ToolsPage : UserControl
     private Func<bool>? _isLoading;
     private Action? _onChanged;
     private bool _populating;
+    private bool _gamesLoaded;
 
     public ToolsPage()
     {
@@ -26,6 +27,43 @@ public sealed partial class ToolsPage : UserControl
     }
 
     internal Panel Sections => RootStack;
+
+    // The tool page asks the window to open the uninstaller after a game was picked.
+    internal event Action? UninstallRequested;
+
+    // Publishers that make games. An installed entry from one of these is a game (or its
+    // launcher), and — unlike a Steam library folder — it has a real uninstaller to run.
+    private static readonly string[] GamePublishers =
+        ["Valve", "Epic Games", "Riot Games", "Blizzard", "miHoYo", "HoYoverse", "Ubisoft",
+         "EA", "Activision", "Bandai", "Square Enix", "Capcom", "Konami", "Sony", "CD Projekt"];
+
+    private void LoadGames()
+    {
+        _populating = true;
+        GameUninstallPicker.Items.Clear();
+        // Only entries Windows can actually uninstall belong here: a Steam game folder has no
+        // UninstallString, so it would open the uninstaller with nothing to select.
+        foreach (var program in InstalledPrograms.All())
+        {
+            if (string.IsNullOrEmpty(program.UninstallString)) continue;
+            string pub = program.Publisher;
+            if (!GamePublishers.Any(p => pub.Contains(p, StringComparison.OrdinalIgnoreCase))) continue;
+            if (program.InstallLocation.Length == 0) continue; // no folder to match in the uninstaller
+            GameUninstallPicker.Items.Add(new ComboBoxItem { Content = program.Name, Tag = program.InstallLocation });
+        }
+        _populating = false;
+        GameUninstallStatus.Text = GameUninstallPicker.Items.Count == 0
+            ? Loc.T("No games were found on this PC.")
+            : Loc.F("{0} games found", GameUninstallPicker.Items.Count);
+    }
+
+    private void OnGameUninstallChanged(object sender, SelectionChangedEventArgs e)
+    {
+        if (_populating || GameUninstallPicker.SelectedItem is not ComboBoxItem { Tag: string entry } || entry.Length == 0) return;
+        PendingUninstall.Write(entry);
+        GameUninstallStatus.Text = Loc.F("Opening the uninstaller for {0}…", (GameUninstallPicker.SelectedItem as ComboBoxItem)?.Content as string ?? "");
+        UninstallRequested?.Invoke();
+    }
 
     // A compact table of what each tier actually changes. The four steps used to differ by one
     // switch at a time, which read as "four names for the same thing"; showing all five knobs
@@ -105,6 +143,7 @@ public sealed partial class ToolsPage : UserControl
 
     internal void Load(BarSettings s)
     {
+        if (!_gamesLoaded) { _gamesLoaded = true; LoadGames(); }
         AutoSwitch.IsOn = s.PerfAuto;
         _populating = true;
         (s.PerfTier switch { 0 => TierEco, 2 => TierPerformance, 3 => TierBeast, _ => TierBalanced }).IsChecked = true;
@@ -142,7 +181,10 @@ public sealed partial class ToolsPage : UserControl
     {
         _populating = true;
         GamePowerPicker.Items.Clear();
-        GamePowerPicker.Items.Add(new ComboBoxItem { Content = Loc.T("Leave the plan alone"), Tag = "" });
+        // [CUSTOM] The recommended default: a stock plan is raised to the fastest one here while
+        // a plan the user tuned is left untouched. The two explicit choices remain available.
+        GamePowerPicker.Items.Add(new ComboBoxItem { Content = Loc.T("Auto (recommended)"), Tag = "auto" });
+        GamePowerPicker.Items.Add(new ComboBoxItem { Content = Loc.T("Leave the plan alone"), Tag = "none" });
 
         string recommended = RecommendedPlanGuid();
         foreach (var plan in PowerPlans.All())
@@ -158,6 +200,8 @@ public sealed partial class ToolsPage : UserControl
 
     private void SelectPowerPlan(string guid)
     {
+        // Older settings stored "" for the default; that now means "auto" as well.
+        if (string.IsNullOrEmpty(guid)) guid = "auto";
         _populating = true;
         GamePowerPicker.SelectedIndex = 0;
         for (int i = 0; i < GamePowerPicker.Items.Count; i++)
@@ -279,7 +323,7 @@ public sealed partial class ToolsPage : UserControl
         bool boost = !nothing;
         bool dvr = aimTag == "perf";
         bool trim = !nothing && manyOpen;
-        string scheme = !nothing && useOwnPlan ? RecommendedPlanGuid() : "";
+        string scheme = !nothing && useOwnPlan ? RecommendedPlanGuid() : "auto";
 
         Apply(s =>
         {

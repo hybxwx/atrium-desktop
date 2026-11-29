@@ -1238,6 +1238,15 @@
   "This edition: releases from this fork's own repository.": "本二改版：从这个分支自己的仓库获取更新。",
   "Memory usage threshold": "内存占用阈值",
   "Only clean up above this memory usage": "仅在内存占用超过此值时清理",
-  "When system memory use is under this level, nothing is trimmed — a quiet machine stays quiet. Only when it passes the line does the background give memory back.": "系统内存占用低于该值时不做任何整理，让安静的机器保持安静；只有超过这条线时，后台程序才会交出内存。"
+  "When system memory use is under this level, nothing is trimmed — a quiet machine stays quiet. Only when it passes the line does the background give memory back.": "系统内存占用低于该值时不做任何整理，让安静的机器保持安静；只有超过这条线时，后台程序才会交出内存。",
+  "Game boost": "游戏增强",
+  "Uninstall a game": "卸载游戏",
+  "Game to uninstall": "要卸载的游戏",
+  "Choose a game": "选择一个游戏",
+  "Games found on this PC. Pick one to open its uninstaller — the program's own remover runs first, residual files are scanned, and a backup is made before the registry is cleaned. You can also drag any dock icon onto the bin.": "本机找到的游戏。选一个即可打开它的卸载程序：先运行自带的卸载器，再扫描残留文件，备份后清理注册表。也可以把 Dock 上的图标直接拖到垃圾桶。",
+  "No games were found on this PC.": "本机没有找到游戏。",
+  "Opening the uninstaller for {0}…": "正在为 {0} 打开卸载程序…",
+  "Auto (recommended)": "自动识别（推荐）",
+  "Auto: when a game starts, a Windows built-in plan is raised to the fastest one this PC has; a power plan you tuned yourself is never changed.": "自动识别：游戏开始时，若当前是 Windows 自带电源计划，就切到本机最快的一档；如果是你自己调过的计划，则完全不动。"
  }
 }

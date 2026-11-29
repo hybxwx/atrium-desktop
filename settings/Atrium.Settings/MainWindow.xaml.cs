@@ -224,6 +224,7 @@ public sealed partial class MainWindow : Window, IDisposable
     {
         MainSystem.Bind(() => CurrentSettings, () => _loading, Changed);
         MainTools.Bind(() => CurrentSettings, () => _loading, Changed);
+        MainTools.UninstallRequested += () => SelectPage(19);
         SideStage.Bind(() => CurrentSettings, () => _loading, (refreshPreview, syncWidgets) =>
         {
             if (syncWidgets)

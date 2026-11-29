@@ -28,7 +28,7 @@ public sealed partial class UninstallerPage : UserControl
     /// The dock's bin asked for a program to be uninstalled: the core wrote the target down and
     /// opened this page. The program is found by its file, and the page shows it ready to go.
     /// </summary>
-    private void ApplyPendingRequest()
+    internal void ApplyPendingRequest()
     {
         string? target = PendingUninstall.Take();
         if (target == null) return;
