@@ -396,7 +396,10 @@ void StageManager::UpdateAutoHidePeek(POINT p, bool dragging, ULONGLONG now)
     const StageEdgeResult edge =
         EvaluateStageEdge(mi.rcMonitor, mi.rcWork, p, onRight_, adjacentAtPointerY, PopupScale(mi.rcWork), dragging, dragWindow_ != nullptr, kEdgeMs);
     edgeSince_ = edge.atEdge ? (edgeSince_ ? edgeSince_ : now) : 0;
-    if (!autoHide_ && !Covered()) {
+    // [CUSTOM] "Always shown" really means always: a window overlapping the strip's place must not
+    // hide it. Previously this checked !Covered(), so any window touching the edge silently turned
+    // the strip off even though the user had chosen the always-visible option.
+    if (!autoHide_) {
         peek_ = false;
         Show();
         return;
