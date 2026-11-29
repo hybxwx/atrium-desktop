@@ -30,7 +30,7 @@ std::wstring SyncUninstallRegistry(const std::wstring& directory, const std::wst
         {L"InstallLocation", directory},
         {L"DisplayIcon", L"\"" + exe + L"\",0"},
         {L"UninstallString", L"\"" + exe + L"\" --uninstall"},
-        {L"URLInfoAbout", L"https://github.com/3254319230-blip/atrium-desktop"},
+        {L"URLInfoAbout", L"https://github.com/hybxwx/atrium-desktop"},
     };
     HKEY key = nullptr;
     bool changed = RegOpenKeyExW(HKEY_CURRENT_USER, kRegistration, 0, KEY_QUERY_VALUE, &key) != ERROR_SUCCESS;

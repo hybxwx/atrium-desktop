@@ -320,6 +320,7 @@ private:
     bool brightBusy_ = false;
     // Sound output page.
     std::vector<AudioOutput> outputs_;
+    std::vector<AudioOutput> inputs_; // [CUSTOM] capture devices
     std::vector<AudioApp> apps_;
     bool audioRead_ = false;
     std::unordered_set<std::wstring> iconTried_; // apps whose icon was asked for

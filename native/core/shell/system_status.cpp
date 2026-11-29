@@ -676,4 +676,68 @@ bool RunPowerAction(PowerAction action, HWND notifyHost, UINT noticeMsg)
     return ok;
 }
 
+// [CUSTOM] Wired adapter on/off. The adapter is found with IP Helper (no elevation); changing it
+// needs admin, so netsh runs through a one-shot SYSTEM scheduled task (no UAC prompt per click).
+std::optional<bool> ReadEthernetAdapter()
+{
+    PMIB_IF_TABLE2 table = nullptr;
+    if (GetIfTable2(&table) != NO_ERROR || !table)
+        return std::nullopt;
+    std::optional<bool> on;
+    for (ULONG i = 0; i < table->NumEntries; ++i) {
+        const MIB_IF_ROW2& row = table->Table[i];
+        if (row.Type == IF_TYPE_ETHERNET_CSMACD && row.InterfaceAndOperStatusFlags.HardwareInterface) {
+            on = int(row.AdminStatus) == int(IfOperStatusUp);
+            break;
+        }
+    }
+    FreeMibTable(table);
+    return on;
+}
+
+std::wstring EthernetAdapterName()
+{
+    PMIB_IF_TABLE2 table = nullptr;
+    if (GetIfTable2(&table) != NO_ERROR || !table)
+        return {};
+    std::wstring name;
+    for (ULONG i = 0; i < table->NumEntries; ++i) {
+        const MIB_IF_ROW2& row = table->Table[i];
+        if (row.Type == IF_TYPE_ETHERNET_CSMACD && row.InterfaceAndOperStatusFlags.HardwareInterface && row.Alias[0]) {
+            name = row.Alias;
+            break;
+        }
+    }
+    FreeMibTable(table);
+    return name;
+}
+
+bool SetEthernetAdapter(bool on)
+{
+    const std::wstring name = EthernetAdapterName();
+    if (name.empty())
+        return false;
+    const std::wstring cmd = L"netsh interface set interface \"" + name + L"\" " + (on ? L"enabled" : L"disabled");
+    const std::wstring task = L"AtriumEthernetToggle";
+    auto run = [&](const std::wstring& args) {
+        std::wstring line = args;
+        STARTUPINFOW si{sizeof(si)};
+        PROCESS_INFORMATION pi{};
+        si.wShowWindow = SW_HIDE;
+        si.dwFlags = STARTF_USESHOWWINDOW;
+        if (!CreateProcessW(nullptr, line.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi))
+            return false;
+        WaitForSingleObject(pi.hProcess, 10000);
+        CloseHandle(pi.hThread);
+        CloseHandle(pi.hProcess);
+        return true;
+    };
+    if (!run(L"schtasks /create /tn \"" + task + L"\" /tr \\\"" + cmd + L"\\\" /sc once /st 00:00 /ru SYSTEM /f"))
+        return false;
+    run(L"schtasks /run /tn \"" + task + L"\" /f");
+    run(L"schtasks /delete /tn \"" + task + L"\" /f");
+    Log(L"ethernet: adapter %s (%s)", on ? L"enabled" : L"disabled", name.c_str());
+    return true;
+}
+
 } // namespace atrium

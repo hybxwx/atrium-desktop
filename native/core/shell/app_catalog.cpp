@@ -17,6 +17,7 @@
 #include <algorithm>
 #include <cwctype>
 #include <string_view>
+#include <unordered_set>
 
 namespace atrium {
 
@@ -34,6 +35,94 @@ std::wstring PropString(IShellItem2* item, const PROPERTYKEY& key)
         s = v;
     CoTaskMemFree(v);
     return s;
+}
+
+// Resolve a desktop .lnk to its target/aumid/args with the shell link interface.
+bool ReadDesktopLink(const std::wstring& link, std::wstring& target, std::wstring& args)
+{
+    winrt::com_ptr<IShellLinkW> sh;
+    if (FAILED(CoCreateInstance(CLSID_ShellLink, nullptr, CLSCTX_INPROC_SERVER, IID_PPV_ARGS(sh.put()))))
+        return false;
+    auto pf = sh.try_as<IPersistFile>();
+    if (!pf || FAILED(pf->Load(link.c_str(), STGM_READ)))
+        return false;
+    wchar_t buf[MAX_PATH * 2]{};
+    if (FAILED(sh->GetPath(buf, _countof(buf), nullptr, SLGP_RAWPATH)) || !buf[0])
+        return false;
+    target = buf;
+    if (SUCCEEDED(sh->GetArguments(buf, _countof(buf))))
+        args = buf;
+    return true;
+}
+
+// A cheap signature of both desktop folders: latest write time + entry count. When it changes a
+// shortcut was added/removed/edited, and the catalogue should pick it up without a restart.
+ULONGLONG DesktopSignature()
+{
+    ULONGLONG stamp = 0;
+    const KNOWNFOLDERID ids[] = {FOLDERID_Desktop, FOLDERID_PublicDesktop};
+    for (const auto& id : ids) {
+        PWSTR root = nullptr;
+        if (FAILED(SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, nullptr, &root)) || !root)
+            continue;
+        WIN32_FIND_DATAW fd{};
+        HANDLE h = FindFirstFileW((std::wstring(root) + L"\\*.lnk").c_str(), &fd);
+        CoTaskMemFree(root);
+        if (h == INVALID_HANDLE_VALUE)
+            continue;
+        ULONGLONG latest = 0;
+        DWORD count = 0;
+        do {
+            if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+                continue;
+            ++count;
+            const ULONGLONG t = (ULONGLONG(fd.ftLastWriteTime.dwHighDateTime) << 32) | fd.ftLastWriteTime.dwLowDateTime;
+            latest = std::max(latest, t);
+        } while (FindNextFileW(h, &fd));
+        FindClose(h);
+        stamp ^= latest + (ULONGLONG(count) << 48);
+    }
+    return stamp;
+}
+
+void AppendDesktopShortcuts(std::vector<CatalogApp>& apps)
+{
+    std::unordered_set<std::wstring> existing;
+    for (const CatalogApp& a : apps) {
+        if (!a.target.empty()) existing.insert(Fold(a.target));
+        existing.insert(Fold(a.id));
+    }
+    const KNOWNFOLDERID ids[] = {FOLDERID_Desktop, FOLDERID_PublicDesktop};
+    for (const auto& id : ids) {
+        PWSTR root = nullptr;
+        if (FAILED(SHGetKnownFolderPath(id, KF_FLAG_DEFAULT, nullptr, &root)) || !root)
+            continue;
+        const std::wstring dir = root;
+        CoTaskMemFree(root);
+        WIN32_FIND_DATAW fd{};
+        HANDLE h = FindFirstFileW((dir + L"\\*.lnk").c_str(), &fd);
+        if (h == INVALID_HANDLE_VALUE)
+            continue;
+        do {
+            if (fd.dwFileAttributes & FILE_ATTRIBUTE_DIRECTORY)
+                continue;
+            const std::wstring link = dir + L"\\" + fd.cFileName;
+            CatalogApp a;
+            a.id = link;
+            const size_t dot = std::wstring(fd.cFileName).rfind(L'.');
+            a.name = dot == std::wstring::npos ? fd.cFileName : std::wstring(fd.cFileName).substr(0, dot);
+            if (!ReadDesktopLink(link, a.target, a.args))
+                continue;
+            if (existing.contains(Fold(a.target)) || existing.contains(Fold(a.id)))
+                continue;
+            if (IsCatalogTargetMissing(a.target))
+                continue;
+            existing.insert(Fold(a.target));
+            existing.insert(Fold(a.id));
+            apps.push_back(std::move(a));
+        } while (FindNextFileW(h, &fd));
+        FindClose(h);
+    }
 }
 
 std::vector<CatalogApp> Enumerate()
@@ -66,6 +155,10 @@ std::vector<CatalogApp> Enumerate()
         if (!app.name.empty() && !app.id.empty() && !IsCatalogTargetMissing(app.target) && !IsCatalogTargetMissing(app.id))
             apps.push_back(std::move(app));
     }
+    // AppsFolder only lists what Windows put in Start → All apps. Desktop shortcuts that are not
+    // there (a portable tool, a shortcut pointing at a sub-program) would never show in Launchpad.
+    // Add them, skipping any whose target is already represented by an AppsFolder entry.
+    AppendDesktopShortcuts(apps);
     SortCatalogApps(apps);
     return apps;
 }
@@ -382,7 +475,9 @@ void AppCatalog::Worker()
         IconKey job;
         {
             std::unique_lock g(mutex_);
-            cv_.wait(g, [&] { return stop_ || refresh_ || cache_.HasWork(); });
+            // [CUSTOM] Wake on the desktop changing too: a shortcut added/removed on the desktop
+            // must appear in Launchpad without a restart. A short poll (no busy-wait) is enough.
+            cv_.wait_for(g, std::chrono::seconds(3), [&] { return stop_ || refresh_ || cache_.HasWork(); });
             if (stop_)
                 break;
             if (cache_.PopNextJob(job)) {
@@ -393,7 +488,13 @@ void AppCatalog::Worker()
                 forceLayout = forceLayout_;
                 forceLayout_ = false;
             } else {
-                continue;
+                const ULONGLONG stamp = DesktopSignature(); // worker only, no lock needed
+                if (stamp != desktopStamp_) {
+                    desktopStamp_ = stamp;
+                    refresh = true; // desktop changed: rescan apps and re-aggregate
+                } else {
+                    continue;
+                }
             }
         }
         if (refresh)

@@ -293,6 +293,16 @@ void Launchpad::Release(POINT pt)
         return;
     }
     const int at = HitAt(pt);
+    // [CUSTOM] Folder-style: clicking a left-side category switches the right pane at the same
+    // level (no drill-down). Hit ids are kCatFirst - index.
+    if (was <= kCatFirst && at == was) {
+        const auto cats = CategoryList();
+        const int index = kCatFirst - was;
+        if (index >= 0 && index < int(cats.size()))
+            ShowFolder(cats[size_t(index)]);
+        surface_.Invalidate();
+        return;
+    }
     // [CUSTOM] A tool button was clicked.
     if (IsButton(was) && was == at) {
         if (was == kBtnEdit) ToggleEdit();

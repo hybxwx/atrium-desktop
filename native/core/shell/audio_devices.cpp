@@ -167,20 +167,20 @@ std::wstring SessionKey(IAudioSessionControl2* s, std::wstring* path = nullptr)
 
 } // namespace
 
-std::vector<AudioOutput> ListAudioOutputs()
+static std::vector<AudioOutput> ListDevices(EDataFlow flow)
 {
     std::vector<AudioOutput> list;
     auto e = Enumerator();
     if (!e)
         return list;
     winrt::com_ptr<IMMDeviceCollection> all;
-    if (const HRESULT hr = e->EnumAudioEndpoints(eRender, DEVICE_STATE_ACTIVE, all.put()); FAILED(hr) || !all) {
+    if (const HRESULT hr = e->EnumAudioEndpoints(flow, DEVICE_STATE_ACTIVE, all.put()); FAILED(hr) || !all) {
         Log(L"audio: EnumAudioEndpoints failed (0x%08X)", unsigned(hr));
         return list;
     }
     std::wstring def;
     winrt::com_ptr<IMMDevice> d;
-    if (const HRESULT hr = e->GetDefaultAudioEndpoint(eRender, eConsole, d.put()); SUCCEEDED(hr) && d) {
+    if (const HRESULT hr = e->GetDefaultAudioEndpoint(flow, eConsole, d.put()); SUCCEEDED(hr) && d) {
         LPWSTR id = nullptr;
         if (const HRESULT idHr = d->GetId(&id); SUCCEEDED(idHr) && id) {
             def = id;
@@ -239,6 +239,9 @@ std::vector<AudioOutput> ListAudioOutputs()
     return list;
 }
 
+std::vector<AudioOutput> ListAudioOutputs() { return ListDevices(eRender); }
+std::vector<AudioOutput> ListAudioInputs() { return ListDevices(eCapture); }
+
 bool SetDefaultOutput(const std::wstring& id)
 {
     winrt::com_ptr<IPolicyConfig> policy;
@@ -250,6 +253,20 @@ bool SetDefaultOutput(const std::wstring& id)
     for (ERole role : {eConsole, eMultimedia, eCommunications})
         ok = SUCCEEDED(policy->SetDefaultEndpoint(id.c_str(), role)) && ok;
     Log(L"audio: default output set (%s)", ok ? L"ok" : L"failed");
+    return ok;
+}
+
+bool SetDefaultInput(const std::wstring& id)
+{
+    winrt::com_ptr<IPolicyConfig> policy;
+    if (FAILED(CoCreateInstance(kPolicyConfigClient, nullptr, CLSCTX_ALL, __uuidof(IPolicyConfig), policy.put_void()))) {
+        Log(L"audio: the policy interface is not there");
+        return false;
+    }
+    bool ok = true;
+    for (ERole role : {eConsole, eMultimedia, eCommunications})
+        ok = SUCCEEDED(policy->SetDefaultEndpoint(id.c_str(), role)) && ok;
+    Log(L"audio: default input set (%s)", ok ? L"ok" : L"failed");
     return ok;
 }
 

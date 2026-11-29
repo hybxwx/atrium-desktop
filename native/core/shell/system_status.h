@@ -20,6 +20,10 @@ namespace atrium {
 
 struct WifiState;
 
+// [CUSTOM] Wired adapter on/off for the control centre's Ethernet switch.
+std::optional<bool> ReadEthernetAdapter();
+bool SetEthernetAdapter(bool on);
+
 struct LinkRouteInfo {
     uint64_t luid = 0;
     NetworkLink::Kind kind = NetworkLink::Kind::Ethernet;

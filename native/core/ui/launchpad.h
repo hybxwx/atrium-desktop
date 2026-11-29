@@ -56,6 +56,9 @@ public:
 private:
     static constexpr UINT_PTR kCloseTimer = 0x4C50, kCaretTimer = 0x4C51, kDragTimer = 0x4C53;
     static constexpr int kSearch = -1, kFolderTitle = -900, kGlass = -1000;
+    // [CUSTOM] Folder-style sidebar: categories listed on the left, their apps on the right.
+    static constexpr int kCatFirst = -1200; // hit ids for sidebar entries: kCatFirst - index
+    static constexpr float kCatW = 168.f;   // sidebar width in DIP
     // [CUSTOM] Tool buttons to the right of the search field.
     static constexpr int kBtnEdit = -1102, kBtnClassify = -1103;
     static constexpr int kFirstButton = kBtnClassify, kLastButton = kBtnEdit;
@@ -71,6 +74,9 @@ private:
     D2D1_RECT_F ToolRect(int button) const;                        // [CUSTOM] a tool button's rect
     bool IsButton(int hit) const { return hit >= kFirstButton && hit <= kLastButton; }
     void PaintFolderHeader(Canvas& c, const Theme& t, float shown);
+    void PaintCategoryBar(Canvas& c, const Theme& t, float shown); // [CUSTOM] left category list
+    std::vector<std::wstring> CategoryList() const;                 // ids: "" = all, then folders
+    int CategoryHitAt(POINT pt) const;                              // index into CategoryList, -1 none
     void PaintPage(Canvas& c, const Theme& t, int page, float dx);
     void PaintTile(Canvas& c, const Theme& t, const CatalogApp& app, int index, D2D1_RECT_F cell);
     void PaintDots(Canvas& c, const Theme& t);

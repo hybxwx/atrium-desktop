@@ -6,8 +6,10 @@
 
 #include "localization.h"
 #include "log.h"
+#include "shell/audio_devices.h"
 #include "shell/quick_toggles.h"
 #include "shell/shell_launch.h"
+#include "shell/system_status.h"
 #include "shell/system_chrome.h"
 #include "ui/control_layout.h"
 
@@ -42,6 +44,7 @@ struct ModuleSpec {
 constexpr ModuleSpec kSpecs[] = {
     {L"stage", L"\uE7C4", L"Stage Manager"},    {L"energysaver", L"\uEC0A", L"Energy saver"}, {L"darkmode", L"\uE708", L"Dark mode"},
     {L"hotspot", L"\uE88A", L"Mobile hotspot"}, {L"dnd", L"\uE7ED", L"Do Not Disturb"},       {L"airplane", L"\uE709", L"Airplane mode"},
+    {L"ethernet", L"\uE839", L"Ethernet"}, // [CUSTOM] wired adapter on/off
 };
 
 const ModuleSpec* Spec(const std::wstring& id)
@@ -63,9 +66,14 @@ std::optional<bool> ReadSwitch(const std::wstring& id)
         return ReadMobileHotspot();
     if (id == L"airplane")
         return ReadAirplaneMode();
+    if (id == L"ethernet")
+        return ReadEthernetAdapter();
     return std::nullopt;
 }
 
+// [CUSTOM] Ethernet adapter on/off. Windows only lets an elevated process disable an adapter, so
+// the change is issued through a one-shot elevated scheduled task (created once, no UAC per click).
+// State is read from IP Helper without elevation.
 bool SetSwitch(const std::wstring& id, bool on)
 {
     if (id == L"energysaver")
@@ -74,7 +82,11 @@ bool SetSwitch(const std::wstring& id, bool on)
         return SetDarkMode(on);
     if (id == L"hotspot")
         return SetMobileHotspot(on);
-    return id == L"airplane" && SetAirplaneMode(on);
+    if (id == L"airplane")
+        return SetAirplaneMode(on);
+    if (id == L"ethernet")
+        return SetEthernetAdapter(on);
+    return false;
 }
 
 std::wstring ModuleStateText(bool stage, bool wide, bool stageOn, bool stageRight, bool known, const std::optional<bool>& on)
@@ -307,12 +319,21 @@ bool ControlCenter::ActivateSubpage(const std::wstring& id)
     }
     if (id.starts_with(L"out:")) {
         size_t i = size_t(std::stoul(id.substr(4)));
-        if (i < outputs_.size() && !outputs_[i].isDefault) {
-            for (size_t k = 0; k < outputs_.size(); ++k)
-                outputs_[k].isDefault = k == i;
-            outputIntent_ = outputs_[i].id;
+        // [CUSTOM] Rows past the outputs are input devices: switch the capture default instead.
+        const bool isInput = i >= size_t(kMaxOutputs);
+        auto& list = isInput ? inputs_ : outputs_;
+        const size_t at = isInput ? i - size_t(kMaxOutputs) : i;
+        if (at < list.size() && !list[at].isDefault) {
+            for (size_t k = 0; k < list.size(); ++k)
+                list[k].isDefault = k == at;
+            if (isInput) {
+                auto inputId = list[at].id;
+                fastWorker_.Post(L"in", [inputId] { SetDefaultInput(inputId); });
+            } else {
+                outputIntent_ = list[at].id;
+                WriteOutput();
+            }
             ++audioGen_;
-            WriteOutput();
             surface_.Invalidate();
         }
         return true;

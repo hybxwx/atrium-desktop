@@ -91,17 +91,23 @@ void Launchpad::Open(RECT work, HWND previous)
 void Launchpad::Size(RECT work)
 {
     const float s = PopupScale(work);
+    // [CUSTOM] Leave room on the left for the category bar: compute the icon grid for the content
+    // width only, then shift it right into the space past the sidebar.
+    auto layout = [&](float contentW) {
+        grid_ = ComputeLaunchpadGrid(contentW, h_, full_);
+        grid_.gridLeft += (w_ - contentW) / 2;
+    };
     if (full_) { // the monitor, the bar's included
         const RECT m = Monitor(work);
         w_ = float(m.right - m.left) / s;
         h_ = float(m.bottom - m.top) / s;
-        grid_ = ComputeLaunchpadGrid(w_, h_, true);
+        layout(std::max(320.f, w_ - kCatW));
         return;
     }
     const float workW = float(work.right - work.left) / s, workH = float(work.bottom - work.top) / s;
     w_ = std::min(std::clamp(workW * 0.62f, kMinW, kMaxW), workW - 2 * kClear);
     h_ = std::min(std::clamp(workH * 0.66f, kMinH, kMaxH), workH - 2 * kClear);
-    grid_ = ComputeLaunchpadGrid(w_, h_);
+    layout(std::max(320.f, w_ - kCatW));
 }
 
 RECT Launchpad::Monitor(RECT work)
@@ -271,6 +277,29 @@ std::wstring Launchpad::FolderTitle(std::wstring_view id) const
 
 bool Launchpad::Hidden(const std::wstring& id) const { return std::ranges::find(layout_.hidden, id) != layout_.hidden.end(); }
 
+// [CUSTOM] The sidebar lists "All apps" first, then every category folder. Selecting one shows
+// its apps on the right at the same level — no folder drill-down / back navigation.
+std::vector<std::wstring> Launchpad::CategoryList() const
+{
+    std::vector<std::wstring> list{L""}; // all
+    for (const CatalogApp& t : tiles_)
+        if (IsCustomFolder(t.id) || t.id == kMicrosoftFolderId || t.id == kFolderId)
+            list.push_back(t.id);
+    return list;
+}
+
+int Launchpad::CategoryHitAt(POINT pt) const
+{
+    const float s = PopupScale(surface_.Rect());
+    const float x = (pt.x - surface_.Rect().left) / s, y = (pt.y - surface_.Rect().top) / s;
+    if (x < 0 || x > kCatW || y < kSearchTop || y > h_ - 24)
+        return -1;
+    const auto cats = CategoryList();
+    const float rowH = 34.f;
+    const int index = int((y - kSearchTop) / rowH);
+    return index >= 0 && index < int(cats.size()) ? index : -1;
+}
+
 // Built-in utilities go into System apps, built-in Microsoft tools into Microsoft apps, user folders hold grouped apps.
 void Launchpad::Split()
 {
@@ -423,9 +452,10 @@ void Launchpad::Paint(Canvas& c)
             c.Continue();
         c.BeginGroup(r, 1 + 0.08f * (1 - r), w_ / 2, h_ / 2);
         if (Shown().empty() && !query_.empty())
-            c.Text(Tr(L"No matching apps"), D2D1::RectF(0, h_ / 2 - 14, w_, h_ / 2 + 14), 17, t.subtext, DWRITE_FONT_WEIGHT_NORMAL, 1);
-        else if (!openFolder_.empty() && query_.empty())
-            PaintFolderHeader(c, t, r);
+            c.Text(Tr(L"No matching apps"), D2D1::RectF(kCatW, h_ / 2 - 14, w_, h_ / 2 + 14), 17, t.subtext, DWRITE_FONT_WEIGHT_NORMAL, 1);
+        // [CUSTOM] Folder-style: the category bar is always on the left; the grid shows the
+        // selected category. No drill-down header — switching is a same-level selection.
+        PaintCategoryBar(c, t, r);
         const int first = int(std::floor(pageShown_));
         for (int page = first; page <= first + 1; ++page)
             if (page >= 0 && page < Pages() && std::abs(float(page) - pageShown_) < 1)
@@ -507,6 +537,33 @@ void Launchpad::PaintToolButtons(Canvas& c, const Theme& t, float shown)
         c.Glyph(b.glyph, D2D1::RectF(r.left + 6, r.top, r.left + 24, r.bottom), 14, ink);
         c.Text(Tr(b.label), D2D1::RectF(r.left + 24, r.top, r.right - 3, r.bottom), 11, ink, DWRITE_FONT_WEIGHT_NORMAL, 1);
         hits_.push_back({r, b.id});
+    }
+}
+
+// [CUSTOM] Folder-style category list on the left. Each row selects a category at the same level.
+void Launchpad::PaintCategoryBar(Canvas& c, const Theme& t, float shown)
+{
+    (void)shown;
+    const auto cats = CategoryList();
+    const float rowH = 34.f, top = kSearchTop + kSearchH + 6;
+    // A faint separator between the list and the content grid.
+    c.Line(kCatW - 6, top, kCatW - 6, h_ - 24, Alpha(t.text, 0.10f), 1);
+    for (size_t i = 0; i < cats.size(); ++i) {
+        const float y = top + float(i) * rowH;
+        if (y + rowH > h_ - 24)
+            break;
+        const D2D1_RECT_F row = D2D1::RectF(0, y, kCatW - 10, y + rowH - 2);
+        const bool selected = cats[i] == openFolder_;
+        if (selected) {
+            c.Fill(row, 7, Alpha(t.accent, 0.16f));
+            c.Stroke(row, 7, Alpha(t.accent, 0.5f), 1);
+        } else if (hover_ == kCatFirst - int(i)) {
+            c.Fill(row, 7, Alpha(t.hover, 0.8f));
+        }
+        const std::wstring label = cats[i].empty() ? Tr(L"All apps") : FolderTitle(cats[i]);
+        c.Text(label, D2D1::RectF(10, y, row.right - 6, row.bottom), 12.5f,
+               selected ? t.accentText : t.text, DWRITE_FONT_WEIGHT_NORMAL, 1);
+        hits_.push_back({row, kCatFirst - int(i)});
     }
 }
 

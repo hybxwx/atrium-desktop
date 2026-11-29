@@ -459,7 +459,8 @@ void ControlCenter::PaintSoundOutputRow(Canvas& c, const Theme& t, const AudioOu
     const float cy = (row.top + row.bottom) / 2;
     const D2D1_RECT_F disc = D2D1::RectF(row.left + 8, cy - 14, row.left + 36, cy + 14);
     c.Circle((disc.left + disc.right) / 2, cy, 14, o.isDefault ? t.accent : Alpha(t.text, 0.14f));
-    const wchar_t* g = o.kind == AudioOutput::Headphones ? L"\uE7F6" : o.kind == AudioOutput::Display ? L"\uE7F4" : L"\uE767";
+    const bool input = idx >= kMaxOutputs; // [CUSTOM] rows past the outputs are capture devices
+    const wchar_t* g = input ? L"\uE720" : o.kind == AudioOutput::Headphones ? L"\uE7F6" : o.kind == AudioOutput::Display ? L"\uE7F4" : L"\uE767";
     const bool halo = c.halo;
     c.halo = false;
     c.Glyph(g, disc, 12, o.isDefault ? D2D1::ColorF(1, 1, 1, 0.98f) : t.text);
@@ -534,6 +535,17 @@ void ControlCenter::PaintSound(Canvas& c, const Theme& t, D2D1_RECT_F card)
         message(audioRead_ ? Tr(L"No output device") : Tr(L"Reading…"), kRowH);
     for (int i = 0; i < kMaxOutputs && i < int(outputs_.size()); ++i) {
         PaintSoundOutputRow(c, t, outputs_[size_t(i)], i, w, y);
+        y += kRowH;
+    }
+
+    // [CUSTOM] Sound input devices, in the same list style as the outputs above.
+    c.Line(kPad + 4, y + 2, w - kPad - 4, y + 2, t.divider);
+    c.Text(Tr(L"Sound input"), D2D1::RectF(kPad, y + 8, w - kPad, y + kSection), 12, t.subtext, DWRITE_FONT_WEIGHT_SEMI_BOLD);
+    y += kSection;
+    if (inputs_.empty())
+        message(audioRead_ ? Tr(L"No input device") : Tr(L"Reading…"), kRowH);
+    for (int i = 0; i < kMaxOutputs && i < int(inputs_.size()); ++i) {
+        PaintSoundOutputRow(c, t, inputs_[size_t(i)], kMaxOutputs + i, w, y); // unique hit ids: "out:N"
         y += kRowH;
     }
 

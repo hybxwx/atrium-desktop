@@ -39,6 +39,7 @@ struct RadioRead {
 struct AudioRead {
     unsigned gen = 0;
     std::vector<AudioOutput> outputs;
+    std::vector<AudioOutput> inputs; // [CUSTOM] capture devices for the sound input subpage
     std::vector<AudioApp> apps;
     bool icons = false;
 };
@@ -102,7 +103,8 @@ float ControlCenter::PageHeight(Page page) const
 {
     if (page == Page::Sound) {
         int outs = std::clamp(int(outputs_.size()), 1, kMaxOutputs), apps = std::clamp(int(apps_.size()), 1, kMaxApps);
-        return kHeader + float(outs) * kRowH + kSection + float(apps) * kAppRowH + kFooter + 6;
+        int ins = std::clamp(int(inputs_.size()), 1, kMaxOutputs); // [CUSTOM] input device rows
+        return kHeader + float(outs) * kRowH + kSection + float(ins) * kRowH + kSection + float(apps) * kAppRowH + kFooter + 6;
     }
     if (page == Page::Cast)
         return kHeader + float(std::clamp(int(displays_.size()), 1, kMaxDisplays)) * kRowH + kSection + kModeH + kFooter + 6;
@@ -313,6 +315,7 @@ void ControlCenter::ReadAudio(bool icons)
         auto r = std::make_unique<AudioRead>();
         r->gen = gen;
         r->outputs = ListAudioOutputs();
+        r->inputs = ListAudioInputs();
         r->apps = ListAudioApps(icons ? px : 0);
         r->icons = icons;
         PostResult(WM_CC_AUDIO, [this, &r] { audioSlot_ = std::move(r); });
@@ -564,6 +567,7 @@ void ControlCenter::OnAudioResult()
             iconTried_.insert(a.key);
     }
     outputs_ = std::move(r->outputs);
+    inputs_ = std::move(r->inputs);
     apps_ = std::move(r->apps);
     audioRead_ = true;
     if (missing)
@@ -726,6 +730,12 @@ bool ControlCenter::Message(UINT m, WPARAM w, LPARAM l, LRESULT& /*result*/)
         return true;
     case WM_LBUTTONDOWN: return HandleLeftDown(pt);
     case WM_LBUTTONUP: return HandleLeftUp(pt);
+    case WM_RBUTTONUP: // [CUSTOM] right-click the Ethernet tile to open its Windows settings
+        if (HitAt(pt) == L"mod:ethernet") {
+            Close();
+            OpenUri(L"ms-settings:network-ethernet");
+        }
+        return true;
     case WM_MOUSEWHEEL: return HandleMouseWheel(w, pt);
     case WM_KEYDOWN:
         if (w == VK_ESCAPE || (w == VK_BACK && page_ != Page::Main))

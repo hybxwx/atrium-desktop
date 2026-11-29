@@ -91,7 +91,7 @@ internal sealed class BarSettings
     public bool DockMirrorEnds { get; set; }
     public string StatusStyle { get; set; } = "ring"; // ring | icons (network, volume, battery as on the Windows taskbar)
     // The control centre's optional modules, in order; kControlModules in native/core/settings.h.
-    public static readonly string[] ControlModuleIds = ["stage", "energysaver", "darkmode", "hotspot", "dnd", "airplane"];
+    public static readonly string[] ControlModuleIds = ["stage", "energysaver", "darkmode", "hotspot", "dnd", "airplane", "ethernet"];
     public List<string> ControlModules { get; set; } = ["stage"];
     public string DockDisplayMode { get; set; } = "follow"; // primary | follow | fixed | all
     public double DockDisplayDelay { get; set; } = 450; // milliseconds at another display's bottom edge
@@ -172,7 +172,7 @@ internal sealed class BarSettings
     public bool StartOnLogin { get; set; } = true;
     public string StartupMode { get; set; } = "run";   // run | task
     public bool AutoUpdate { get; set; } = true;
-    // [CUSTOM] Where releases are checked: "fork" (this edition, 3254319230-blip/atrium-desktop) or
+    // [CUSTOM] Where releases are checked: "fork" (this edition, hybxwx/atrium-desktop) or
     // "upstream" (the original wynter-yaxley/atrium-desktop). Both are kept.
     public string UpdateSource { get; set; } = "fork";
     // Null = the key was absent (never saved); the core then imports the Windows pins.

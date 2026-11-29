@@ -16,8 +16,8 @@
                     <TextBlock Style="{StaticResource RowNoteStyle}" Margin="0,6,0,0"
                                Text="A native glass desktop for Windows 11: a floating taskbar and desktop widgets with real-time refraction" />
                     <TextBlock Style="{StaticResource RowNoteStyle}" Margin="0,6,0,0">
-                        <Hyperlink x:Name="RepoLink" NavigateUri="https://github.com/3254319230-blip/atrium-desktop"
-                                   UnderlineStyle="None"><Run x:Name="RepoLinkText" Text="github.com/3254319230-blip/atrium-desktop" /></Hyperlink>
+                        <Hyperlink x:Name="RepoLink" NavigateUri="https://github.com/hybxwx/atrium-desktop"
+                                   UnderlineStyle="None"><Run x:Name="RepoLinkText" Text="github.com/hybxwx/atrium-desktop" /></Hyperlink>
                     </TextBlock>
                 </StackPanel>
             </Grid>

@@ -111,6 +111,7 @@ private:
     std::vector<std::pair<std::wstring, std::wstring>> layout_; // key (packagedAppId | desktopAppLink), value
     std::vector<StartPinGroup> xmlLayout_;
     FILETIME layoutTime_{};
+    ULONGLONG desktopStamp_ = 0; // worker only: signature of the desktop folders, for live refresh
     bool layoutLoaded_ = false;
     bool loaded_ = false, refresh_ = false, forceLayout_ = false, stop_ = false;
     void QueuePrefetch(); // under mutex_

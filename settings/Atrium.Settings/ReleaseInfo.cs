@@ -19,7 +19,7 @@ internal sealed record ReleaseInfo(Version Version, string Tag, Uri Page, Uri? D
 
     // [CUSTOM] Two repositories are kept as update sources. The caller picks by the user's
     // setting; the fork (this edition) is the default.
-    public const string ForkRepo = "3254319230-blip/atrium-desktop";
+    public const string ForkRepo = "hybxwx/atrium-desktop";
     public const string UpstreamRepo = "wynter-yaxley/atrium-desktop";
     public static string PageFor(string source) =>
         "https://github.com/" + (source == "upstream" ? UpstreamRepo : ForkRepo) + "/releases/latest";

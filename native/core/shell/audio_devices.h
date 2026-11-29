@@ -33,6 +33,8 @@ struct AudioApp {
 
 // Active playback devices, the default one marked.
 std::vector<AudioOutput> ListAudioOutputs();
+std::vector<AudioOutput> ListAudioInputs(); // [CUSTOM] capture devices, same shape as outputs
+bool SetDefaultInput(const std::wstring& id); // [CUSTOM] switch the capture device
 // Makes `id` the default playback device for every role, as Windows' panel does.
 bool SetDefaultOutput(const std::wstring& id);
 // The sessions on the default device, one entry per program; system sounds first.

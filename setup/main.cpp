@@ -262,7 +262,7 @@ bool WriteUninstallEntry(const std::wstring& directory, const std::wstring& exe)
         {L"InstallLocation", directory},
         {L"DisplayIcon", Quote(exe) + L",0"},
         {L"UninstallString", Quote(exe) + L" --uninstall"},
-        {L"URLInfoAbout", L"https://github.com/3254319230-blip/atrium-desktop"},
+        {L"URLInfoAbout", L"https://github.com/hybxwx/atrium-desktop"},
     };
     bool ok = true;
     for (const auto& [name, value] : text) {

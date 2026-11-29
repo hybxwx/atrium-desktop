@@ -20,6 +20,7 @@ public sealed partial class MainWindow
         "hotspot" => "\uE88A",
         "dnd" => "\uE7ED",
         "airplane" => "\uE709",
+        "ethernet" => "\uE839",
         _ => "\uE88A",
     };
 
@@ -31,6 +32,7 @@ public sealed partial class MainWindow
         "hotspot" => "Mobile hotspot",
         "dnd" => "Do Not Disturb",
         "airplane" => "Airplane mode",
+        "ethernet" => "Ethernet",
         _ => "Mobile hotspot",
     };
 
@@ -42,6 +44,7 @@ public sealed partial class MainWindow
         "hotspot" => "Share this PC's internet",
         "dnd" => "Silence notification popups",
         "airplane" => "Turn off all wireless radios",
+        "ethernet" => "Turn the wired adapter on or off",
         _ => "Share this PC's internet",
     };
 
