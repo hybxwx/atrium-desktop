@@ -1,0 +1,40 @@
+# Build output
+bin/
+obj/
+native/build/
+dist/
+*.user
+*.suo
+.vs/
+.vscode/
+*.binlog
+
+# Probe screenshots of the live desktop may contain personal content
+poc/results/**/*.png
+poc/results/**/*.bmp
+
+# OS files
+Thumbs.db
+Desktop.ini
+.DS_Store
+
+# Local screenshots of the live desktop (debug captures)
+devshots/
+
+# The specimen photo behind the settings previews: a copyrighted wallpaper, kept local
+assets/specimen/
+
+# The installer's payload and its build output: the payload is the application itself,
+# and the built setup program is a release asset, not source.
+setup/payload.zip
+setup/Atrium-Setup.exe
+setup/main.obj
+setup/setup.res
+setup/*.png
+
+# Local backups of earlier builds
+*.v2-stable-bak
+
+# Python's leftovers
+__pycache__/
+*.pyc

@@ -1,0 +1,4 @@
+#include "payload.h"
+
+// [CUSTOM] The application, zipped, inside the setup executable.
+1 RCDATA "payload.zip"

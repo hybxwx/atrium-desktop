@@ -1,0 +1,15 @@
+{
+  "schema": 1,
+  "source": "en",
+  "default": "en",
+  "languages": [
+    {
+      "tag": "zh-Hans",
+      "name": "简体中文"
+    },
+    {
+      "tag": "en",
+      "name": "English"
+    }
+  ]
+}
