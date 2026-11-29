@@ -158,6 +158,12 @@ bool Launchpad::Key(WPARAM key)
     };
     switch (key) {
     case VK_ESCAPE:
+        if (editMode_ || uninstallMode_) {
+            editMode_ = uninstallMode_ = false;
+            ClearSelection();
+            surface_.Invalidate();
+            break;
+        }
         if (!query_.empty()) {
             query_.clear(); // a search goes first, then the folder, then Launchpad
             composition_.clear();
@@ -287,6 +293,30 @@ void Launchpad::Release(POINT pt)
         return;
     }
     const int at = HitAt(pt);
+    // [CUSTOM] A tool button was clicked.
+    if (IsButton(was) && was == at) {
+        if (was == kBtnEdit) ToggleEdit();
+        else if (was == kBtnUninstall) ToggleUninstall();
+        else if (was == kBtnClassify) AutoClassify();
+        surface_.Invalidate();
+        return;
+    }
+    // [CUSTOM] Uninstall selection: tapping an app uninstalls it, nothing launches.
+    if (uninstallMode_ && was >= 0 && at == was) {
+        const CatalogApp app = Shown()[size_t(was)];
+        const std::wstring target = app.target.empty() ? app.id : app.target;
+        if (onUninstallDrop)
+            onUninstallDrop(target);
+        uninstallMode_ = false;
+        surface_.Invalidate();
+        return;
+    }
+    // [CUSTOM] Edit mode: tapping toggles selection instead of launching.
+    if (editMode_ && was >= 0 && at == was) {
+        ToggleSelection(was);
+        surface_.Invalidate();
+        return;
+    }
     if (was >= 0 && at == was)
         Launch(was);
     else if (was == kFolderTitle && at == kFolderTitle && IsCustomFolder(openFolder_))

@@ -8,6 +8,7 @@
 
 #include <algorithm>
 #include <cmath>
+#include <cwctype>
 #include <unordered_map>
 
 namespace atrium {
@@ -251,9 +252,10 @@ void Launchpad::DropLifted()
         SaveLaunchpadLayout(layout_);
         Split();
         if (!targetIsFolder && !createdOrTarget.empty()) {
-            ShowFolder(createdOrTarget);
-            StartFolderNaming();
-            nameDraft_.clear();
+            // [CUSTOM] Stay on this page after grouping two apps. Diving straight into the new
+            // folder was the single most annoying bit: the user just wanted the two together.
+            // The folder lands in place; double-click to open it, F2 / the toolbar to rename.
+            tilePos_[createdOrTarget] = dropAt;
         }
         Log(L"launchpad: merged %s into %s", movedId.c_str(), createdOrTarget.c_str());
     } else if (inFolder) {
@@ -276,8 +278,27 @@ void Launchpad::DropLifted()
     } else {
         std::vector<std::wstring> nextOrder;
         nextOrder.reserve(order.size());
-        for (int idx : order)
-            nextOrder.push_back(idx < 0 ? movedId : tiles_[size_t(idx)].id);
+        // [CUSTOM] Edit mode: move every selected tile together as one block.
+        std::vector<std::wstring> moving;
+        if (editMode_ && selected_.size() > 1) {
+            for (int s : selected_)
+                if (s >= 0 && size_t(s) < tiles_.size() && !IsCustomFolder(tiles_[size_t(s)].id) &&
+                    tiles_[size_t(s)].id != kFolderId && tiles_[size_t(s)].id != kMicrosoftFolderId &&
+                    std::ranges::find(moving, tiles_[size_t(s)].id) == moving.end())
+                    moving.push_back(tiles_[size_t(s)].id);
+        }
+        if (moving.empty())
+            moving.push_back(movedId);
+        for (int idx : order) {
+            if (idx < 0) {
+                for (const std::wstring& id : moving)
+                    nextOrder.push_back(id);
+                continue;
+            }
+            const std::wstring& id = tiles_[size_t(idx)].id;
+            if (std::ranges::find(moving, id) == moving.end())
+                nextOrder.push_back(id);
+        }
         if (fromFolder)
             EraseFolderApp(layout_, folderId, movedId);
         layout_.order = std::move(nextOrder);
@@ -457,6 +478,127 @@ D2D1_RECT_F Launchpad::Glide(const std::wstring& id, D2D1_RECT_F cell, int page,
     }
     const float x = p.x - float(page) * w_ + dx;
     return D2D1::RectF(x, p.y, x + (cell.right - cell.left), p.y + (cell.bottom - cell.top));
+}
+
+// [CUSTOM] ---- Apple-like editing: multi-select, uninstall mode and auto-classify ----
+
+void Launchpad::ClearSelection()
+{
+    selected_.clear();
+    surface_.Invalidate();
+}
+
+void Launchpad::ToggleSelection(int index)
+{
+    if (index < 0 || size_t(index) >= Shown().size())
+        return;
+    auto it = selected_.find(index);
+    if (it != selected_.end())
+        selected_.erase(it);
+    else
+        selected_.insert(index);
+    sel_ = index;
+}
+
+void Launchpad::ToggleEdit()
+{
+    editMode_ = !editMode_;
+    if (!editMode_)
+        selected_.clear();
+    uninstallMode_ = false;
+    surface_.Invalidate();
+}
+
+void Launchpad::ToggleUninstall()
+{
+    uninstallMode_ = !uninstallMode_;
+    if (uninstallMode_)
+        editMode_ = false;
+    selected_.clear();
+    surface_.Invalidate();
+}
+
+// Group apps that share a leading word (e.g. every "SOLIDWORKS ..." tile) into folders. Only
+// plain tiles are considered: existing folders and the built-in groups are left alone. Folders
+// with a single member are not created — there must be at least two to be worth grouping.
+void Launchpad::ClassifyByPrefix()
+{
+    std::wstring opening = openFolder_;
+    if (!opening.empty()) {
+        ShowFolder({}); // classify works on the root sheet
+        opening.clear();
+    }
+    if (query_.empty() == false) {
+        query_.clear();
+        Filter();
+    }
+    // The root tiles only. Skip folders (custom + built-in) and anything already grouped.
+    std::map<std::wstring, std::vector<std::wstring>> byPrefix;
+    for (const CatalogApp& a : tiles_) {
+        if (IsCustomFolder(a.id) || a.id == kFolderId || a.id == kMicrosoftFolderId || FolderApps(a.id) != nullptr)
+            continue;
+        std::wstring name = a.name;
+        std::wstring first;
+        for (wchar_t ch : name) {
+            if (ch == L' ' || ch == L'\u00A0' || ch == L'-' || ch == L'\u2013') {
+                if (!first.empty())
+                    break;
+                continue;
+            }
+            first += ch;
+        }
+        if (first.size() < 2)
+            continue;
+        std::wstring key;
+        for (wchar_t ch : first)
+            key += std::towlower(ch);
+        byPrefix[key].push_back(a.id);
+    }
+    int made = 0;
+    for (auto& [key, ids] : byPrefix) {
+        if (ids.size() < 2)
+            continue;
+        // Do not re-group apps that already live in one of our folders.
+        std::vector<std::wstring> fresh;
+        for (const std::wstring& id : ids) {
+            bool inFolder = false;
+            for (const LaunchpadFolder& f : layout_.folders)
+                if (std::ranges::find(f.apps, id) != f.apps.end()) { inFolder = true; break; }
+            if (!inFolder)
+                fresh.push_back(id);
+        }
+        if (fresh.size() < 2)
+            continue;
+        // Name the folder after the first app's leading word, as spelled (not lower-cased).
+        std::wstring label;
+        for (const CatalogApp& a : tiles_)
+            if (a.id == fresh.front())
+                for (wchar_t ch : a.name) { if (ch == L' ' || ch == L'-') break; label += ch; }
+        LaunchpadFolder folder{layout_.NewFolderId(), label.empty() ? key : label, {}};
+        folder.apps = std::move(fresh);
+        for (const std::wstring& id : folder.apps)
+            std::erase(layout_.order, id);
+        auto at = std::ranges::find(layout_.order, folder.apps.front());
+        if (at != layout_.order.end())
+            layout_.order.insert(at, folder.id);
+        else
+            layout_.order.push_back(folder.id);
+        layout_.folders.push_back(std::move(folder));
+        ++made;
+    }
+    if (made > 0) {
+        layout_.Clamp();
+        SaveLaunchpadLayout(layout_);
+        Split();
+        editMode_ = false;
+        selected_.clear();
+    }
+    surface_.Invalidate();
+}
+
+void Launchpad::AutoClassify()
+{
+    ClassifyByPrefix();
 }
 
 void Launchpad::PaintLifted(Canvas& c, const Theme& t)

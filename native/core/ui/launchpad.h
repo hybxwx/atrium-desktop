@@ -22,6 +22,7 @@
 
 #include <functional>
 #include <map>
+#include <set>
 #include <string_view>
 #include <unordered_map>
 #include <string>
@@ -58,6 +59,9 @@ public:
 private:
     static constexpr UINT_PTR kCloseTimer = 0x4C50, kCaretTimer = 0x4C51, kDragTimer = 0x4C53;
     static constexpr int kSearch = -1, kFolderTitle = -900, kGlass = -1000;
+    // [CUSTOM] Tool buttons to the right of the search field.
+    static constexpr int kBtnUninstall = -1101, kBtnEdit = -1102, kBtnClassify = -1103;
+    static constexpr int kFirstButton = kBtnClassify, kLastButton = kBtnUninstall;
     struct Hit {
         D2D1_RECT_F rect;
         int index; // into Shown(), kSearch, kFolderTitle, or -2 - n for page dot n
@@ -66,6 +70,9 @@ private:
     // Painting (launchpad.cpp).
     void Paint(Canvas& c);
     void PaintSearch(Canvas& c, const Theme& t, float shown);
+    void PaintToolButtons(Canvas& c, const Theme& t, float shown); // [CUSTOM] uninstall / edit / classify
+    D2D1_RECT_F ToolRect(int button) const;                        // [CUSTOM] a tool button's rect
+    bool IsButton(int hit) const { return hit >= kFirstButton && hit <= kLastButton; }
     void PaintFolderHeader(Canvas& c, const Theme& t, float shown);
     void PaintPage(Canvas& c, const Theme& t, int page, float dx);
     void PaintTile(Canvas& c, const Theme& t, const CatalogApp& app, int index, D2D1_RECT_F cell);
@@ -123,6 +130,15 @@ private:
     void StartFolderNaming();
     void FinishFolderNaming(bool commit);
     void ApplyOrder(); // tiles_ in the user's order
+    // [CUSTOM] Edit mode: tap to multi-select, then drag or drop to move them together; uninstall mode.
+    void ToggleEdit();
+    void ToggleUninstall();
+    void AutoClassify();
+    void ClassifyByPrefix();
+    bool IsEditing() const { return editMode_; }
+    bool IsUninstalling() const { return uninstallMode_; }
+    void ToggleSelection(int index);
+    void ClearSelection();
     D2D1_RECT_F Glide(const std::wstring& id, D2D1_RECT_F cell, int page, float dx); // where a tile is drawn as it makes room
     void PaintLifted(Canvas& c, const Theme& t);
     void PlaceIme();
@@ -166,6 +182,9 @@ private:
     int page_ = 0;
     float pageShown_ = 0, pageSpeed_ = 0; // the page on screen (fractional while it glides), pages/s
     int sel_ = -1, hover_ = -1, pressed_ = -1;
+    // [CUSTOM] Editing: multi-selection & modes. selected_ holds indices into Shown().
+    bool editMode_ = false, uninstallMode_ = false;
+    std::set<int> selected_;
     // A press: on a tile (moved, it lifts) or the glass (dragged sideways past a few DIP, it turns the pages).
     bool down_ = false, dragging_ = false;
     POINT downPt_{};

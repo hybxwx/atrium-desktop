@@ -468,6 +468,43 @@ void Launchpad::PaintSearch(Canvas& c, const Theme& t, float shown)
     if (shown >= 1 && searchFocused_ && !namingFolder_ && (blink == INFINITE || (ULONGLONG(c.now) / std::max(1u, blink)) % 2 == 0))
         c.Fill(D2D1::RectF(caretX_, r.top + 9, caretX_ + 1.5f, r.bottom - 9), 0.75f, t.text);
     hits_.push_back({r, kSearch});
+    PaintToolButtons(c, t, shown);
+}
+
+// [CUSTOM] Three small glass buttons beside the search field: uninstall, edit (multi-select),
+// and classify. They follow the search field's fade and share its visual language.
+D2D1_RECT_F Launchpad::ToolRect(int button) const
+{
+    constexpr float kSize = 34, kGap = 8;
+    float index = 0;
+    if (button == kBtnUninstall) index = 0;
+    else if (button == kBtnEdit) index = 1;
+    else if (button == kBtnClassify) index = 2;
+    else return {};
+    const float left = w_ / 2 + kSearchW / 2 + 12 + index * (kSize + kGap);
+    return D2D1::RectF(left, kSearchTop, left + kSize, kSearchTop + kSearchH);
+}
+
+void Launchpad::PaintToolButtons(Canvas& c, const Theme& t, float shown)
+{
+    struct Btn { int id; const wchar_t* glyph; bool on; };
+    const Btn buttons[] = {
+        {kBtnUninstall, L"\uE74D", uninstallMode_}, // delete
+        {kBtnEdit,      L"\uE70F", editMode_},      // edit
+        {kBtnClassify,  L"\uE8FD", false},          // sort
+    };
+    if (shown <= 0.001f)
+        return;
+    for (const Btn& b : buttons) {
+        const D2D1_RECT_F r = ToolRect(b.id);
+        const float hov = Hover(c, b.id, hover_ == b.id || pressed_ == b.id);
+        const float radius = 10;
+        c.Fill(r, radius, Alpha(b.on ? t.accent : (hov > 0.01f ? t.press : t.hover), b.on ? 0.92f : std::max(0.6f, hov)));
+        c.Stroke(r, radius, Alpha(b.on ? t.accent : t.text, b.on ? 0.9f : 0.14f), 1);
+        const D2D1_COLOR_F ink = b.on ? t.accentText : t.text;
+        c.Glyph(b.glyph, r, 15, ink);
+        hits_.push_back({r, b.id});
+    }
 }
 
 void Launchpad::PaintFolderHeader(Canvas& c, const Theme& t, float shown)
@@ -555,6 +592,12 @@ void Launchpad::PaintTile(Canvas& c, const Theme& t, const CatalogApp& app, int 
         PaintFolder(c, t, *folderApps, ir);
     else
         PaintIcon(c, t, app.id, ir);
+    // [CUSTOM] Edit mode: a check badge on selected tiles.
+    if (editMode_ && index >= 0 && selected_.contains(index)) {
+        const float bx = ir.right - 8, by = ir.top + 8;
+        c.Fill(D2D1::RectF(bx - 11, by - 11, bx + 11, by + 11), 11, t.accent);
+        c.Glyph(L"\uE8FB", D2D1::RectF(bx - 10, by - 10, bx + 10, by + 10), 13, t.accentText); // Accept
+    }
     c.EndGroup();
     c.Text(app.name, D2D1::RectF(cell.left + 6, ir.bottom + kLabelGap, cell.right - 6, ir.bottom + kLabelGap + kLabelH), kLabel, t.text,
            DWRITE_FONT_WEIGHT_NORMAL, 1);
