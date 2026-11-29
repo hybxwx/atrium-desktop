@@ -6,6 +6,8 @@ dst = os.path.join(S, "Settings")
 if os.path.isdir(dst):
     shutil.rmtree(dst)
 shutil.copytree(r"C:\atrium_src\dist-publish\Settings", dst)
+# Always take the freshly built core exe, otherwise a core-only change never reaches the package.
+shutil.copy2(r"C:\atrium_src\native\build\win-x64-ninja\Atrium.exe", os.path.join(S, "Atrium.exe"))
 
 def sha(p):
     h = hashlib.sha256()
