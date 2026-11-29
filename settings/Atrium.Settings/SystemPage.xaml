@@ -55,7 +55,8 @@
                     <local:ToggleTile x:Name="WinNumbersSwitch" Title="Win + number opens apps" SwitchName="Win + number opens apps"
                                       Toggled="OnWinNumbersToggled" />
                     <local:ToggleTile x:Name="RemoteVisibleSwitch" Title="Remote control compatibility" SwitchName="Remote control compatibility"
-                                      Toggled="OnRemoteVisibleToggled" />
+                                      Toggled="OnRemoteVisibleToggled"
+                                      Note="Off (recommended): the glass refracts your live desktop, including Wallpaper Engine. On: remote-control apps can see Atrium, but the glass shows the static wallpaper instead." />
                 </local:ResponsiveGrid>
             </StackPanel>
         </StackPanel>

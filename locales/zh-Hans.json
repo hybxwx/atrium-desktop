@@ -1276,6 +1276,7 @@
   "Office apps": "办公软件",
   "Adobe apps": "Adobe 应用",
   "Browsers": "浏览器",
-  "Utilities": "实用工具"
+  "Utilities": "实用工具",
+  "Off (recommended): the glass refracts your live desktop, including Wallpaper Engine. On: remote-control apps can see Atrium, but the glass shows the static wallpaper instead.": "关闭（推荐）：玻璃折射你的实时桌面，包括 Wallpaper Engine 的动态壁纸。开启：远程控制软件能看到 Atrium，但玻璃只会显示静态壁纸。"
  }
 }
