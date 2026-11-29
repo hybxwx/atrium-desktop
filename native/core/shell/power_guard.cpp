@@ -224,7 +224,7 @@ int MemoryUsePercent()
     MEMORYSTATUSEX status{};
     status.dwLength = sizeof(status);
     if (!GlobalMemoryStatusEx(&status))
-        return 0; // unknown: let the trim run as before rather than disabling it
+        return 100; // unknown: let the trim run as before rather than disabling it
     return int(status.dwMemoryLoad);
 }
 
