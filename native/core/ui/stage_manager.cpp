@@ -420,8 +420,12 @@ void StageManager::Pick(const Set& keys, bool add, HWND front)
                     from[h] = pose;
             }
     pendingUntil_ += ULONGLONG(kFlightMs);
-    Stage(keys, add, front, true, &from);
-    // [CUSTOM] A picked set is the most recently used; honour the window limit after a Shift-pick.
+    // [CUSTOM] With the window limit on, a pick in the strip ADDS to the stage instead of replacing
+    // it: the user switches windows by clicking cards, and they must be able to keep N of them up.
+    // The LRU pass below puts the oldest away only once the count passes the limit. Without the
+    // limit, keep macOS' original behaviour (a plain pick replaces the stage, Shift-pick adds).
+    const bool join = maxWindows_ > 0 || add;
+    Stage(keys, join, front, true, &from);
     for (const std::wstring& k : keys)
         TouchStageUsed(k);
     EnforceMaxWindows(front);

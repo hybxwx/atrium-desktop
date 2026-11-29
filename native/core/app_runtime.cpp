@@ -277,6 +277,15 @@ void InitializeDesktopAgent()
 
 } // namespace
 
+// The foreground window changed (Alt+Tab, taskbar, clicking a window). TaskModel does not fire its
+// change callback for a focus-only switch, so Stage Manager must be told here — otherwise the front
+// window is never marked as most-recently-used and switching looks like co-existence broke.
+void OnForegroundChanged()
+{
+    if (g_app.stage)
+        g_app.stage->Update(g_app.tasks->Snapshot(true));
+}
+
 AppState g_app;
 
 AppState::AppState() = default;

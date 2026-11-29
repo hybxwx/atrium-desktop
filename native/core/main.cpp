@@ -122,6 +122,7 @@ int WINAPI wWinMain(HINSTANCE instance, HINSTANCE, PWSTR, int)
     if (!g_app.usbNotify)
         Log(L"usb: could not register for volume notifications (%lu)", GetLastError());
     SetTimer(g_app.host, kStatusTimer, kStatusMs, nullptr);
+    SetTimer(g_app.host, kFocusTimer, kFocusMs, nullptr); // watch the foreground so Stage Manager follows window switches
     g_app.tray->Refresh();
     if (!g_app.readyEvent.empty()) {
         SetTimer(g_app.host, kReadyTimer, 50, nullptr);

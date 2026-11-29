@@ -52,6 +52,8 @@ class WinKey;
 class WindowPreview;
 
 inline constexpr UINT_PTR kStatusTimer = 0x52;        // the bar's status icon
+inline constexpr UINT_PTR kFocusTimer = 0x5A;         // foreground watch for Stage Manager
+inline constexpr UINT kFocusMs = 250;
 inline constexpr UINT_PTR kTrayFocusTimer = 0x53;     // after a forwarded tray click
 inline constexpr UINT_PTR kReadyTimer = 0x54;         // only during an update startup handshake
 inline constexpr UINT_PTR kDisplaySettleTimer = 0x56; // once more after a display change, the topology settled
@@ -176,6 +178,7 @@ void ShowOverflow(const std::vector<std::wstring>& keys, RECT anchor);
 void Reorder(const std::wstring& key, int to);
 
 void ApplySettings(const Settings& s);
+void OnForegroundChanged(); // the foreground window changed: refresh Stage Manager's LRU/co-existence
 bool BarPopupOpen();
 void CloseBarPopups();
 void ConfigureBar(Bar& bar);

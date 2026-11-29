@@ -331,6 +331,15 @@ void HandleUsbMessage()
 
 bool HandleHostTimer(HWND h, WPARAM w)
 {
+    if (w == kFocusTimer) {
+        static HWND lastFocus = nullptr;
+        HWND fg = GetForegroundWindow();
+        if (fg != lastFocus) {
+            lastFocus = fg;
+            OnForegroundChanged();
+        }
+        return true;
+    }
     if (w == kReadyTimer)
         return TrySignalReadyEvent(h), true;
     if (w == kStatusTimer) {
