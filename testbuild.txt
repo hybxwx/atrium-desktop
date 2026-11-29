@@ -1,5 +1,0 @@
-﻿[1/5] Linking CXX executable tests\capture_policy_tests.exe
-[2/5] Linking CXX executable tests\tray_notify_probe.exe
-[3/5] Linking CXX executable tests\stage_excluded_tests.exe
-[4/5] Linking CXX executable tests\tray_host_probe.exe
-[5/5] Linking CXX executable tests\persistence_recovery_tests.exe
