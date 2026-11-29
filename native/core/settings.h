@@ -81,6 +81,10 @@ struct Settings {
     // The interface language of the bar, its popups, the widgets and the settings app.
     // auto follows Windows' UI language (Chinese -> zh, anything else -> en).
     std::wstring language = L"auto"; // auto | zh | en
+    // [CUSTOM] Which picture the settings app puts behind its previews: a sample (flow, paper,
+    // geometry, layer) or the user's own wallpaper. Remembered so the previews show the same
+    // thing the next time the settings open.
+    std::wstring wallpaperSource = L"flow";
     std::wstring textColor = L"auto"; // auto | light | dark
     // When the bar steps out of the way: never | fullscreen (a maximized or full-screen app is in front) | always (waits at the screen edge).
     // The pointer at the edge brings it up. With barDodge (not in always), any overlapping non-transient window also hides it.

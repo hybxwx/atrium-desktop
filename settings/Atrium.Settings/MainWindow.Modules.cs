@@ -518,7 +518,7 @@ public sealed partial class MainWindow
             if (!_backdrops.TryGetValue(key, out var bg))
             {
                 if (_backdrops.Count > MotionScales.Length) _backdrops.Clear();
-                bg = _backdrops[key] = Backdrop.Create(pw, ph, j.W, j.H, 0, 0, rs, j.Photo.Value);
+                bg = _backdrops[key] = Backdrop.Create(pw, ph, j.W, j.H, 0, 0, rs, j.Photo.Value, 1.0f);
             }
             return (bg, key);
         }

@@ -262,6 +262,7 @@ public sealed partial class MainWindow
         WatchSettingsFile();
         ShowStatus(_client.Connected);
         LoadIntoControls();
+        RestoreWallpaperSource(); // the picture behind the previews, as it was left
         UpdateButtons();
         if (!_startupUpdateChecked)
         {

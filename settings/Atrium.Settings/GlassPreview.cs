@@ -28,11 +28,13 @@ internal sealed class Backdrop
     }
 
     // The photo for a pw x ph pixel viewport onto an art of artW x artH DIP whose top-left
-    // visible point is (x0, y0) DIP, at ppd pixels per DIP.
-    public static Backdrop Create(int pw, int ph, double artW, double artH, double x0, double y0, double ppd, Photo? photo = null)
+    // visible point is (x0, y0) DIP, at ppd pixels per DIP. `focusY` picks which part of the
+    // picture the art shows when it is cropped (see Photo.Paint).
+    public static Backdrop Create(int pw, int ph, double artW, double artH, double x0, double y0, double ppd, Photo? photo = null,
+                                   float focusY = Photo.FocusY)
     {
         byte[] l0 = new byte[pw * ph * 4];
-        (photo ?? Photo.Default).Paint(l0, pw, ph, (float)artW, (float)artH, (float)x0, (float)y0, (float)ppd);
+        (photo ?? Photo.Default).Paint(l0, pw, ph, (float)artW, (float)artH, (float)x0, (float)y0, (float)ppd, focusY);
 
         var mips = new List<byte[]> { l0 };
         var mw = new List<int> { pw };
@@ -57,7 +59,7 @@ internal sealed class Backdrop
                     dst[o + 3] = 255;
                 }
             }
-            if (w * h > 4096) Parallel.For(0, h, Row);
+            if (w * h > 4096) Parallel.For(0, h, GlassRenderer.Options, Row);
             else for (int y = 0; y < h; y++) Row(y);
             mips.Add(dst); mw.Add(w); mh.Add(h);
         }
@@ -101,6 +103,13 @@ internal sealed record GlassOverlay(int Width, int Height, byte[] Pixels, float 
 
 internal static class GlassRenderer
 {
+    // The glass is a per-pixel CPU job. It takes half the machine's cores and leaves the rest to
+    // the desktop that is still running underneath - a preview that freezes the machine is worse
+    // than a preview that is a moment late.
+    internal static readonly ParallelOptions Options = new()
+    {
+        MaxDegreeOfParallelism = Math.Max(1, Environment.ProcessorCount / 2),
+    };
     // Each moving card owns transparent glass and its shadow, without pixels from the card in front.
     // scale > 0: tiles of a scaled-down desktop (the widget map), the glass scaled with them as DrawTiles does.
     public static GlassOverlay[] CardOverlays(Backdrop bg, BarSettings material, double rs, IReadOnlyList<GlassTile> tiles, double scale = 0)
@@ -151,7 +160,7 @@ internal static class GlassRenderer
     {
         int y0 = Math.Max(0, -winY), y1 = Math.Min(winH, bg.Height - winY);
         if (y1 <= y0 || winW <= 0) return;
-        Parallel.For(y0, y1, ly => Row(bg, dst, bg.Width, winX, winY, false, winX, winY, winW, winH, p, ly));
+        Parallel.For(y0, y1, Options, ly => Row(bg, dst, bg.Width, winX, winY, false, winX, winY, winW, winH, p, ly));
     }
 
     // The same glass alone: `dst` is the window (winW x winH), cleared to transparent, and gets
@@ -160,7 +169,7 @@ internal static class GlassRenderer
     {
         int y0 = Math.Max(0, -winY), y1 = Math.Min(winH, bg.Height - winY);
         if (y1 <= y0 || winW <= 0) return;
-        Parallel.For(y0, y1, ly => Row(bg, dst, winW, 0, 0, true, winX, winY, winW, winH, p, ly));
+        Parallel.For(y0, y1, Options, ly => Row(bg, dst, winW, 0, 0, true, winX, winY, winW, winH, p, ly));
     }
 
     [MethodImpl(MethodImplOptions.AggressiveOptimization)]

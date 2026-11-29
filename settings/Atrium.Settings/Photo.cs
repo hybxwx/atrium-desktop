@@ -221,11 +221,14 @@ internal sealed class Photo
 
     // The photo covering an art of artW x artH DIP (cropped, never letterboxed), painted for a
     // pw x ph pixel viewport whose top-left is (x0, y0) DIP, at ppd pixels per DIP. BGRA8.
-    public void Paint(byte[] bgra, int pw, int ph, float artW, float artH, float x0, float y0, float ppd)
+    // `focusY` is where the picture sits when the art is taller than it: 0.62 keeps the face of a
+    // wallpaper in view, 1 the bottom edge - which is what a preview of the bar (a thing that
+    // sits at the bottom of the screen) has to show.
+    public void Paint(byte[] bgra, int pw, int ph, float artW, float artH, float x0, float y0, float ppd, float focusY = FocusY)
     {
         float s = MathF.Max(artW / _w, artH / _h); // DIP per photo pixel
-        float ox = (artW - _w * s) * 0.5f, oy = (artH - _h * s) * FocusY;
-        Parallel.For(0, ph, j =>
+        float ox = (artW - _w * s) * 0.5f, oy = (artH - _h * s) * focusY;
+        Parallel.For(0, ph, GlassRenderer.Options, j =>
         {
             float v = (y0 + (j + 0.5f) / ppd - oy) / s;
             for (int i = 0; i < pw; i++)

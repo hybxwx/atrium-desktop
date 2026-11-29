@@ -65,14 +65,14 @@ public sealed partial class MainWindow
             {
                 MainAbout.UpdateStatusText.Text = Loc.T("Update ready; restart to install");
                 UpdateAvailableButton.Visibility = MainAbout.ReleaseLinksPanel.Visibility = Visibility.Visible;
-                MainAbout.ReleaseNotesLink.NavigateUri ??= new Uri("https://github.com/OWNER/atrium-desktop/releases/latest");
+                MainAbout.ReleaseNotesLink.NavigateUri ??= new Uri("https://github.com/wynter-yaxley/atrium-desktop/releases/latest");
                 _downloadTimer?.Stop();
             }
             else if (_transferStatus != null)
             {
                 MainAbout.UpdateStatusText.Text = _transferStatus.Text;
                 UpdateAvailableButton.Visibility = MainAbout.ReleaseLinksPanel.Visibility = Visibility.Visible;
-                MainAbout.ReleaseNotesLink.NavigateUri ??= new Uri("https://github.com/OWNER/atrium-desktop/releases/latest");
+                MainAbout.ReleaseNotesLink.NavigateUri ??= new Uri("https://github.com/wynter-yaxley/atrium-desktop/releases/latest");
                 if (_transferStatus.CanRetry) _downloadTimer?.Stop();
                 else ObserveDownload();
             }
@@ -152,7 +152,7 @@ public sealed partial class MainWindow
             {
                 UpdateAvailableButton.Visibility = MainAbout.ReleaseLinksPanel.Visibility = Visibility.Visible;
                 MainAbout.UpdateStatusText.Text = failText ?? Loc.T("Update ready; restart to install");
-                MainAbout.ReleaseNotesLink.NavigateUri = new Uri("https://github.com/OWNER/atrium-desktop/releases/latest");
+                MainAbout.ReleaseNotesLink.NavigateUri = new Uri("https://github.com/wynter-yaxley/atrium-desktop/releases/latest");
                 ShowInstallAction();
                 return;
             }

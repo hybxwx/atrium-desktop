@@ -52,6 +52,23 @@ public sealed partial class MainWindow
     }
 
     // The preview's photograph: a sample, or the user's own wallpaper (Photo.cs), everywhere at once.
+    // Which one it is was chosen last time; the choice is kept in the settings, so the previews
+    // do not silently go back to a sample the next time the window opens.
+    private void RestoreWallpaperSource()
+    {
+        var button = CurrentSettings.WallpaperSource switch
+        {
+            "paper" => BgPaper,
+            "geometry" => BgGeometry,
+            "layers" => BgLayers,
+            "wallpaper" => BgWallpaper,
+            _ => BgSpecimen,
+        };
+        // Setting the button is what picks the picture: its Checked handler does the rest.
+        if (button != null && button.IsChecked != true)
+            button.IsChecked = true;
+    }
+
     private async void OnHeroBackgroundChecked(object sender, RoutedEventArgs e)
     {
         if (sender is not RadioButton { Tag: string tag }) return;
@@ -70,6 +87,12 @@ public sealed partial class MainWindow
         await FreezeAsync("design", DesignStack, _compareBuilt ? 2 : 1, selection, expectedGeneration);
         if (selection != _photoSelection || _updatesClosed) return;
         if (!Photo.Select(tag)) { ThawAllBut(null); return; }
+        // Remember it: the next time the settings open, the previews show the same picture.
+        if (CurrentSettings.WallpaperSource != tag)
+        {
+            CurrentSettings.WallpaperSource = tag;
+            Changed();
+        }
         EnsureSharedPhoto();
         PhotoChanged?.Invoke();
         UpdateHero();

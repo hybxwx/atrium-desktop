@@ -76,6 +76,9 @@ internal sealed class BarSettings
     public List<string> FolderStackFiles { get; set; } = [];
     public string TextColor { get; set; } = "auto"; // auto | light | dark
     public string Language { get; set; } = "auto"; // auto (follow Windows) | a locale tag: en, zh-Hans, ...
+    // [CUSTOM] The picture behind the settings app's previews: a sample (flow, paper, geometry,
+    // layer) or the user's own wallpaper. Remembered, so the previews look the same each time.
+    public string WallpaperSource { get; set; } = "flow";
     public string AutoHide { get; set; } = "fullscreen"; // never | fullscreen | always
     public bool BarDodge { get; set; }                  // Visible / Full screen: also hide whenever a window overlaps the bar
     public bool BarReserve { get; set; } = true;        // always shown: the bar keeps its strip, maximized windows end before it
@@ -257,6 +260,7 @@ internal sealed class BarSettings
             ["folderStackMax"] = (double)FolderStackMax, // as the other numbers: read back as a double in memory too
             ["textColor"] = TextColor,
             ["language"] = Language,
+            ["wallpaperSource"] = WallpaperSource,
             ["autoHide"] = AutoHide,
             ["barDodge"] = BarDodge,
             ["barReserve"] = BarReserve,
@@ -484,6 +488,9 @@ internal sealed class BarSettings
         s.BarEdge = barEdge is "top" or "left" or "right" ? barEdge : "bottom";
         string language = Str("language", f.Language);
         s.Language = !LocalizationValidation.ValidTag(language) ? "auto" : language == "zh" ? "zh-Hans" : language;
+        // The picture the previews use: a known sample, or the user's own wallpaper.
+        string wallpaperSource = Str("wallpaperSource", f.WallpaperSource);
+        s.WallpaperSource = wallpaperSource is "paper" or "geometry" or "layers" or "wallpaper" ? wallpaperSource : "flow";
         string statusStyle = Str("statusStyle", f.StatusStyle);
         s.StatusStyle = statusStyle == "icons" ? "icons" : "ring";
         // Known modules only, each once, in the order given; the night light module that was is dark mode now.
@@ -610,7 +617,7 @@ internal sealed class BarSettings
         FolderStackLayout == o.FolderStackLayout && FolderStackMax == o.FolderStackMax &&
         FolderStacks.SequenceEqual(o.FolderStacks, StringComparer.OrdinalIgnoreCase) &&
         FolderStackFiles.SequenceEqual(o.FolderStackFiles, StringComparer.OrdinalIgnoreCase) &&
-        TextColor == o.TextColor && Language == o.Language && AutoHide == o.AutoHide &&
+        TextColor == o.TextColor && Language == o.Language && WallpaperSource == o.WallpaperSource && AutoHide == o.AutoHide &&
         BarDodge == o.BarDodge && BarReserve == o.BarReserve && BarFullscreenHide == o.BarFullscreenHide &&
         BarEdge == o.BarEdge && StatusStyle == o.StatusStyle && ControlModules.SequenceEqual(o.ControlModules) && NotifyTimeout == o.NotifyTimeout &&
         NotifyAlways == o.NotifyAlways &&

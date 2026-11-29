@@ -275,7 +275,7 @@ public sealed partial class MainWindow
     private static Rendered RenderMaterial(BarSettings material, double w, double h, double rs, Photo photo)
     {
         int pw = (int)Math.Round(w * rs), ph = (int)Math.Round(h * rs);
-        var bg = Backdrop.Create(pw, ph, w, h, 0, 0, rs, photo);
+        var bg = Backdrop.Create(pw, ph, w, h, 0, 0, rs, photo, 1.0f);
         var s = material.Clone();
         s.Height = 60;
         s.CornerRadius = 30;

@@ -1,4 +1,6 @@
 using System.Runtime.InteropServices.WindowsRuntime;
+using Microsoft.UI.Dispatching;
+using Microsoft.UI.Windowing;
 using Microsoft.UI.Xaml;
 using Microsoft.UI.Xaml.Controls;
 using Microsoft.UI.Xaml.Media;
@@ -44,7 +46,8 @@ public sealed partial class MainWindow
         }
     }
 
-    private sealed record RenderJob(BarSettings S, BarGeometry L, double W, double H, double Rs, bool Loupe, Lazy<Photo> Photo, int PhotoGeneration);
+    private sealed record RenderJob(BarSettings S, BarGeometry L, double W, double H, double Rs, bool Loupe, Lazy<Photo> Photo, int PhotoGeneration,
+                                   int Fp, double ScreenW, double ScreenH);
 
     private const int MaxPreviewApps = 8;
     private PinVm _previewRunning = null!;
@@ -70,6 +73,31 @@ public sealed partial class MainWindow
     // Render-thread caches.
     private Backdrop? _mainBg, _loupeBg;
     private string _mainKey = "", _loupeKey = "";
+    // What the last frame was drawn from: if nothing that shows has changed, the glass is not
+    // drawn again. The clock ticking, a focus ring breathing, a scroll bar appearing - none of
+    // that changes the glass, and the glass is what costs.
+    private volatile int _renderFp;
+    // The screen the preview stands for, in DIP. The picture behind the bar is the wallpaper as
+    // it lies on the screen, so the view has to be taken in the screen's own coordinates: the
+    // strip at its bottom where the bar really is - not a crop of the wallpaper's middle.
+    private (double W, double H) ScreenDip()
+    {
+        double scale = HeroFrame.XamlRoot?.RasterizationScale ?? 1.0;
+        if (scale <= 0) scale = 1;
+        if (DisplayArea.GetFromWindowId(AppWindow.Id, DisplayAreaFallback.Primary) is { } area)
+        {
+            return (area.OuterBounds.Width / scale, area.OuterBounds.Height / scale);
+        }
+        return (_heroW, _heroH);
+    }
+
+    // The preview is drawn at most this often. The glass is a per-pixel CPU job; a slider that
+    // moves would otherwise queue a frame for every mouse move.
+    private static readonly TimeSpan HeroFrameInterval = TimeSpan.FromMilliseconds(33);
+    private DispatcherQueueTimer? _heroTimer;
+    private bool _heroDirty;
+    private BarGeometry? _heroBar;
+    private bool _heroLoupe;
 
     private BarFace _face = null!, _loupeFace = null!;
     private readonly List<UIElement> _annotations = [];
@@ -112,7 +140,9 @@ public sealed partial class MainWindow
         };
     }
 
-    private double RasterScale => Math.Clamp(HeroFrame.XamlRoot?.RasterizationScale ?? 1.0, 1.0, 2.0);
+    // The specimen is a preview, not the thing itself: it is drawn at most at the display's own
+    // scale, and never above 1.5x - beyond that the extra pixels buy nothing but heat.
+    private double RasterScale => Math.Clamp(HeroFrame.XamlRoot?.RasterizationScale ?? 1.0, 1.0, 1.5);
 
     private void OnHeroSizeChanged(object sender, SizeChangedEventArgs e)
     {
@@ -231,7 +261,74 @@ public sealed partial class MainWindow
         }
         PositionTaskbar(bar, loupe);
         DrawAnnotations(bar);
-        _renderWorker.Post(new RenderJob(CurrentSettings.Clone(), bar, _heroW, _heroH, RasterScale, loupe, Photo.Capture(), Photo.Generation));
+        // The frame itself is drawn by the timer, at most every HeroFrameInterval: a slider that
+        // moves would otherwise ask for a full per-pixel glass pass per mouse move.
+        _heroBar = bar;
+        _heroLoupe = loupe;
+        _heroDirty = true;
+        EnsureHeroTimer();
+    }
+
+    // One timer for the preview: it asks the worker for a frame only when something changed, and
+    // never more often than the interval.
+    private void EnsureHeroTimer()
+    {
+        if (_heroTimer != null)
+            return;
+        _heroTimer = DispatcherQueue.CreateTimer();
+        _heroTimer.Interval = HeroFrameInterval;
+        _heroTimer.IsRepeating = true;
+        _heroTimer.Tick += (_, _) => OnHeroTick();
+        _heroTimer.Start();
+    }
+
+    private void OnHeroTick()
+    {
+        if (!_heroDirty || _heroBar == null || _renderWorker == null)
+            return;
+        if (HeroBlock.Visibility != Visibility.Visible)
+            return;
+        _heroDirty = false;
+        // The screen's size is asked for here: DisplayArea belongs to the UI thread.
+        var (screenW, screenH) = ScreenDip();
+        _renderWorker.Post(new RenderJob(CurrentSettings.Clone(), _heroBar, _heroW, _heroH, RasterScale, _heroLoupe,
+                                         Photo.Capture(), Photo.Generation, Fingerprint(_heroBar, _heroLoupe),
+                                         screenW, screenH));
+    }
+
+    // Everything the drawn glass depends on: the material knobs, where the bar sits, the size of
+    // the specimen, the picture behind it. If none of these moved, the last frame still stands.
+    private int Fingerprint(BarGeometry bar, bool loupe)
+    {
+        var s = CurrentSettings;
+        unchecked
+        {
+            int h = 17;
+            h = h * 31 + s.Transparency.GetHashCode();
+            h = h * 31 + s.CornerRadius.GetHashCode();
+            h = h * 31 + s.Blur.GetHashCode();
+            h = h * 31 + s.Refraction.GetHashCode();
+            h = h * 31 + s.Dispersion.GetHashCode();
+            h = h * 31 + s.Highlight.GetHashCode();
+            h = h * 31 + s.Shadow.GetHashCode();
+            h = h * 31 + s.Tint.GetHashCode();
+            h = h * 31 + s.HoverRise.GetHashCode();
+            h = h * 31 + s.RiseNear.GetHashCode();
+            h = h * 31 + s.Magnify.GetHashCode();
+            h = h * 31 + bar.BarX.GetHashCode();
+            h = h * 31 + bar.BarY.GetHashCode();
+            h = h * 31 + bar.BarW.GetHashCode();
+            h = h * 31 + bar.BarH.GetHashCode();
+            h = h * 31 + bar.Icon.GetHashCode();
+            h = h * 31 + bar.Centre.GetHashCode();
+            h = h * 31 + bar.Range.GetHashCode();
+            h = h * 31 + bar.K.GetHashCode();
+            h = h * 31 + _heroW.GetHashCode();
+            h = h * 31 + _heroH.GetHashCode();
+            h = h * 31 + Photo.Generation;
+            h = h * 31 + (loupe ? 1 : 0);
+            return h;
+        }
     }
 
     private bool DarkInk() => CurrentSettings.TextColor == "dark" || (CurrentSettings.TextColor == "auto" && _darkInk);
@@ -382,15 +479,29 @@ public sealed partial class MainWindow
 
     private void RenderFrame(RenderJob j)
     {
+        // Nothing that shows has changed since the last frame: the glass is not drawn again.
+        if (_mainBg != null && _renderFp == j.Fp)
+            return;
         int pw = (int)Math.Round(j.W * j.Rs), ph = (int)Math.Round(j.H * j.Rs);
         if (pw < 8 || ph < 8) return;
         var bar = j.L;
 
+        // The picture behind the bar, in the screen's own coordinates. The specimen shows the bar
+        // as it stands on the screen, so the view is the piece of screen it stands on: the bar's
+        // own width, and the strip of it at the bottom. `factor` is the screen's DIP per physical
+        // pixel of the specimen, found from the bar's width.
+        double screenW = Math.Max(1.0, j.ScreenW), screenH = Math.Max(1.0, j.ScreenH);
+        double dockDip = Math.Max(200.0, CurrentSettings.Width);
+        double factor = dockDip / Math.Max(1.0, bar.BarW * j.Rs);
+        double regionW = j.W * factor, regionH = j.H * factor;
+        double vx = (screenW - regionW) * 0.5, vy = screenH - regionH;
+        double ppd = j.Rs / factor;             // physical pixels per screen DIP
+
         // Main view: the photo once per size, then the glass alone, over it.
-        string key = $"{pw}x{ph}/{j.W:F1}x{j.H:F1}/{j.PhotoGeneration}";
+        string key = $"{pw}x{ph}/{j.W:F1}x{j.H:F1}/{screenW:F0}x{screenH:F0}/{j.PhotoGeneration}";
         if (_mainBg == null || key != _mainKey)
         {
-            _mainBg = Backdrop.Create(pw, ph, j.W, j.H, 0, 0, j.Rs, j.Photo.Value);
+            _mainBg = Backdrop.Create(pw, ph, screenW, screenH, vx, vy, ppd, j.Photo.Value, 1.0f);
             _mainKey = key;
             _heroPhotoGen = j.PhotoGeneration;
             Interlocked.Exchange(ref _photoPending, _mainBg);
@@ -425,21 +536,23 @@ public sealed partial class MainWindow
         int lh = j.Loupe ? (int)Math.Round(Math.Round(bar.LoupeH * LoupeZoom) * j.Rs) : 0;
         if (j.Loupe)
         {
-            double ppd = LoupeZoom * j.Rs;
-            string lkey = $"{lw}x{lh}/{j.W:F1}x{j.H:F1}/{bar.LoupeX0:F2},{bar.LoupeY0:F2}/{j.PhotoGeneration}";
+            // The loupe looks at the same strip of screen, from the screen's coordinates.
+            double lppd = LoupeZoom * j.Rs / factor;
+            double lx0 = vx + bar.LoupeX0 * factor, ly0 = vy + bar.LoupeY0 * factor;
+            string lkey = $"{lw}x{lh}/{screenW:F0}x{screenH:F0}/{bar.LoupeX0:F2},{bar.LoupeY0:F2}/{j.PhotoGeneration}";
             if (_loupeBg == null || lkey != _loupeKey)
             {
-                _loupeBg = Backdrop.Create(lw, lh, j.W, j.H, bar.LoupeX0, bar.LoupeY0, ppd, j.Photo.Value);
+                _loupeBg = Backdrop.Create(lw, lh, screenW, screenH, lx0, ly0, lppd, j.Photo.Value, 1.0f);
                 _loupeKey = lkey;
             }
             var lframes = _loupeFrames;
             if (lframes == null || lframes.Width != lw || lframes.Height != lh)
                 _loupeFrames = lframes = new FrameBuffers(lw, lh);
             Buffer.BlockCopy(_loupeBg.Base, 0, lframes.Back, 0, _loupeBg.Base.Length);
-            var lspec = Spec(ppd);
+            var lspec = Spec(lppd);
             int linset = (int)lspec.Inset;
-            int lbx = (int)Math.Round((bar.BarX - bar.LoupeX0) * ppd), lby = (int)Math.Round((bar.BarY - bar.LoupeY0) * ppd);
-            int lbw = (int)Math.Round(bar.BarW * ppd), lbh = (int)Math.Round(bar.BarH * ppd);
+            int lbx = (int)Math.Round((bar.BarX - bar.LoupeX0) * factor * lppd), lby = (int)Math.Round((bar.BarY - bar.LoupeY0) * factor * lppd);
+            int lbw = (int)Math.Round(bar.BarW * factor * lppd), lbh = (int)Math.Round(bar.BarH * factor * lppd);
             GlassRenderer.Draw(_loupeBg, lframes.Back, lbx - linset, lby - linset - lspec.RiseInset,
                 lbw + 2 * linset, lbh + 2 * linset + lspec.RiseInset, lspec);
             lframes.Publish(luma);
@@ -450,6 +563,9 @@ public sealed partial class MainWindow
             _loupeFrames = null;
             _loupeKey = "";
         }
+
+        // The frame is done: this is what the next one will be compared against.
+        _renderFp = j.Fp;
 
         if (Interlocked.Exchange(ref _uiPending, 1) == 0)
             DispatcherQueue.TryEnqueue(ApplyFrames);
@@ -535,7 +651,7 @@ public sealed partial class MainWindow
         if (gen != Photo.Generation) return;
         lock (SwatchLock)
         {
-            if (_swatchBg?.Gen != gen) _swatchBg = (gen, Backdrop.Create(w, h, SwatchW, SwatchH, 0, 0, Rs, photo.Value));
+            if (_swatchBg?.Gen != gen) _swatchBg = (gen, Backdrop.Create(w, h, SwatchW, SwatchH, 0, 0, Rs, photo.Value, 1.0f));
             bg = _swatchBg.Value.Bg;
         }
         // A 60 DIP capsule at 60 %, centred.

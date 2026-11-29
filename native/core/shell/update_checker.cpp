@@ -26,7 +26,7 @@ namespace atrium {
 namespace {
 namespace json = winrt::Windows::Data::Json;
 constexpr int64_t kIntervalSeconds = 6 * 60 * 60;
-constexpr wchar_t kLatest[] = L"https://api.github.com/repos/OWNER/atrium-desktop/releases/latest";
+constexpr wchar_t kLatest[] = L"https://api.github.com/repos/wynter-yaxley/atrium-desktop/releases/latest";
 using Version = std::array<unsigned, 4>;
 
 std::optional<Version> ParseVersion(std::wstring_view tag)

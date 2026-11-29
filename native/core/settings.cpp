@@ -376,6 +376,7 @@ void WriteSystemJson(const json::JsonObject& o, const Settings& s)
     auto flag = [&](const wchar_t* k, bool v) { o.SetNamedValue(k, json::JsonValue::CreateBooleanValue(v)); };
     auto str = [&](const wchar_t* k, const std::wstring& v) { o.SetNamedValue(k, json::JsonValue::CreateStringValue(v)); };
     str(L"language", s.language);
+    str(L"wallpaperSource", s.wallpaperSource);
     str(L"textColor", s.textColor);
     str(L"autoHide", s.autoHide);
     str(L"barEdge", s.barEdge);
@@ -581,6 +582,8 @@ bool Settings::FromJson(const std::wstring& text, const Settings& base, Settings
         s.widgetMaterial = std::wstring(o.GetNamedString(L"widgetMaterial"));
     if (o.HasKey(L"language") && o.GetNamedValue(L"language").ValueType() == json::JsonValueType::String)
         s.language = std::wstring(o.GetNamedString(L"language"));
+    if (o.HasKey(L"wallpaperSource") && o.GetNamedValue(L"wallpaperSource").ValueType() == json::JsonValueType::String)
+        s.wallpaperSource = std::wstring(o.GetNamedString(L"wallpaperSource"));
     if (o.HasKey(L"textColor") && o.GetNamedValue(L"textColor").ValueType() == json::JsonValueType::String)
         s.textColor = std::wstring(o.GetNamedString(L"textColor"));
     if (o.HasKey(L"autoHide") && o.GetNamedValue(L"autoHide").ValueType() == json::JsonValueType::String) {

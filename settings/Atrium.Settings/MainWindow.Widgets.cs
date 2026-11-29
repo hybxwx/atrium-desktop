@@ -416,7 +416,7 @@ public sealed partial class MainWindow
                     {
                         if (bg == null || backdrop != key)
                         {
-                            bg = Backdrop.Create(pw, ph, key.W, key.H, 0, 0, key.Rs, key.Photo.Value);
+                            bg = Backdrop.Create(pw, ph, key.W, key.H, 0, 0, key.Rs, key.Photo.Value, 1.0f);
                             backdrop = key;
                         }
                         Parallel.ForEach(group, new ParallelOptions { MaxDegreeOfParallelism = 2 }, job =>
