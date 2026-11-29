@@ -244,38 +244,12 @@ void StageManager::TouchStageUsed(const std::wstring& key)
 // back to the strip. Windows with no use stamp yet count as oldest (they were staged by an older run).
 void StageManager::EnforceMaxWindows(HWND front)
 {
-    if (maxWindows_ <= 0 || stage_.size() <= size_t(maxWindows_))
-        return;
-    std::wstring frontKey;
-    if (front)
-        for (const TaskItem& t : items_)
-            if (std::ranges::find(t.windows, front) != t.windows.end()) { frontKey = t.key; break; }
-    Set victims;
-    while (stage_.size() > size_t(maxWindows_)) {
-        std::wstring oldest;
-        ULONGLONG oldestAt = ULLONG_MAX;
-        for (const std::wstring& k : stage_) {
-            if (!frontKey.empty() && k == frontKey)
-                continue;
-            if (HasKey(pending_, k))
-                continue;
-            const ULONGLONG at = stageUsed_.count(k) ? stageUsed_[k] : 0;
-            if (at < oldestAt) { oldestAt = at; oldest = k; }
-        }
-        if (oldest.empty())
-            break; // only the front (or pending) is left: never evict it
-        victims.push_back(oldest);
-        std::erase(stage_, oldest);
-    }
-    if (!victims.empty()) {
-        Log(L"stage: window limit %d, putting away %zu (least used)", maxWindows_, victims.size());
-        // stage_ entries were removed above; re-add so PutAway can find & park the windows, it
-        // removes them again itself.
-        for (const std::wstring& k : victims)
-            stage_.push_back(k);
-        PutAway(victims);
-        Save();
-    }
+    (void)front;
+    // [CUSTOM] No automatic put-away. The user's meaning of "windows kept on stage" is a floor,
+    // not a cap: every window they open stays on the stage until they minimize or close it. The
+    // old least-recently-used eviction pulled a window aside on the N+1th activation, which is
+    // exactly the behaviour they asked to remove. Keep the stamp bookkeeping (harmless, and useful
+    // if a future setting wants it) but never evict here.
 }
 
 // The window's picture is taken first (a minimized window has none); it goes down once it has, or

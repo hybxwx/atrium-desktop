@@ -45,3 +45,6 @@ dist-publish/
 # local helper scripts and temp screenshots
 工具-*.bat
 tmp_*.png
+
+# temp video frames
+vframes/
