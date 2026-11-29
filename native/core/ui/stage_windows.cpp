@@ -244,12 +244,85 @@ void StageManager::TouchStageUsed(const std::wstring& key)
 // back to the strip. Windows with no use stamp yet count as oldest (they were staged by an older run).
 void StageManager::EnforceMaxWindows(HWND front)
 {
+    if (maxWindows_ <= 0 || stage_.size() <= size_t(maxWindows_))
+        return;
+    std::wstring frontKey;
+    if (front)
+        for (const TaskItem& t : items_)
+            if (std::ranges::find(t.windows, front) != t.windows.end()) { frontKey = t.key; break; }
+    Set victims;
+    while (stage_.size() > size_t(maxWindows_)) {
+        std::wstring oldest;
+        ULONGLONG oldestAt = ULLONG_MAX;
+        for (const std::wstring& k : stage_) {
+            if (!frontKey.empty() && k == frontKey)
+                continue;
+            if (HasKey(pending_, k))
+                continue;
+            const ULONGLONG at = stageUsed_.count(k) ? stageUsed_[k] : 0;
+            if (at < oldestAt) { oldestAt = at; oldest = k; }
+        }
+        if (oldest.empty())
+            break;
+        victims.push_back(oldest);
+        std::erase(stage_, oldest);
+    }
+    if (!victims.empty()) {
+        Log(L"stage: window limit %d, putting away %zu (least used)", maxWindows_, victims.size());
+        for (const std::wstring& k : victims)
+            stage_.push_back(k);
+        PutAway(victims);
+        Save();
+    }
+}
+
+// [CUSTOM] Lay the staged windows out side by side so all of them can be seen and used at once
+// (drag a file between them, copy and paste). The strip keeps its edge; the rest of the work area
+// is split into as many equal tiles as there are windows on the stage. Windows the user maximized
+// are left alone, as are transient/game windows and anything being dragged.
+void StageManager::TileStageWindows(HWND front)
+{
     (void)front;
-    // [CUSTOM] No automatic put-away. The user's meaning of "windows kept on stage" is a floor,
-    // not a cap: every window they open stays on the stage until they minimize or close it. The
-    // old least-recently-used eviction pulled a window aside on the N+1th activation, which is
-    // exactly the behaviour they asked to remove. Keep the stamp bookkeeping (harmless, and useful
-    // if a future setting wants it) but never evict here.
+    if (maxWindows_ <= 1 || stage_.empty() || IsRectEmpty(&rect_))
+        return;
+    // Only re-tile when the set of staged windows actually changed; a poll must not fight the
+    // user's own dragging or resizing.
+    std::wstring sig;
+    for (const std::wstring& k : stage_)
+        sig += k + L";";
+    if (sig == lastTileSig_)
+        return;
+    const MONITORINFO mi = MonitorInfo();
+    RECT work = mi.rcWork;
+    // Keep clear of the strip's edge.
+    if (onRight_) work.right = std::min(work.right, rect_.left - 8);
+    else work.left = std::max(work.left, rect_.right + 8);
+    const int n = std::min<int>(int(stage_.size()), 4);
+    if (n < 2 || work.right - work.left < 640 || work.bottom - work.top < 400)
+        return;
+    // Collect the real, visible HWNDs of the staged windows.
+    std::vector<HWND> wins;
+    for (const TaskItem& t : items_) {
+        if (!HasKey(stage_, t.key))
+            continue;
+        for (HWND h : t.windows)
+            if (IsWindow(h) && IsWindowVisible(h) && !IsIconic(h) && !IsZoomed(h) && !Transient(h) && h != dragWindow_ && OnMonitor(h, monitor_))
+                wins.push_back(h);
+    }
+    if (int(wins.size()) < 2)
+        return; // window(s) still on their way up: keep the signature old so a later frame retries
+    lastTileSig_ = sig;
+    // Columns/rows: 2 -> 1x2, 3 -> 3 across, 4 -> 2x2.
+    int cols = n == 4 ? 2 : n, rows = n == 4 ? 2 : 1;
+    if (n == 3) { cols = 3; rows = 1; }
+    const int cw = (work.right - work.left) / cols, ch = (work.bottom - work.top) / rows;
+    for (size_t i = 0; i < wins.size() && i < size_t(cols * rows); ++i) {
+        const int c = int(i) % cols, r = int(i) / cols;
+        const RECT cell{work.left + c * cw, work.top + r * ch, work.left + (c + 1) * cw, work.top + (r + 1) * ch};
+        const RECT in{cell.left + 8, cell.top + 8, cell.right - 8, cell.bottom - 8};
+        SetWindowPos(wins[i], nullptr, in.left, in.top, in.right - in.left, in.bottom - in.top,
+                     SWP_NOZORDER | SWP_NOACTIVATE | SWP_NOOWNERZORDER | SWP_ASYNCWINDOWPOS);
+    }
 }
 
 // The window's picture is taken first (a minimized window has none); it goes down once it has, or

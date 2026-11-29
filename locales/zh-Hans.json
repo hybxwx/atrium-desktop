@@ -1277,7 +1277,6 @@
     "Browsers": "浏览器",
     "Utilities": "实用工具",
     "Off (recommended): the glass refracts your live desktop, including Wallpaper Engine. On: remote-control apps can see Atrium, but the glass shows the static wallpaper instead.": "关闭（推荐）：玻璃折射你的实时桌面，包括 Wallpaper Engine 的动态壁纸。开启：远程控制软件能看到 Atrium，但玻璃只会显示静态壁纸。",
-    "Keep them all: every window you open stays on the stage until you minimize or close it — none are put back into the strip.": "全部保留：你打开的每个窗口都会一直留在台上，直到你最小化或关闭它——不会被收回侧边条。",
-    "Keep them all": "全部保留"
+    "Windows on the stage are laid out side by side so you can use them together. New windows come up without Shift; when the count passes this number, the least recently used one goes back to the strip.": "台上的窗口会并排铺开，方便你同时使用。新窗口无需按 Shift 即可上台；超过这个数量时，最久没用的窗口会收回侧边条。"
   }
 }

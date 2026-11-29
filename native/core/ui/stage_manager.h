@@ -192,6 +192,7 @@ private:
     // [CUSTOM] Put the given staged windows away to the strip (used by the LRU window limit).
     void PutAway(const Set& keys);
     void EnforceMaxWindows(HWND front);
+    void TileStageWindows(HWND front); // [CUSTOM] lay staged windows side by side so all are usable
     void TouchStageUsed(const std::wstring& key);
     void RemoveKeysFromRecent(const Set& keys);
     void Park(HWND window, const std::wstring& key);
@@ -344,6 +345,7 @@ private:
     ULONGLONG pendingUntil_ = 0;
     StageOpenIntent openIntent_;
     int maxWindows_ = 0;               // [CUSTOM] 0 = off, else the stage's window limit (LRU)
+    std::wstring lastTileSig_;         // [CUSTOM] stage set last laid out; avoids re-tiling on every poll
     std::unordered_map<std::wstring, ULONGLONG> stageUsed_; // staged window key -> last time it was in front
     std::vector<HWND> excludedWindows_; // windows of excluded apps: never staged, still covering the strip
     std::vector<std::wstring> excluded_ = DefaultStageExcluded();

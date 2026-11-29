@@ -395,6 +395,7 @@ void StageManager::Update(const std::vector<TaskItem>& items)
                 MoveBeside(root); // a window taking the stage over the strip moves beside it
                 TouchStageUsed(active->key);
                 EnforceMaxWindows(root);
+                TileStageWindows(root);
             } else {
                 TouchStageUsed(active->key); // the front window was already on the stage: it is now the most recent
             }
