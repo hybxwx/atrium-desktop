@@ -2,9 +2,6 @@
 #include "app_runtime.h"
 #include "shell/clipboard_history.h"
 #include "shell/clipboard_panel.h"
-#include "shell/uninstall_request.h"
-#include "shell/uninstall_target.h"
-
 #include <shellapi.h>
 
 #include "bar.h"
@@ -162,44 +159,6 @@ Messenger ItemMessenger(const TaskItem& t, const PinnedApp& pin, std::wstring& e
 }
 
 } // namespace
-
-// [CUSTOM] An app dragged from the dock onto the bin is to be uninstalled. The core does
-// not do the uninstalling itself: the settings app already knows how to call a program's own
-// remover and how to clean up what it leaves behind. So the core writes the target down and
-// opens the uninstaller on it; the settings app picks the request up when it comes up.
-void RequestUninstallTarget(const std::wstring& target)
-{
-    if (target.empty()) {
-        MessageBoxW(g_app.host, Tr(L"This app is not a program on disk, so there is nothing to uninstall."), L"Atrium",
-                    MB_ICONINFORMATION | MB_SETFOREGROUND);
-        return;
-    }
-    const std::wstring path = DataDirectory() + L"\\uninstall-request.txt";
-    HANDLE file = CreateFileW(path.c_str(), GENERIC_WRITE, 0, nullptr, CREATE_ALWAYS, FILE_ATTRIBUTE_NORMAL, nullptr);
-    if (file == INVALID_HANDLE_VALUE) {
-        Log(L"bin: could not write the uninstall request");
-        return;
-    }
-    const int bytes = WideCharToMultiByte(CP_UTF8, 0, target.c_str(), int(target.size()), nullptr, 0, nullptr, nullptr);
-    std::string utf8(size_t(bytes > 0 ? bytes : 0), '\0');
-    if (bytes > 0)
-        WideCharToMultiByte(CP_UTF8, 0, target.c_str(), int(target.size()), utf8.data(), bytes, nullptr, nullptr);
-    DWORD written = 0;
-    WriteFile(file, utf8.data(), DWORD(utf8.size()), &written, nullptr);
-    CloseHandle(file);
-    Log(L"bin: uninstall requested for %s", target.c_str());
-    OpenSettings(L"uninstaller");
-}
-
-// An app dragged off the dock: resolve its key to a file, then hand it to the same path.
-void RequestUninstall(const std::wstring& key)
-{
-    std::wstring target = g_app.tasks->FileLocation(key);
-    if (target.empty()) target = g_app.tasks->PinTarget(key);
-    if (target.empty())
-        Log(L"bin: %s has no file on disk, so there is nothing to uninstall", key.c_str());
-    RequestUninstallTarget(target);
-}
 
 // Applies settings to the bar and the task model.
 // [CUSTOM] Files dropped on the dock's bin go to the Recycle Bin, with the shell's own question

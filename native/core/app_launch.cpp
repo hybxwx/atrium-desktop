@@ -10,7 +10,6 @@
 #include "shell/desktop_agent_host.h"
 #include "shell/logon_task.h"
 #include "shell/process_integrity.h"
-#include "shell/purge.h"
 #include "shell/shell_launch.h"
 #include "shell/system_chrome.h"
 #include "win32_path.h"
@@ -252,10 +251,6 @@ void RepairTaskbarAndExit()
 
 std::optional<int> HandleLaunchCommand(const CoreLaunchOptions& launch, HINSTANCE instance)
 {
-    // [CUSTOM] The uninstaller's cleanup: the settings app wrote the list, the core (started under
-    // UAC) exports the registry backups and recycles the files, then exits.
-    if (const std::wstring list = CommandLineArgAfter(L"--purge"); !list.empty())
-        return RunPurgePlan(list) ? 0 : 1;
     if (CommandLineHas(L"--fix-taskbar")) {
         RepairTaskbarAndExit();
         return 0;

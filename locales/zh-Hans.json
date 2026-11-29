@@ -1277,6 +1277,15 @@
     "Browsers": "浏览器",
     "Utilities": "实用工具",
     "Off (recommended): the glass refracts your live desktop, including Wallpaper Engine. On: remote-control apps can see Atrium, but the glass shows the static wallpaper instead.": "关闭（推荐）：玻璃折射你的实时桌面，包括 Wallpaper Engine 的动态壁纸。开启：远程控制软件能看到 Atrium，但玻璃只会显示静态壁纸。",
-    "Windows on the stage are laid out side by side so you can use them together. New windows come up without Shift; when the count passes this number, the least recently used one goes back to the strip.": "台上的窗口会并排铺开，方便你同时使用。新窗口无需按 Shift 即可上台；超过这个数量时，最久没用的窗口会收回侧边条。"
+    "Games": "游戏",
+    "Entertainment": "娱乐",
+    "Office": "办公",
+    "Other": "其他",
+    "Edit": "编辑",
+    "Classify": "分类",
+    "Auto-classify apps": "自动分类应用",
+    "Sort apps into categories automatically": "自动把应用分类",
+    "Put every app into Games, Videos, Music, Entertainment, Office or Other. Turn this off to arrange the icons yourself; the Classify button in Launchpad still works.": "把每个应用归入游戏、视频、音乐、娱乐、办公或其他。关闭后可自行排列图标；启动台里的“分类”按钮仍然可用。",
+    "How many windows can stay on the stage at once. New windows come up without Shift; when the count passes this number, the least recently used one goes back to the strip. Your windows are left wherever you put them — Atrium never moves or resizes them.": "桌面上同时可以保留多少个窗口。新窗口无需按 Shift 即可上台；超过这个数量时，最久没用的窗口会收回侧边条。窗口的位置由你自己决定，Atrium 不会移动或改变它们的大小。"
   }
 }

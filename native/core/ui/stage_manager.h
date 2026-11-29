@@ -84,9 +84,9 @@ public:
     void SetAvoid(bool on) { avoid_ = on; } // stageAvoid: a window taking the stage over the strip moves beside it
     void SetCloseButton(bool on); // stageCloseButton: a card under the pointer shows a cross that closes its windows
     void SetScrollWrap(bool on);  // stageScrollWrap: scrolling the strip wraps past the last card back to the first
-    // [CUSTOM] Most windows kept on the stage at once. 0 = original one-window behaviour;
-    // N >= 1 = keeping activating windows adds them, and the least-recently used is put away.
-    void SetMaxWindows(int n) { maxWindows_ = std::clamp(n, 0, 8); }
+    // [CUSTOM] How many windows stay on the stage at once (1..5). Activating a window adds it
+    // without Shift; the least-recently used goes back to the strip when the count passes this.
+    void SetMaxWindows(int n) { maxWindows_ = std::clamp(n, 1, 5); }
     // A window coming back from the strip will fill this monitor (maximized): the bar may go at once.
     std::function<void(HMONITOR)> onCoverSoon;
     void MoveSize(HWND window, bool start) { start ? BeginDrag(window) : FinishDrag(window); } // EVENT_SYSTEM_MOVESIZESTART/END
@@ -192,7 +192,6 @@ private:
     // [CUSTOM] Put the given staged windows away to the strip (used by the LRU window limit).
     void PutAway(const Set& keys);
     void EnforceMaxWindows(HWND front);
-    void TileStageWindows(HWND front); // [CUSTOM] lay staged windows side by side so all are usable
     void TouchStageUsed(const std::wstring& key);
     void RemoveKeysFromRecent(const Set& keys);
     void Park(HWND window, const std::wstring& key);
@@ -344,8 +343,7 @@ private:
     Set pending_;                      // picked in the strip, not in front yet
     ULONGLONG pendingUntil_ = 0;
     StageOpenIntent openIntent_;
-    int maxWindows_ = 0;               // [CUSTOM] 0 = off, else the stage's window limit (LRU)
-    std::wstring lastTileSig_;         // [CUSTOM] stage set last laid out; avoids re-tiling on every poll
+    int maxWindows_ = 4;               // [CUSTOM] stage's window limit (1..5), LRU beyond it
     std::unordered_map<std::wstring, ULONGLONG> stageUsed_; // staged window key -> last time it was in front
     std::vector<HWND> excludedWindows_; // windows of excluded apps: never staged, still covering the strip
     std::vector<std::wstring> excluded_ = DefaultStageExcluded();

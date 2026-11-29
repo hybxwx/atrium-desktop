@@ -21,7 +21,7 @@ public sealed partial class MainWindow
     private Border? _npStage, _stStage, _lpStage;
     private Canvas? _npCanvas, _stCanvas, _lpCanvas;
     private ModuleScene? _npScene, _stScene, _lpScene;
-    private ToggleTile? _launchpadSwitch, _npSwitch, _npPausedSwitch, _stSwitch;
+    private ToggleTile? _launchpadSwitch, _lpClassifySwitch, _npSwitch, _npPausedSwitch, _stSwitch;
     private SegmentTrack? _lpLayout, _lpMaterial, _npMotion, _npRhythm, _stLayout, _stMax;
     private StackPanel? _stList, _stFileList;
     private TextBlock? _stCount, _stFileCount;
@@ -72,7 +72,10 @@ public sealed partial class MainWindow
             tag => CurrentSettings.LaunchpadMaterial = tag);
         _lpLayout = Segments("launchpadlayout", [("Windowed", "window"), ("Full-screen", "fullscreen")],
             tag => CurrentSettings.LaunchpadLayout = tag);
-        _lpSide = Side("Launchpad", _launchpadSwitch, Row("Display mode", _lpLayout), Row("Material", _lpMaterial));
+        _lpClassifySwitch = Toggle("Auto-classify apps", "Sort apps into categories automatically",
+            "Put every app into Games, Videos, Music, Entertainment, Office or Other. Turn this off to arrange the icons yourself; the Classify button in Launchpad still works.",
+            (s, on) => s.LaunchpadAutoClassify = on);
+        _lpSide = Side("Launchpad", _launchpadSwitch, Row("Display mode", _lpLayout), Row("Material", _lpMaterial), _lpClassifySwitch);
         InspectorStack.Children.Add(_npSide);
         InspectorStack.Children.Add(_stSide);
         InspectorStack.Children.Add(_lpSide);
@@ -265,6 +268,7 @@ public sealed partial class MainWindow
         _launchpadSwitch?.IsOn = s.ShowLaunchpad;
         Check(_lpLayout, s.LaunchpadLayout == "fullscreen" ? "fullscreen" : "window");
         Check(_lpMaterial, s.LaunchpadMaterial == "tint" ? "tint" : "bar");
+        _lpClassifySwitch?.IsOn = s.LaunchpadAutoClassify;
         _npSwitch?.IsOn = s.ShowNowPlaying;
         _npPausedSwitch?.IsOn = s.NowPlayingShowPaused;
         Check(_npMotion, MotionTags.Contains(s.NowPlayingMotion) ? s.NowPlayingMotion : "normal");

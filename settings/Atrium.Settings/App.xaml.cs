@@ -156,7 +156,6 @@ public partial class App : Application
             "launchpad" => 17,
             "ime" => 14,
             "tools" => 18,
-            "uninstaller" => 19,
             _ => null,
         };
     }

@@ -86,8 +86,6 @@ add_library(atrium_core_lib STATIC
     shell/power_guard.cpp
     shell/clipboard_history.cpp
     shell/clipboard_panel.cpp
-    shell/uninstall_target.cpp
-    shell/purge.cpp
     shell/launchpad_order.cpp
     shell/displays.cpp
     shell/desktop_agent_client.cpp

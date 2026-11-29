@@ -53,12 +53,6 @@ public:
         launchpad_.onAppMenu = std::move(menu);
         launchpad_.menu = popup;
     } // Launchpad's right click & folder/background menus
-    // [CUSTOM] An app dragged from Launchpad onto the dock's bin is to be uninstalled.
-    void SetUninstallDrop(decltype(Launchpad::onUninstallDrop) fn, decltype(Launchpad::binRect) rect)
-    {
-        launchpad_.onUninstallDrop = std::move(fn);
-        launchpad_.binRect = std::move(rect);
-    }
 
 private:
     static LRESULT CALLBACK Proc(HWND h, UINT m, WPARAM w, LPARAM l);

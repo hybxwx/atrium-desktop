@@ -204,6 +204,7 @@ void ReadExtrasSettingsJson(const json::JsonObject& o, Settings& s)
     flag(L"showLaunchpad", s.showLaunchpad);
     str(L"launchpadMaterial", s.launchpadMaterial);
     str(L"launchpadLayout", s.launchpadLayout);
+    flag(L"launchpadAutoClassify", s.launchpadAutoClassify);
     flag(L"showNowPlaying", s.showNowPlaying);
     flag(L"nowPlayingShowPaused", s.nowPlayingShowPaused);
     str(L"nowPlayingMotion", s.nowPlayingMotion);
@@ -371,6 +372,7 @@ void WriteExtrasJson(const json::JsonObject& o, const Settings& s)
     flag(L"showLaunchpad", s.showLaunchpad);
     str(L"launchpadMaterial", s.launchpadMaterial);
     str(L"launchpadLayout", s.launchpadLayout);
+    flag(L"launchpadAutoClassify", s.launchpadAutoClassify);
     flag(L"showNowPlaying", s.showNowPlaying);
     flag(L"nowPlayingShowPaused", s.nowPlayingShowPaused);
     str(L"nowPlayingMotion", s.nowPlayingMotion);
@@ -511,7 +513,7 @@ void Settings::Clamp()
     }
     {
         double a = stageMaxWindows;
-        c(a, 0, 8, d.stageMaxWindows);
+        c(a, 1, 5, d.stageMaxWindows);
         stageMaxWindows = int(a);
     }
     {

@@ -1089,6 +1089,15 @@
   "Startup method": "Способ автозапуска",
   "Registry Run": "Запись в реестре (Run)",
   "Windows Scheduled Task": "Задача планировщика Windows",
-  "Registry Run is the default. Scheduled Task creates a standard-user logon task (still avoids UAC prompts), though some security tools may prompt when creating it.": "По умолчанию используется запись в реестре (Run). Планировщик создаёт задачу входа обычного пользователя (также без запросов UAC), но некоторые средства защиты могут показать предупреждение при её создании."
+  "Registry Run is the default. Scheduled Task creates a standard-user logon task (still avoids UAC prompts), though some security tools may prompt when creating it.": "По умолчанию используется запись в реестре (Run). Планировщик создаёт задачу входа обычного пользователя (также без запросов UAC), но некоторые средства защиты могут показать предупреждение при её создании.",
+  "Games": "Игры",
+  "Entertainment": "Развлечения",
+  "Office": "Офис",
+  "Other": "Другое",
+  "Edit": "Изменить",
+  "Classify": "Классифицировать",
+  "Auto-classify apps": "Автоматическая классификация приложений",
+  "Sort apps into categories automatically": "Автоматически распределять приложения по категориям",
+  "Put every app into Games, Videos, Music, Entertainment, Office or Other. Turn this off to arrange the icons yourself; the Classify button in Launchpad still works.": "Помещает каждое приложение в категорию «Игры», «Видео», «Музыка», «Развлечения», «Офис» или «Другое». Отключите, чтобы расположить значки самостоятельно; кнопка «Классифицировать» в Launchpad продолжает работать."
  }
 }

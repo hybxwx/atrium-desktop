@@ -63,6 +63,7 @@ internal sealed class BarSettings
     public bool ShowLaunchpad { get; set; } = true;
     public string LaunchpadMaterial { get; set; } = "bar"; // bar | tint
     public string LaunchpadLayout { get; set; } = "window"; // window | fullscreen
+    public bool LaunchpadAutoClassify { get; set; } = true; // sort every app into Games / Video / Music / Entertainment / Office / Other
     public bool ShowNowPlaying { get; set; } = true;
     public bool NowPlayingShowPaused { get; set; } = true;
     public string NowPlayingMotion { get; set; } = "normal"; // off | subtle | normal | vivid
@@ -132,7 +133,7 @@ internal sealed class BarSettings
     public bool StageAvoid { get; set; } = true;       // always shown, a window taking the stage over the strip moves beside it
     public bool StageCloseButton { get; set; } = true; // a card in the strip shows a close button under the pointer
     public bool StageScrollWrap { get; set; } = true;  // scrolling the strip wraps past the last card back to the first
-    public int StageMaxWindows { get; set; } = 3;      // [CUSTOM] most windows on the stage at once (0 = original behaviour)
+    public int StageMaxWindows { get; set; } = 4;      // [CUSTOM] windows on the stage at once (1..5), LRU beyond the limit
     // Apps Stage Manager leaves alone; the default is the Windows Snipping Tool, whose overlay
     // and control bar must stay on screen while recording. Other tools can be added.
     // Keep in step with DefaultStageExcluded() in native/core/stage_excluded.h.
@@ -260,6 +261,7 @@ internal sealed class BarSettings
             ["showLaunchpad"] = ShowLaunchpad,
             ["launchpadMaterial"] = LaunchpadMaterial,
             ["launchpadLayout"] = LaunchpadLayout,
+            ["launchpadAutoClassify"] = LaunchpadAutoClassify,
             ["showNowPlaying"] = ShowNowPlaying,
             ["nowPlayingShowPaused"] = NowPlayingShowPaused,
             ["nowPlayingMotion"] = NowPlayingMotion,
@@ -457,7 +459,7 @@ internal sealed class BarSettings
         s.StageAvoid = Flag("stageAvoid", f.StageAvoid);
         s.StageCloseButton = Flag("stageCloseButton", f.StageCloseButton);
         s.StageScrollWrap = Flag("stageScrollWrap", f.StageScrollWrap);
-        s.StageMaxWindows = (int)Math.Clamp(Math.Round(Num("stageMaxWindows", f.StageMaxWindows)), 0, 8);
+        s.StageMaxWindows = (int)Math.Clamp(Math.Round(Num("stageMaxWindows", f.StageMaxWindows)), 1, 5);
         s.StageExcluded = ReadStringArray(o, "stageExcluded", f.StageExcluded);
         ReadExtrasJson(o, s, f);
         string widgetMaterial = Str("widgetMaterial", f.WidgetMaterial);
@@ -603,6 +605,7 @@ internal sealed class BarSettings
         s.ShowLaunchpad = Flag("showLaunchpad", f.ShowLaunchpad);
         s.LaunchpadMaterial = Str("launchpadMaterial", f.LaunchpadMaterial) == "tint" ? "tint" : "bar";
         s.LaunchpadLayout = Str("launchpadLayout", f.LaunchpadLayout) == "fullscreen" ? "fullscreen" : "window";
+        s.LaunchpadAutoClassify = Flag("launchpadAutoClassify", f.LaunchpadAutoClassify);
         s.ShowNowPlaying = Flag("showNowPlaying", f.ShowNowPlaying);
         s.NowPlayingShowPaused = Flag("nowPlayingShowPaused", f.NowPlayingShowPaused);
         string motion = Str("nowPlayingMotion", f.NowPlayingMotion);
@@ -634,7 +637,7 @@ internal sealed class BarSettings
         ShowStatus == o.ShowStatus && ShowNotifications == o.ShowNotifications && ShowDesktop == o.ShowDesktop &&
         ShowRunning == o.ShowRunning && ShowLaunchpad == o.ShowLaunchpad &&
         LaunchpadMaterial == o.LaunchpadMaterial && LaunchpadLayout == o.LaunchpadLayout &&
-        ShowNowPlaying == o.ShowNowPlaying &&
+        LaunchpadAutoClassify == o.LaunchpadAutoClassify && ShowNowPlaying == o.ShowNowPlaying &&
         NowPlayingShowPaused == o.NowPlayingShowPaused && NowPlayingMotion == o.NowPlayingMotion && NowPlayingRhythm == o.NowPlayingRhythm &&
         NowPlayingAppMode == o.NowPlayingAppMode && NowPlayingApps.SequenceEqual(o.NowPlayingApps, StringComparer.OrdinalIgnoreCase) &&
         ShowClipboard == o.ShowClipboard && ClipboardLimit == o.ClipboardLimit && ShowFolderStacks == o.ShowFolderStacks &&

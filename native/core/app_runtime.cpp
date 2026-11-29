@@ -29,7 +29,6 @@
 #include "shell/system_chrome.h"
 #include "shell/tray_model.h"
 #include "shell/update_checker.h"
-#include "shell/uninstall_request.h"
 #include "shell/usb_volume.h"
 #include "shell/wechat_source.h"
 #include "shell/win_key.h"
@@ -133,7 +132,6 @@ void MakeExtras(HINSTANCE instance)
         g_app.clipboardPanel->Open(anchor, bar);
     };
     g_app.extras->SetAppMenu(ShowCatalogMenu, g_app.menu.get());
-    // [CUSTOM] Launchpad icons can be dragged onto the dock's bin to uninstall, like the dock's own.
 }
 
 void BindNoteAndWidgetCallbacks()

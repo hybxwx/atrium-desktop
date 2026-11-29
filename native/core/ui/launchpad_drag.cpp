@@ -463,7 +463,7 @@ D2D1_RECT_F Launchpad::Glide(const std::wstring& id, D2D1_RECT_F cell, int page,
     return D2D1::RectF(x, p.y, x + (cell.right - cell.left), p.y + (cell.bottom - cell.top));
 }
 
-// [CUSTOM] ---- Apple-like editing: multi-select, uninstall mode and auto-classify ----
+// [CUSTOM] ---- Apple-like editing: multi-select and app categories ----
 
 void Launchpad::ClearSelection()
 {
@@ -496,22 +496,53 @@ void Launchpad::ToggleEdit()
 // with a single member are not created — there must be at least two to be worth grouping.
 namespace {
 
-// [CUSTOM] Categories for auto-classify. Each entry: the folder name (already localised at use)
-// and the keywords looked for in an app's name or install path, lower-cased. The first matching
-// category wins, so put the more specific ones first.
+// [CUSTOM] Five preset app categories plus a catch-all "Other", so every icon ends up in a
+// category. Each rule has a stable folder id (so re-running is idempotent), a localisation key,
+// and keywords matched against the app's name, launch target and id, lower-cased. The first
+// matching rule wins: put the more specific ones first. Chinese and English names are both
+// covered, and paths help for apps whose display name is generic.
 struct ClassifyRule {
-    const wchar_t* label;   // literal, safe to pass to Tr() (which may return the pointer itself)
+    const wchar_t* folderId; // stable id, e.g. L"folder:cat-game"
+    const wchar_t* label;    // literal, safe to pass to Tr() (which may return the pointer itself)
     std::initializer_list<const wchar_t*> words;
 };
 const ClassifyRule kClassifyRules[] = {
-    {L"Tencent apps",   {L"tencent", L"wechat", L"weixin", L"\u5fae\u4fe1", L"qq", L"\u817e\u8baf", L"tim"}},
-    {L"ByteDance apps", {L"bytedance", L"douyin", L"\u6296\u97f3", L"capcut", L"\u526a\u6620", L"jianying"}},
-    {L"Game platforms", {L"steam", L"wegame", L"epic", L"battle.net", L"blizzard", L"riot", L"ubisoft", L"origin", L"gog", L"\u6e38\u620f"}},
-    {L"Office apps",    {L"microsoft", L"office", L"excel", L"word", L"powerpoint", L"outlook", L"onedrive", L"teams", L"edge"}},
-    {L"Adobe apps",     {L"adobe", L"photoshop", L"illustrator", L"premiere", L"after effects", L"acrobat"}},
-    {L"Browsers",       {L"chrome", L"firefox", L"brave", L"opera", L"\u6d4f\u89c8\u5668", L"browser"}},
-    {L"Utilities",      {L"7-zip", L"winrar", L"notepad", L"vlc", L"teamviewer", L"anydesk", L"\u5de5\u5177"}},
+    {L"folder:cat-game", L"Games", {
+        L"steam", L"epic", L"wegame", L"battle.net", L"blizzard", L"riot", L"origin", L"ubisoft", L"gog",
+        L"game", L"xbox", L"playstation", L"nintendo", L"\u6e38\u620f", L"\u6e38\u620f\u5e73\u53f0",
+        L"minecraft", L"roblox", L"league of legends", L"dota", L"counter-strike", L"overwatch", L"valorant",
+        L"gta", L"pubg", L"fortnite", L"assassin", L"call of duty", L"battlefield", L"cyberpunk",
+        L"\u82f1\u96c4\u8054\u76df", L"\u738b\u8005\u5149\u8363", L"\u539f\u795e", L"\u6211\u7684\u4e16\u754c",
+        L"\u7a7f\u8d8a\u706b\u7ebf", L"\u5730\u4e0b\u57ce\u4e0e\u52c7\u8005", L"\u9b54\u517d", L"\u7089\u77f3", L"\u66b4\u96ea",
+        L"\u5e7b\u65b9", L"\u4f5c\u6218\u5ba4", L"\u4e09\u56fd", L"\u6e38\u620f\u4e2d\u5fc3",
+    }},
+    {L"folder:cat-video", L"Videos", {
+        L"vlc", L"potplayer", L"mpv", L"kodi", L"plex", L"emby", L"netflix", L"youtube", L"bilibili",
+        L"iqiyi", L"youku", L"mgtv", L"video", L"movie", L"film", L"dvd", L"player", L"\u64ad\u653e\u5668",
+        L"\u89c6\u9891", L"\u5f71\u89c6", L"\u7535\u5f71", L"\u7231\u5947\u827a", L"\u4f18\u9177", L"\u817e\u8baf\u89c6\u9891",
+        L"\u8292\u679c", L"\u5494\u54e9\u54e9\u54e9", L"\u6f2b\u7535\u89c6", L"\u5c0f\u7535\u89c6", L"\u7206\u98ce",
+        L"\u5feb\u624b", L"douyin", L"tiktok", L"kuaishou", L"kwai",
+    }},
+    {L"folder:cat-music", L"Music", {
+        L"spotify", L"itunes", L"music", L"netease", L"qqmusic", L"kugou", L"kuwo", L"foobar",
+        L"musicbee", L"soundcloud", L"apple music", L"\u97f3\u4e50", L"\u7f51\u6613\u4e91", L"\u9177\u72ac",
+        L"\u9177\u6211", L"qq\u97f3\u4e50", L"\u5168\u6c11k\u6b4c", L"\u5531\u5427", L"\u6b4c\u53f0", L"\u963f\u91cc\u6b4c\u4e50",
+    }},
+    {L"folder:cat-fun", L"Entertainment", {
+        L"weibo", L"xiaohongshu", L"discord", L"telegram", L"twitter", L"facebook", L"instagram",
+        L"twitch", L"wechat", L"weixin", L"\u5fae\u4fe1", L"qq", L"\u5fae\u535a", L"\u5c0f\u7ea2\u4e66",
+        L"\u6296\u97f3", L"\u8d34\u5427", L"\u76f4\u64ad", L"\u6597\u9c7c", L"\u864e\u7259", L"\u5a31\u4e50",
+        L"\u7d20\u6750", L"\u52a8\u6f2b", L"\u5c0f\u8bf4", L"\u9605\u8bfb",
+    }},
+    {L"folder:cat-office", L"Office", {
+        L"office", L"word", L"excel", L"powerpoint", L"outlook", L"onedrive", L"teams", L"wps",
+        L"microsoft", L"adobe", L"photoshop", L"illustrator", L"acrobat", L"notepad", L"pdf",
+        L"zoom", L"dingtalk", L"feishu", L"chrome", L"firefox", L"edge", L"brave", L"opera",
+        L"\u529e\u516c", L"wps", L"\u9489\u9489", L"\u98de\u4e66", L"\u817e\u8baf\u4f1a\u8bae", L"\u4f01\u4e1a\u5fae\u4fe1",
+        L"\u6d4f\u89c8\u5668", L"\u6587\u5b57", L"\u8868\u683c", L"\u6f14\u793a", L"\u7b14\u8bb0", L"\u5de5\u5177",
+    }},
 };
+const std::wstring kOtherFolderId = L"folder:cat-other";
 
 std::wstring LowerCopy(std::wstring s)
 {
@@ -519,6 +550,8 @@ std::wstring LowerCopy(std::wstring s)
         ch = std::towlower(ch);
     return s;
 }
+
+bool IsCategoryFolder(std::wstring_view id) { return id.starts_with(L"folder:cat-"); }
 
 } // namespace
 
@@ -530,61 +563,66 @@ void Launchpad::ClassifyByPrefix()
         query_.clear();
         Filter();
     }
-    // Group the root tiles that are not already in a folder. A tile matches a category when its
-    // display name or its install path contains one of that category's keywords.
-    std::map<std::wstring, std::pair<const wchar_t*, std::vector<std::wstring>>> byGroup;
-    for (const CatalogApp& a : tiles_) {
-        if (IsCustomFolder(a.id) || a.id == kFolderId || a.id == kMicrosoftFolderId || FolderApps(a.id) != nullptr)
-            continue;
-        const std::wstring hay = LowerCopy(a.name + L" " + a.target + L" " + a.id);
+
+    // Only user-installed apps take part: Windows' own and Microsoft's built-in groups stay as
+    // they are. Every other launchable, non-hidden app is placed into exactly one category.
+    std::vector<const CatalogApp*> pool;
+    for (const CatalogApp& a : apps_)
+        if (!Hidden(a.id) && !a.system && !a.microsoft && AppCatalog::IsLaunchable(a))
+            pool.push_back(&a);
+
+    // Decide the category for each app; anything unmatched goes to "Other" so no icon is left out.
+    std::map<std::wstring, std::vector<std::wstring>> wanted;
+    for (const ClassifyRule& rule : kClassifyRules)
+        wanted[rule.folderId];
+    wanted[kOtherFolderId];
+    for (const CatalogApp* a : pool) {
+        const std::wstring hay = LowerCopy(a->name + L" " + a->target + L" " + a->id);
+        std::wstring dest = kOtherFolderId;
         for (const ClassifyRule& rule : kClassifyRules) {
             bool hit = false;
             for (const wchar_t* word : rule.words)
                 if (!word[0] || hay.find(LowerCopy(word)) != std::wstring::npos) { hit = true; break; }
-            if (hit) {
-                auto& entry = byGroup[rule.label];
-                entry.first = rule.label;
-                entry.second.push_back(a.id);
-                break;
-            }
+            if (hit) { dest = rule.folderId; break; }
         }
+        wanted[dest].push_back(a->id);
     }
-    int made = 0;
-    for (auto& [label, group] : byGroup) {
-        const wchar_t* labelPtr = group.first;
-        auto& ids = group.second;
-        if (ids.size() < 2)
-            continue;
-        // Leave out apps already grouped by the user.
-        std::vector<std::wstring> fresh;
-        for (const std::wstring& id : ids) {
-            bool inFolder = false;
-            for (const LaunchpadFolder& f : layout_.folders)
-                if (std::ranges::find(f.apps, id) != f.apps.end()) { inFolder = true; break; }
-            if (!inFolder)
-                fresh.push_back(id);
+
+    // Take every participating app out of ALL folders first, so re-running never duplicates an
+    // app and manual regrouping is replaced by the chosen categories.
+    for (const CatalogApp* a : pool)
+        for (LaunchpadFolder& f : layout_.folders)
+            std::erase(f.apps, a->id);
+
+    // Add each app to its category folder, creating the folder when it is not there yet (even a
+    // single app is worth a folder, so the categories always show up).
+    auto place = [&](const std::wstring& folderId, const wchar_t* label, const std::vector<std::wstring>& ids) {
+        if (ids.empty())
+            return;
+        auto it = std::ranges::find(layout_.folders, folderId, &LaunchpadFolder::id);
+        if (it == layout_.folders.end()) {
+            layout_.folders.push_back(LaunchpadFolder{folderId, Tr(label), ids});
+            layout_.order.push_back(folderId);
+        } else {
+            it->apps.insert(it->apps.end(), ids.begin(), ids.end());
         }
-        if (fresh.size() < 2)
-            continue;
-        LaunchpadFolder folder{layout_.NewFolderId(), Tr(labelPtr), {}};
-        folder.apps = std::move(fresh);
-        for (const std::wstring& id : folder.apps)
-            std::erase(layout_.order, id);
-        auto at = std::ranges::find(layout_.order, folder.apps.front());
-        if (at != layout_.order.end())
-            layout_.order.insert(at, folder.id);
-        else
-            layout_.order.push_back(folder.id);
-        layout_.folders.push_back(std::move(folder));
-        ++made;
-    }
-    if (made > 0) {
-        layout_.Clamp();
-        SaveLaunchpadLayout(layout_);
-        Split();
-        editMode_ = false;
-        selected_.clear();
-    }
+    };
+    for (const ClassifyRule& rule : kClassifyRules)
+        place(rule.folderId, rule.label, wanted[rule.folderId]);
+    place(kOtherFolderId, L"Other", wanted[kOtherFolderId]);
+
+    layout_.Clamp();
+    // Drop order entries of folders that Clamp() removed (now empty).
+    std::erase_if(layout_.order, [&](const std::wstring& id) {
+        return IsCategoryFolder(id) && std::ranges::find(layout_.folders, id, &LaunchpadFolder::id) == layout_.folders.end();
+    });
+    SaveLaunchpadLayout(layout_);
+    Split();
+    editMode_ = false;
+    selected_.clear();
+    page_ = 0;
+    pageShown_ = 0;
+    pageSpeed_ = 0;
     surface_.Invalidate();
 }
 

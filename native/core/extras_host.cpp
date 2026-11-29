@@ -149,6 +149,7 @@ void ExtrasHost::Apply(const Settings& s, float radius)
     launchpadOn_ = s.showLaunchpad;
     launchpad_.SetTint(s.launchpadMaterial == L"tint");
     launchpad_.SetFullscreen(s.launchpadLayout == L"fullscreen");
+    launchpad_.SetAutoClassify(s.launchpadAutoClassify);
     if (!launchpadOn_)
         launchpad_.Close(false);
     PrewarmLaunchpad();
@@ -214,11 +215,8 @@ void ExtrasHost::Click(Bar& bar, const std::wstring& key, RECT entry)
             onClipboard(entry, bar.BarRect());
         return;
     } else if (key == L"#trash") {
-        // The bin opens the uninstaller. A bin that only holds files is the Recycle Bin, and
-        // Windows already has one; taking a program out along with what it leaves behind is the
-        // part worth a place on the dock. Dropping files on the icon still recycles them.
-        if (onOpenSettings)
-            onOpenSettings(L"uninstaller");
+        // The bin opens the Windows Recycle Bin; dropping files on the icon still recycles them.
+        ShellExecuteW(nullptr, L"open", L"shell:RecycleBinFolder", nullptr, nullptr, SW_SHOWNORMAL);
         return;
     } else if (key == L"#music") {
         if (sameBar && (card_.Visible() || JustClosed(card_, sameBar))) {

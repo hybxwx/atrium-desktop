@@ -74,7 +74,6 @@ public sealed partial class MainWindow : Window, IDisposable
         Loc.T("Start menu"), Loc.T("Tray"), Loc.T("Status bar"), Loc.T("Time"), Loc.T("Input method"), Loc.T("Now Playing"), Loc.T("File Stacks"),
         Loc.T("Launchpad"),
         Loc.T("Tools"),
-        Loc.T("Uninstaller"),
     ];
 
     private readonly CoreClient _client = new();
@@ -194,13 +193,11 @@ public sealed partial class MainWindow : Window, IDisposable
             MainMaterial, MainShape, MainDock, MainNotify, MainWidgets, MainStage, MainDisplays, MainSystem, DesignStack, MainAbout,
             MainStart, MainTray, MainStatus, MainClock, MainIme, ExtrasPage(NowPlayingPage), ExtrasPage(StacksPage), ExtrasPage(LaunchpadPage),
             MainTools,
-            MainUninstaller,
         ];
         _sides =
         [
             SideMaterial, SideShape, SideDock, SideNotify, SideWidgets, SideStage, null, null, null, null,
             SideStart, SideTray, SideStatus, SideClock, SideIme, ExtrasSide(NowPlayingPage), ExtrasSide(StacksPage), ExtrasSide(LaunchpadPage),
-            null,
             null,
         ];
         InitDisplays();

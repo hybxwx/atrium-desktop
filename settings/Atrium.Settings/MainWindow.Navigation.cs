@@ -84,11 +84,6 @@ public sealed partial class MainWindow
             if (_sides[i] is { } side) side.Visibility = i == index ? Visibility.Visible : Visibility.Collapsed;
         }
         PageTitle.Text = PageTitles[index];
-        // [CUSTOM] A dock-to-bin drop writes a request and opens this page. When the settings
-        // window is already open the page was constructed long ago, so take the request here
-        // too; Take() removes it, so this is harmless on a cold start (the constructor already
-        // consumed it) and correct when the window was already up.
-        if (index == 19) MainUninstaller.ApplyPendingRequest();
         if (index >= 3) ReleaseHeroBitmaps(); // free the large preview bitmaps off the preview pages
         HeroBlock.Visibility = index < 3 ? Visibility.Visible : Visibility.Collapsed;
         LoupeToggle.Visibility = index == 0 ? Visibility.Visible : Visibility.Collapsed;

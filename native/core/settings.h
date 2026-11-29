@@ -69,6 +69,7 @@ struct Settings {
     bool showLaunchpad = true;       // the Launchpad entry next to the start logo
     std::wstring launchpadMaterial = L"bar"; // bar: the bar's glass | tint: the glass under a black veil
     std::wstring launchpadLayout = L"window"; // window: a window in the middle | fullscreen: the whole screen, as macOS
+    bool launchpadAutoClassify = true; // [CUSTOM] sort every app into Games / Video / Music / Entertainment / Office / Other
     bool showNowPlaying = true;      // the now-playing entry (visible while a player has a media session)
     bool nowPlayingShowPaused = true;
     std::wstring nowPlayingMotion = L"normal"; // off | subtle | normal | vivid
@@ -177,10 +178,9 @@ struct Settings {
     bool stageAvoid = true;          // always shown, a window taking the stage over the strip moves beside it
     bool stageCloseButton = true;    // a card in the strip shows a close button (its top right) under the pointer
     bool stageScrollWrap = true;     // scrolling the strip wraps past the last card back to the first
-    // [CUSTOM] Most windows kept on the stage at once (0 = the original one-window behaviour).
-    // Activating a window adds it without Shift; when the count passes this, the least-recently
-    // used window is put away to the strip. 1..8, 0 = off (only the front window stays up).
-    int stageMaxWindows = 3;
+    // [CUSTOM] How many windows stay on the stage at once (1..5). Activating a window adds it
+    // without Shift; when the count passes this, the least-recently used goes back to the strip.
+    int stageMaxWindows = 4;
     // Apps Stage Manager leaves alone: their windows are never put away. Defaults cover the
     // screenshot tools whose own overlay/control bar must stay on screen while recording.
     std::vector<std::wstring> stageExcluded = DefaultStageExcluded();

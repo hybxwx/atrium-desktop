@@ -1089,6 +1089,15 @@
   "Startup method": "Başlangıç yöntemi",
   "Registry Run": "Kayıt Defteri (Run)",
   "Windows Scheduled Task": "Windows Zamanlanmış Görevi",
-  "Registry Run is the default. Scheduled Task creates a standard-user logon task (still avoids UAC prompts), though some security tools may prompt when creating it.": "Kayıt Defteri (Run) varsayılandır. Zamanlanmış Görev standart kullanıcı oturum açma görevi oluşturur (UAC isteminden kaçınır), ancak bazı güvenlik araçları oluştururken onay isteyebilir."
+  "Registry Run is the default. Scheduled Task creates a standard-user logon task (still avoids UAC prompts), though some security tools may prompt when creating it.": "Kayıt Defteri (Run) varsayılandır. Zamanlanmış Görev standart kullanıcı oturum açma görevi oluşturur (UAC isteminden kaçınır), ancak bazı güvenlik araçları oluştururken onay isteyebilir.",
+  "Games": "Oyunlar",
+  "Entertainment": "Eğlence",
+  "Office": "Ofis",
+  "Other": "Diğer",
+  "Edit": "Düzenle",
+  "Classify": "Sınıflandır",
+  "Auto-classify apps": "Uygulamaları otomatik sınıflandır",
+  "Sort apps into categories automatically": "Uygulamaları kategorilere otomatik yerleştir",
+  "Put every app into Games, Videos, Music, Entertainment, Office or Other. Turn this off to arrange the icons yourself; the Classify button in Launchpad still works.": "Her uygulamayı Oyunlar, Videolar, Müzik, Eğlence, Ofis veya Diğer kategorisine koyar. Simgeleri kendiniz düzenlemek için kapatın; Launchpad\\'deki Sınıflandır düğmesi çalışmaya devam eder."
  }
 }

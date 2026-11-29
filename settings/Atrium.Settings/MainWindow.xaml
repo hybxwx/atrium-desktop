@@ -468,9 +468,6 @@
                     <!-- ==== Tools: gaming and memory aides, repairs ==== -->
                     <local:ToolsPage x:Name="MainTools" Visibility="Collapsed" />
 
-                    <!-- ==== Uninstaller: what is installed, and what an uninstall leaves behind ==== -->
-                    <local:UninstallerPage x:Name="MainUninstaller" Visibility="Collapsed" />
-
                     <!-- ==== Design language: built in code (MainWindow.Design.cs) the first time it is shown ==== -->
                     <StackPanel x:Name="DesignStack" Visibility="Collapsed" Spacing="40" />
 

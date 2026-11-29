@@ -406,16 +406,6 @@ void Bar::BuildLayoutScene(const RelayoutTarget& target, const LayoutMetrics& m)
         e.left = rightSlot(e.width, e.shown);
     const int rightLeft = mirrorEnds ? (m.rightCount ? cursor - m.gap : m.insetX + m.pad)
                                      : (m.rightCount ? cursor + m.gap : m.insetX + m.barW - m.pad);
-    // [CUSTOM] Where the bin sits, known before the apps are placed: the dragged icon
-    // has to be able to travel onto it.
-    // [CUSTOM] Find the bin by key: entries were added (clipboard), so a hard-coded index would
-    // now point at the wrong icon and dragged apps would land on the bin's neighbour.
-    int binLeft = 0;
-    for (const auto& e : right)
-        if (e.key == kTrashKey || (e.key && wcscmp(e.key, kTrashKey) == 0)) {
-            if (e.shown) binLeft = e.left;
-            break;
-        }
     const int launchLeft = startLeft + m.plate + m.gap; // Launchpad, one slot right of the logo
     const int appsMin = mirrorEnds ? rightLeft
                                    : (settings_.showLaunchpad ? launchLeft : startLeft) + m.plate + 2 * m.gap;
@@ -457,12 +447,6 @@ void Bar::BuildLayoutScene(const RelayoutTarget& target, const LayoutMetrics& m)
         float left = float(appsLeft + k * m.pitch);
         if (i == dragIndex) { // follows the pointer, kept within the app strip
             left = std::clamp(float(dragX_ - grabDx_) - float(m.plate) / 2, float(appsLeft - m.gap), float(appsLeft + m.shownApps * m.pitch - m.plate));
-            // [CUSTOM] Over the bin the dragged icon travels on, so the user sees it
-            // reach the target instead of stopping at the edge of the app strip.
-            // The bin slot and the dragged plate are both m.plate wide, so its left edge
-            // lines up with the bin's own left edge.
-            if (binArmed_)
-                left = float(binLeft);
         }
         it.plate = D2D1::RectF(left, plateTop, left + float(m.plate), plateTop + float(m.plate));
         float iconLeft = left + float(m.plate - m.icon) / 2;
@@ -499,8 +483,6 @@ void Bar::BuildLayoutScene(const RelayoutTarget& target, const LayoutMetrics& m)
     scene.imeGlyph = scene_.imeGlyph;
     scene.imePrevGlyph = scene_.imePrevGlyph;
     scene.imeMs = scene_.imeMs;
-    // [CUSTOM] The bin lights up while a dragged app is over it.
-    scene.binArmed = binArmed_;
     scene_ = std::move(scene);
 }
 

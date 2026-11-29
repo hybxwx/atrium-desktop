@@ -52,9 +52,12 @@ void Launchpad::Open(RECT work, HWND previous)
     nameDraft_.clear();
     tilePos_.clear();
     apps_ = LaunchableApps();
-    Split();
     openFolder_.clear();
     query_.clear();
+    if (autoClassify_)
+        ClassifyByPrefix(); // sorts every app into a preset folder, then Split()s; safe before the sheet shows
+    else
+        Split();
     composition_.clear();
     searchFocused_ = false;
     caretX_ = 0;
@@ -471,25 +474,26 @@ void Launchpad::PaintSearch(Canvas& c, const Theme& t, float shown)
     PaintToolButtons(c, t, shown);
 }
 
-// [CUSTOM] Three small glass buttons beside the search field: uninstall, edit (multi-select),
-// and classify. They follow the search field's fade and share its visual language.
+// [CUSTOM] Two tool buttons beside the search field: edit (multi-select) and Classify. They
+// follow the search field's fade and share its visual language. Each shows a glyph AND a text
+// label so the category action is discoverable (a bare icon hid it in the old build).
 D2D1_RECT_F Launchpad::ToolRect(int button) const
 {
-    constexpr float kSize = 34, kGap = 8;
+    constexpr float kWidth = 46, kGap = 8;
     float index = 0;
     if (button == kBtnEdit) index = 0;
     else if (button == kBtnClassify) index = 1;
     else return {};
-    const float left = w_ / 2 + kSearchW / 2 + 12 + index * (kSize + kGap);
-    return D2D1::RectF(left, kSearchTop, left + kSize, kSearchTop + kSearchH);
+    const float left = w_ / 2 + kSearchW / 2 + 12 + index * (kWidth + kGap);
+    return D2D1::RectF(left, kSearchTop, left + kWidth, kSearchTop + kSearchH);
 }
 
 void Launchpad::PaintToolButtons(Canvas& c, const Theme& t, float shown)
 {
-    struct Btn { int id; const wchar_t* glyph; bool on; };
+    struct Btn { int id; const wchar_t* glyph; const wchar_t* label; bool on; };
     const Btn buttons[] = {
-        {kBtnEdit,      L"\uE70F", editMode_},      // edit
-        {kBtnClassify,  L"\uE8FD", false},          // sort
+        {kBtnEdit,      L"\uE70F", L"Edit",     editMode_},
+        {kBtnClassify,  L"\uE8FD", L"Classify", false},
     };
     if (shown <= 0.001f)
         return;
@@ -500,7 +504,8 @@ void Launchpad::PaintToolButtons(Canvas& c, const Theme& t, float shown)
         c.Fill(r, radius, Alpha(b.on ? t.accent : (hov > 0.01f ? t.press : t.hover), b.on ? 0.92f : std::max(0.6f, hov)));
         c.Stroke(r, radius, Alpha(b.on ? t.accent : t.text, b.on ? 0.9f : 0.14f), 1);
         const D2D1_COLOR_F ink = b.on ? t.accentText : t.text;
-        c.Glyph(b.glyph, r, 15, ink);
+        c.Glyph(b.glyph, D2D1::RectF(r.left + 6, r.top, r.left + 24, r.bottom), 14, ink);
+        c.Text(Tr(b.label), D2D1::RectF(r.left + 24, r.top, r.right - 3, r.bottom), 11, ink, DWRITE_FONT_WEIGHT_NORMAL, 1);
         hits_.push_back({r, b.id});
     }
 }

@@ -41,6 +41,7 @@ public:
     void SetRadius(float dip) { radius_ = dip; }
     void SetTint(bool tint) { tint_ = tint; }
     void SetFullscreen(bool on) { full_ = on; } // launchpadLayout fullscreen: the whole monitor, as macOS's
+    void SetAutoClassify(bool on) { autoClassify_ = on; } // sort apps into preset categories on open
     void Close(bool launched);
     bool Visible() const { return surface_.Visible(); }
     ULONGLONG LastClosed() const { return lastClosed_; }
@@ -51,17 +52,13 @@ public:
     GlassMenu* menu = nullptr;
     // A right click on an app: its menu at `screen` (the bar's, main.cpp); done(picked) once it has closed.
     std::function<void(const CatalogApp& app, POINT screen, std::function<void(bool picked)> done, std::vector<AppMenuExtra> extras)> onAppMenu;
-    // [CUSTOM] An app dropped on the dock's bin: the resolved exe target to uninstall.
-    std::function<void(const std::wstring& target)> onUninstallDrop;
-    // [CUSTOM] Screen rectangle of the dock's bin, supplied by the runtime (empty when hidden).
-    std::function<RECT()> binRect;
 
 private:
     static constexpr UINT_PTR kCloseTimer = 0x4C50, kCaretTimer = 0x4C51, kDragTimer = 0x4C53;
     static constexpr int kSearch = -1, kFolderTitle = -900, kGlass = -1000;
     // [CUSTOM] Tool buttons to the right of the search field.
-    static constexpr int kBtnUninstall = -1101, kBtnEdit = -1102, kBtnClassify = -1103;
-    static constexpr int kFirstButton = kBtnClassify, kLastButton = kBtnUninstall;
+    static constexpr int kBtnEdit = -1102, kBtnClassify = -1103;
+    static constexpr int kFirstButton = kBtnClassify, kLastButton = kBtnEdit;
     struct Hit {
         D2D1_RECT_F rect;
         int index; // into Shown(), kSearch, kFolderTitle, or -2 - n for page dot n
@@ -70,7 +67,7 @@ private:
     // Painting (launchpad.cpp).
     void Paint(Canvas& c);
     void PaintSearch(Canvas& c, const Theme& t, float shown);
-    void PaintToolButtons(Canvas& c, const Theme& t, float shown); // [CUSTOM] uninstall / edit / classify
+    void PaintToolButtons(Canvas& c, const Theme& t, float shown); // [CUSTOM] edit / classify
     D2D1_RECT_F ToolRect(int button) const;                        // [CUSTOM] a tool button's rect
     bool IsButton(int hit) const { return hit >= kFirstButton && hit <= kLastButton; }
     void PaintFolderHeader(Canvas& c, const Theme& t, float shown);
@@ -130,12 +127,11 @@ private:
     void StartFolderNaming();
     void FinishFolderNaming(bool commit);
     void ApplyOrder(); // tiles_ in the user's order
-    // [CUSTOM] Edit mode: tap to multi-select, then drag or drop to move them together; uninstall mode.
+    // [CUSTOM] Edit mode: tap to multi-select, then drag or drop to move them together.
     void ToggleEdit();
     void AutoClassify();
     void ClassifyByPrefix();
     bool IsEditing() const { return editMode_; }
-    bool IsUninstalling() const { return uninstallMode_; }
     void ToggleSelection(int index);
     void ClearSelection();
     D2D1_RECT_F Glide(const std::wstring& id, D2D1_RECT_F cell, int page, float dx); // where a tile is drawn as it makes room
@@ -181,8 +177,9 @@ private:
     int page_ = 0;
     float pageShown_ = 0, pageSpeed_ = 0; // the page on screen (fractional while it glides), pages/s
     int sel_ = -1, hover_ = -1, pressed_ = -1;
-    // [CUSTOM] Editing: multi-selection & modes. selected_ holds indices into Shown().
-    bool editMode_ = false, uninstallMode_ = false;
+    // [CUSTOM] Editing: multi-selection. selected_ holds indices into Shown().
+    bool editMode_ = false;
+    bool autoClassify_ = true; // sort apps into preset categories whenever the sheet opens
     std::set<int> selected_;
     // A press: on a tile (moved, it lifts) or the glass (dragged sideways past a few DIP, it turns the pages).
     bool down_ = false, dragging_ = false;

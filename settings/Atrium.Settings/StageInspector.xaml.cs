@@ -16,7 +16,7 @@ public sealed partial class StageInspector : UserControl
     {
         InitializeComponent();
         // [CUSTOM] Discrete option sliders instead of segment buttons.
-        StageMaxSlider.ConfigureSteps("Windows kept on stage", [Loc.T("One at a time"), "2", "3", "4"]);
+        StageMaxSlider.ConfigureSteps("Windows kept on stage", ["1", "2", "3", "4", "5"]);
         StageSideSlider.ConfigureSteps("Recent apps", [Loc.T("Left side"), Loc.T("Right side")]);
         StageModeSlider.ConfigureSteps("Visibility", [Loc.T("Visible"), Loc.T("Show on hover")]);
         StageMaxSlider.UserValueChanged += OnStageMaxSlider;
@@ -35,7 +35,7 @@ public sealed partial class StageInspector : UserControl
     {
         _populating = true;
         StageSwitch.IsOn = s.StageManager;
-        StageMaxSlider.SetValue(s.StageMaxWindows switch { 0 => 0, 2 => 1, 4 => 3, _ => 2 });
+        StageMaxSlider.SetValue(Math.Clamp(s.StageMaxWindows, 1, 5) - 1);
         StageSideSlider.SetValue(s.StageOnRight ? 1 : 0);
         StageModeSlider.SetValue(s.StageAutoHide ? 1 : 0);
         _populating = false;
@@ -68,7 +68,7 @@ public sealed partial class StageInspector : UserControl
     private void OnStageMaxSlider(double v)
     {
         if (_populating) return;
-        int n = (int)Math.Round(v) switch { 0 => 0, 1 => 2, 3 => 4, _ => 3 };
+        int n = Math.Clamp((int)Math.Round(v) + 1, 1, 5); // slider step -> window count
         Apply(s => s.StageMaxWindows = n);
     }
 
