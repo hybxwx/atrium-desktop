@@ -408,7 +408,14 @@ void Bar::BuildLayoutScene(const RelayoutTarget& target, const LayoutMetrics& m)
                                      : (m.rightCount ? cursor + m.gap : m.insetX + m.barW - m.pad);
     // [CUSTOM] Where the bin sits, known before the apps are placed: the dragged icon
     // has to be able to travel onto it.
-    const int binLeft = right[1].shown ? right[1].left : 0;
+    // [CUSTOM] Find the bin by key: entries were added (clipboard), so a hard-coded index would
+    // now point at the wrong icon and dragged apps would land on the bin's neighbour.
+    int binLeft = 0;
+    for (const auto& e : right)
+        if (e.key == kTrashKey || (e.key && wcscmp(e.key, kTrashKey) == 0)) {
+            if (e.shown) binLeft = e.left;
+            break;
+        }
     const int launchLeft = startLeft + m.plate + m.gap; // Launchpad, one slot right of the logo
     const int appsMin = mirrorEnds ? rightLeft
                                    : (settings_.showLaunchpad ? launchLeft : startLeft) + m.plate + 2 * m.gap;
@@ -420,10 +427,17 @@ void Bar::BuildLayoutScene(const RelayoutTarget& target, const LayoutMetrics& m)
     const int appsLeft = appsMin + std::max(0, (roomEnd - m.groupGap - appsMin - appsW) / 2);
     scene.extras.push_back(entry(kStartKey, startLeft, L""));
     if (mirrorEnds) {
-        hits_.push_back({kStartKey, RECT{startLeft - m.gap / 2, hitTop, m.insetX + m.barW, hitBottom}});
+        // [CUSTOM] Start and Launchpad are two neighbours at the right end. Start's cell stops at
+        // Launchpad's left edge; otherwise both cells would reach the bar's end and Start (pushed
+        // first) would swallow every click meant for Launchpad.
+        hits_.push_back({kStartKey, RECT{startLeft - m.gap / 2, hitTop,
+                                        (settings_.showLaunchpad ? launchLeft : m.insetX + m.barW) - m.gap / 2, hitBottom}});
         if (settings_.showLaunchpad) {
             scene.extras.push_back(entry(kLaunchpadKey, launchLeft, L""));
-            hits_.push_back({kLaunchpadKey, RECT{launchLeft - m.gap / 2, hitTop, startLeft + m.plate + m.gap / 2, hitBottom}});
+            // [CUSTOM] With the ends swapped, Launchpad is the outermost tile on the right, so its
+            // hit cell runs from its left edge to the end of the bar. Using startLeft+plate here
+            // gave an empty rectangle (left == right) and Launchpad could not be clicked at all.
+            hits_.push_back({kLaunchpadKey, RECT{launchLeft - m.gap / 2, hitTop, m.insetX + m.barW, hitBottom}});
         }
     } else {
         hits_.push_back({kStartKey, RECT{m.insetX, hitTop, (settings_.showLaunchpad ? launchLeft : appsMin) - m.gap / 2, hitBottom}});
