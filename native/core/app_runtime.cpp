@@ -139,23 +139,6 @@ void BindNoteAndWidgetCallbacks()
     g_app.widgets->onStatusRequest = UpdateStatus;
     g_app.widgets->menu = g_app.menu.get();
     g_app.widgets->onAddWidgets = [] { OpenSettings(L"widgets"); };
-    // [CUSTOM] The performance tier from a widget's menu, the same one the bar's menu offers.
-    g_app.widgets->onPerfTier = [](int tier) {
-        if (!g_app.server)
-            return;
-        g_app.server->Modify([tier](Settings& s) {
-            if (tier < 0) {
-                s.perfAuto = !s.perfAuto;
-                return;
-            }
-            ApplyPerfTierTo(s, tier);
-            s.perfAuto = false;
-        });
-    };
-    g_app.widgets->perfTierState = []() {
-        const Settings current = g_app.server ? g_app.server->Current() : Settings{};
-        return current.perfAuto ? 4 : int(current.perfTier);
-    };
     g_app.widgets->onCalendar = [] {
         if (!g_app.calendar->Visible())
             ToggleCalendar();

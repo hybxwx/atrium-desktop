@@ -51,9 +51,6 @@ public:
     std::function<void()> onAddWidgets;  // "添加小组件…": the settings app's widget gallery
     std::function<void()> onStatusRequest;
     GlassMenu* menu = nullptr;           // a widget's menu (main's)
-    // [CUSTOM] The performance tier, switched from a widget's menu as well as from the bar's.
-    std::function<void(int)> onPerfTier; // 0..3 the tier, -1 the automatic mode
-    std::function<int()> perfTierState;  // 0..3 the current tier, 4 the automatic mode
 
 private:
     struct Widget;

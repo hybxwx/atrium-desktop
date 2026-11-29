@@ -45,11 +45,6 @@ enum MenuCmd : UINT {
     CmdStageAdd,
     CmdRunAs,
     CmdProperties,
-    CmdPerfEco,
-    CmdPerfBalanced,
-    CmdPerfPerformance,
-    CmdPerfBeast,
-    CmdPerfAuto,
 };
 constexpr int kCmdRecent = 2000;
 constexpr int kCmdExtra = 4000;
@@ -299,15 +294,6 @@ void ShowBarContextMenu(const AppMenuEnv& env, POINT pt)
     entries.push_back({Tr(L"Desktop Widgets"), CmdWidgetsModule, widgetsOn});
     entries.push_back({Tr(L"Stage Manager"), CmdStage, stageOn});
     entries.push_back({});
-    // [CUSTOM] The performance tier, switchable right here — a tier only writes the four knobs;
-    // the power plan stays the user's own choice.
-    const Settings current = env.server ? env.server->Current() : Settings{};
-    entries.push_back({Tr(L"Performance: Eco"), CmdPerfEco, current.perfTier == 0 && !current.perfAuto});
-    entries.push_back({Tr(L"Performance: Balanced"), CmdPerfBalanced, current.perfTier == 1 && !current.perfAuto});
-    entries.push_back({Tr(L"Performance: Performance"), CmdPerfPerformance, current.perfTier == 2 && !current.perfAuto});
-    entries.push_back({Tr(L"Performance: Beast"), CmdPerfBeast, current.perfTier == 3 && !current.perfAuto});
-    entries.push_back({Tr(L"Performance: follow the machine"), CmdPerfAuto, current.perfAuto});
-    entries.push_back({});
     entries.push_back({Tr(L"Quit Atrium"), CmdExit});
     env.menu->Open(std::move(entries), pt, BarMenuPlace(env.activeBar(), false), [env](int cmd) {
         switch (cmd) {
@@ -318,20 +304,6 @@ void ShowBarContextMenu(const AppMenuEnv& env, POINT pt)
         case CmdDesktop: SendWinShortcut('D'); break;
         case CmdStage: env.setStage(!(env.stage && env.stage->Enabled())); break;
         case CmdTaskManager: LaunchShellAsync(L"open", L"taskmgr.exe"); break;
-        case CmdPerfEco:
-        case CmdPerfBalanced:
-        case CmdPerfPerformance:
-        case CmdPerfBeast:
-            if (env.server)
-                env.server->Modify([cmd](Settings& s) {
-                    ApplyPerfTierTo(s, cmd == CmdPerfEco ? 0 : cmd == CmdPerfBalanced ? 1 : cmd == CmdPerfPerformance ? 2 : 3);
-                    s.perfAuto = false;
-                });
-            break;
-        case CmdPerfAuto:
-            if (env.server)
-                env.server->Modify([](Settings& s) { s.perfAuto = !s.perfAuto; });
-            break;
         case CmdExit: DestroyWindow(env.host); break;
         default: break;
         }

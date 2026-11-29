@@ -596,7 +596,7 @@ void DesktopWidgets::Menu(Widget& w)
     if (!menu)
         return;
     constexpr int kSmall = 1, kMedium = 2, kLarge = 3, kRemove = 4, kFolder = 5, kNextPhoto = 6, kClearDone = 7, kAdd = 8,
-                  kCities = 9, kPerfEco = 10, kPerfBalanced = 11, kPerfPerformance = 12, kPerfBeast = 13, kPerfAuto = 14;
+                  kCities = 9;
     std::vector<MenuEntry> entries;
     auto size = [&](int id, WidgetSize s, const wchar_t* label) { entries.push_back({label, id, w.size == s, !WidgetSupports(w.kind, s)}); };
     size(kSmall, WidgetSize::Small, Tr(L"Small"));
@@ -619,18 +619,6 @@ void DesktopWidgets::Menu(Widget& w)
     }
     entries.push_back({Tr(L"Remove widget"), kRemove});
     entries.push_back({Tr(L"Add Widgets…"), kAdd});
-    // [CUSTOM] The performance tier, here as well as on the bar's menu: the same four settings,
-    // switched the same way, so a widget is enough to change how hard the machine works.
-    if (onPerfTier && perfTierState) {
-        const int state = perfTierState();
-        entries.push_back({});
-        entries.push_back({Tr(L"Performance"), 0, false, false, true});
-        entries.push_back({Tr(L"Performance: Eco"), kPerfEco, state == 0});
-        entries.push_back({Tr(L"Performance: Balanced"), kPerfBalanced, state == 1});
-        entries.push_back({Tr(L"Performance: Performance"), kPerfPerformance, state == 2});
-        entries.push_back({Tr(L"Performance: Beast"), kPerfBeast, state == 3});
-        entries.push_back({Tr(L"Performance: follow the machine"), kPerfAuto, state == 4});
-    }
     POINT p;
     GetCursorPos(&p);
     Widget* target = &w;
@@ -638,12 +626,6 @@ void DesktopWidgets::Menu(Widget& w)
         if (cmd == kAdd) {
             if (onAddWidgets)
                 onAddWidgets();
-            return;
-        }
-        // The tier is the machine's, not the widget's: it is set even if the widget is gone.
-        if (cmd >= kPerfEco && cmd <= kPerfAuto) {
-            if (onPerfTier)
-                onPerfTier(cmd == kPerfEco ? 0 : cmd == kPerfBalanced ? 1 : cmd == kPerfPerformance ? 2 : cmd == kPerfBeast ? 3 : -1);
             return;
         }
         if (!Has(target))
