@@ -16,14 +16,14 @@
 </p>
 
 <p align="center">
-  <a href="https://github.com/hybxwx/atrium-desktop/releases/latest"><b>下载</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#功能"><b>功能</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#开始使用"><b>开始使用</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="README_EN.md"><b>English</b></a>
+  <a href="https://github.com/3254319230-blip/atrium-desktop/releases/latest"><b>下载</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#功能"><b>功能</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="#开始使用"><b>开始使用</b></a>&nbsp;&nbsp;·&nbsp;&nbsp;<a href="README_EN.md"><b>English</b></a>
 </p>
 
 <p align="center">
-  <a href="https://github.com/hybxwx/atrium-desktop/releases/latest"><img src="https://img.shields.io/github/v/release/hybxwx/atrium-desktop?style=flat-square&label=version&labelColor=1d1d1f&color=3a3a3c" alt="version"></a>
-  <a href="https://github.com/hybxwx/atrium-desktop/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/hybxwx/atrium-desktop/build.yml?branch=main&style=flat-square&label=build&labelColor=1d1d1f" alt="build"></a>
+  <a href="https://github.com/3254319230-blip/atrium-desktop/releases/latest"><img src="https://img.shields.io/github/v/release/3254319230-blip/atrium-desktop?style=flat-square&label=version&labelColor=1d1d1f&color=3a3a3c" alt="version"></a>
+  <a href="https://github.com/3254319230-blip/atrium-desktop/actions/workflows/build.yml"><img src="https://img.shields.io/github/actions/workflow/status/3254319230-blip/atrium-desktop/build.yml?branch=main&style=flat-square&label=build&labelColor=1d1d1f" alt="build"></a>
   <img src="https://img.shields.io/badge/Windows-11-3a3a3c?style=flat-square&labelColor=1d1d1f" alt="Windows 11">
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/hybxwx/atrium-desktop?style=flat-square&labelColor=1d1d1f&color=3a3a3c" alt="license"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/3254319230-blip/atrium-desktop?style=flat-square&labelColor=1d1d1f&color=3a3a3c" alt="license"></a>
 </p>
 
 <p align="center">
@@ -61,7 +61,7 @@ Windows 的桌面是几代设计叠起来的：任务栏、托盘、开始菜单
 
 ## 更新来源
 
-软件内检查更新的地址默认指向本仓库（`hybxwx/atrium-desktop`）。在「设置 → 关于 → 更新来源」里可切换到原版仓库（`wynter-yaxley/atrium-desktop`）。两处地址都保留，方便你随时自主选择跟哪个版本更新。
+软件内检查更新的地址默认指向本仓库（`3254319230-blip/atrium-desktop`）。在「设置 → 关于 → 更新来源」里可切换到原版仓库（`wynter-yaxley/atrium-desktop`）。两处地址都保留，方便你随时自主选择跟哪个版本更新。
 
 ## 功能
 
@@ -202,7 +202,7 @@ Windows 的桌面是几代设计叠起来的：任务栏、托盘、开始菜单
 
 ## 开始使用
 
-1. 从 [Releases](https://github.com/hybxwx/atrium-desktop/releases/latest) 下载 `Atrium-Setup-<版本>-win-x64.exe`。
+1. 从 [Releases](https://github.com/3254319230-blip/atrium-desktop/releases/latest) 下载 `Atrium-Setup-<版本>-win-x64.exe`。
 2. 双击安装。安装到当前用户（`%LOCALAPPDATA%\Programs\Atrium`），不需要管理员权限；桌面和开始菜单各放一个快捷方式，“应用和功能”里也会多一项，随时可以卸载。
 3. 安装完成后 Atrium 自动启动，屏幕底部出现玻璃任务栏，第一次运行时会导入 Windows 任务栏里固定的应用。
 4. 双击托盘里的 Atrium 图标，或右键选择“外观设置…”，打开设置中心。材质、尺寸、固定的应用、通知、小组件和三个模块的开关都在这里，“关于”页里可以检查更新。

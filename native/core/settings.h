@@ -191,7 +191,7 @@ struct Settings {
     std::wstring startupMode = L"run"; // run (HKCU Run entry) | task (Task Scheduler logon task)
     bool autoUpdate = true;          // check GitHub releases on startup and periodically
     // [CUSTOM] Which GitHub repository releases are checked against. "fork" is this edition's own
-    // repository (hybxwx/atrium-desktop, the default); "upstream" is the original project's
+    // repository (3254319230-blip/atrium-desktop, the default); "upstream" is the original project's
     // repository. Both are kept so the user can switch where updates come from.
     std::wstring updateSource = L"fork";
     // Pinned apps; nullopt = never saved yet (first run imports the Windows pins).

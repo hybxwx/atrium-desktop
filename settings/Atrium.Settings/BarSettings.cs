@@ -166,7 +166,7 @@ internal sealed class BarSettings
     public bool StartOnLogin { get; set; } = true;
     public string StartupMode { get; set; } = "run";   // run | task
     public bool AutoUpdate { get; set; } = true;
-    // [CUSTOM] Where releases are checked: "fork" (this edition, hybxwx/atrium-desktop) or
+    // [CUSTOM] Where releases are checked: "fork" (this edition, 3254319230-blip/atrium-desktop) or
     // "upstream" (the original wynter-yaxley/atrium-desktop). Both are kept.
     public string UpdateSource { get; set; } = "fork";
     // Null = the key was absent (never saved); the core then imports the Windows pins.

@@ -28,7 +28,7 @@ namespace json = winrt::Windows::Data::Json;
 constexpr int64_t kIntervalSeconds = 6 * 60 * 60;
 // [CUSTOM] Two update sources are kept: this edition's own fork (the default) and the original
 // project. The user can switch between them in Settings → About, so neither line is lost.
-constexpr wchar_t kForkRepo[] = L"hybxwx/atrium-desktop";
+constexpr wchar_t kForkRepo[] = L"3254319230-blip/atrium-desktop";
 constexpr wchar_t kUpstreamRepo[] = L"wynter-yaxley/atrium-desktop";
 std::wstring ApiLatest(const std::wstring& source)
 {
