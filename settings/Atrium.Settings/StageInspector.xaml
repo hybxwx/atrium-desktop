@@ -10,39 +10,11 @@
             <TextBlock Text="Windows" Style="{StaticResource SectionStyle}" />
             <local:ToggleTile x:Name="StageSwitch" Title="Stage Manager" SwitchName="Stage Manager" Toggled="OnStageToggled" Flat="True"
                               Note="The app in front stays in the middle; other apps' windows stand at an angle at the side, each with its shadow and app icon." />
-            <StackPanel Style="{StaticResource FlatRowStyle}" Spacing="2">
-                <TextBlock Text="Windows kept on stage" Style="{StaticResource RowTitleStyle}" />
-                <local:SegmentTrack>
-                    <RadioButton x:Name="StageMaxOff" GroupName="stagemax" Content="One at a time" Tag="0"
-                                 Style="{StaticResource SegmentStyle}" Checked="OnStageMaxChecked" />
-                    <RadioButton x:Name="StageMax2" GroupName="stagemax" Content="2" Tag="2"
-                                 Style="{StaticResource SegmentStyle}" Checked="OnStageMaxChecked" />
-                    <RadioButton x:Name="StageMax3" GroupName="stagemax" Content="3" Tag="3"
-                                 Style="{StaticResource SegmentStyle}" Checked="OnStageMaxChecked" />
-                    <RadioButton x:Name="StageMax4" GroupName="stagemax" Content="4" Tag="4"
-                                 Style="{StaticResource SegmentStyle}" Checked="OnStageMaxChecked" />
-                </local:SegmentTrack>
-                <TextBlock Text="How many windows stay open on the stage at once. New ones come up without Shift; the least recently used goes back to the strip."
-                           Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
-            </StackPanel>
-            <StackPanel Style="{StaticResource FlatRowStyle}">
-                <TextBlock Text="Recent apps" Style="{StaticResource RowTitleStyle}" />
-                <local:SegmentTrack>
-                    <RadioButton x:Name="StageLeft" GroupName="stageside" Content="Left side" Tag="left"
-                                 Style="{StaticResource SegmentStyle}" Checked="OnStageSideChecked" />
-                    <RadioButton x:Name="StageRight" GroupName="stageside" Content="Right side" Tag="right"
-                                 Style="{StaticResource SegmentStyle}" Checked="OnStageSideChecked" />
-                </local:SegmentTrack>
-            </StackPanel>
-            <StackPanel Style="{StaticResource FlatRowStyle}">
-                <TextBlock Text="Visibility" Style="{StaticResource RowTitleStyle}" />
-                <local:SegmentTrack>
-                    <RadioButton x:Name="StageAlways" GroupName="stagemode" Content="Visible" Tag="always"
-                                 Style="{StaticResource SegmentStyle}" Checked="OnStageModeChecked" />
-                    <RadioButton x:Name="StageAutoHide" GroupName="stagemode" Content="Show on hover" Tag="hover"
-                                 Style="{StaticResource SegmentStyle}" Checked="OnStageModeChecked" />
-                </local:SegmentTrack>
-            </StackPanel>
+            <local:SliderTile x:Name="StageMaxSlider" Flat="True" />
+            <TextBlock Text="How many windows stay open on the stage at once. New ones come up without Shift; the least recently used goes back to the strip."
+                       Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
+            <local:SliderTile x:Name="StageSideSlider" Flat="True" />
+            <local:SliderTile x:Name="StageModeSlider" Flat="True" />
             <local:ToggleTile x:Name="StageMinimizeSwitch" Title="Minimize to Stage Manager" SwitchName="Minimize to Stage Manager"
                               Toggled="OnStageMinimizeToggled" Flat="True" />
             <local:ToggleTile x:Name="StageDragMergeSwitch" Title="Drag a window onto a card" SwitchName="Drag a window onto a card"

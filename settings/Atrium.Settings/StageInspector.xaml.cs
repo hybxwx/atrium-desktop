@@ -10,10 +10,18 @@ public sealed partial class StageInspector : UserControl
     private Func<bool>? _isLoading;
     private Action<bool, bool>? _onChanged;
     private bool _settingSide;
+    private bool _populating;
 
     public StageInspector()
     {
         InitializeComponent();
+        // [CUSTOM] Discrete option sliders instead of segment buttons.
+        StageMaxSlider.ConfigureSteps("Windows kept on stage", [Loc.T("One at a time"), "2", "3", "4"]);
+        StageSideSlider.ConfigureSteps("Recent apps", [Loc.T("Left side"), Loc.T("Right side")]);
+        StageModeSlider.ConfigureSteps("Visibility", [Loc.T("Visible"), Loc.T("Show on hover")]);
+        StageMaxSlider.UserValueChanged += OnStageMaxSlider;
+        StageSideSlider.UserValueChanged += OnStageSideSlider;
+        StageModeSlider.UserValueChanged += OnStageModeSlider;
     }
 
     internal void Bind(Func<BarSettings> settings, Func<bool> isLoading, Action<bool, bool> onChanged)
@@ -25,21 +33,23 @@ public sealed partial class StageInspector : UserControl
 
     internal void Load(BarSettings s)
     {
+        _populating = true;
         StageSwitch.IsOn = s.StageManager;
-        (s.StageOnRight ? StageRight : StageLeft).IsChecked = true;
-        (s.StageAutoHide ? StageAutoHide : StageAlways).IsChecked = true;
+        StageMaxSlider.SetValue(s.StageMaxWindows switch { 0 => 0, 2 => 1, 4 => 3, _ => 2 });
+        StageSideSlider.SetValue(s.StageOnRight ? 1 : 0);
+        StageModeSlider.SetValue(s.StageAutoHide ? 1 : 0);
+        _populating = false;
         StageMinimizeSwitch.IsOn = s.StageMinimize;
         StageDragMergeSwitch.IsOn = s.StageDragMerge;
         StageCloseButtonSwitch.IsOn = s.StageCloseButton;
         StageScrollWrapSwitch.IsOn = s.StageScrollWrap;
         StageAvoidSwitch.IsOn = s.StageAvoid;
-        (s.StageMaxWindows switch { 0 => StageMaxOff, 2 => StageMax2, 4 => StageMax4, _ => StageMax3 }).IsChecked = true;
     }
 
     internal void SetSide(bool isRight)
     {
         _settingSide = true;
-        (isRight ? StageRight : StageLeft).IsChecked = true;
+        StageSideSlider.SetValue(isRight ? 1 : 0);
         _settingSide = false;
     }
 
@@ -53,16 +63,25 @@ public sealed partial class StageInspector : UserControl
     private void OnStageToggled(object sender, RoutedEventArgs e) =>
         Apply(s => s.StageManager = StageSwitch.IsOn, refreshPreview: true, syncWidgets: StageSwitch.IsOn);
 
-    private void OnStageSideChecked(object sender, RoutedEventArgs e)
+    // [CUSTOM] Slider handlers. Apply() guards on _isLoading; these also guard on _populating so a
+    // programmatic SetValue during Load never writes a setting back.
+    private void OnStageMaxSlider(double v)
     {
-        if (sender is not RadioButton { Tag: string tag }) return;
-        Apply(s => s.StageOnRight = tag == "right", refreshPreview: true, syncWidgets: _settings?.Invoke().StageManager == true);
+        if (_populating) return;
+        int n = (int)Math.Round(v) switch { 0 => 0, 1 => 2, 3 => 4, _ => 3 };
+        Apply(s => s.StageMaxWindows = n);
     }
 
-    private void OnStageModeChecked(object sender, RoutedEventArgs e)
+    private void OnStageSideSlider(double v)
     {
-        if (sender is not RadioButton { Tag: string tag }) return;
-        Apply(s => s.StageAutoHide = tag == "hover", refreshPreview: true);
+        if (_populating || _settingSide) return;
+        Apply(s => s.StageOnRight = v >= 0.5, refreshPreview: true, syncWidgets: _settings?.Invoke().StageManager == true);
+    }
+
+    private void OnStageModeSlider(double v)
+    {
+        if (_populating) return;
+        Apply(s => s.StageAutoHide = v >= 0.5, refreshPreview: true);
     }
 
     private void OnStageMinimizeToggled(object sender, RoutedEventArgs e) =>
@@ -80,10 +99,4 @@ public sealed partial class StageInspector : UserControl
     private void OnStageScrollWrapToggled(object sender, RoutedEventArgs e) =>
         Apply(s => s.StageScrollWrap = StageScrollWrapSwitch.IsOn);
 
-    private void OnStageMaxChecked(object sender, RoutedEventArgs e)
-    {
-        if (sender is not RadioButton { Tag: string tag } || !int.TryParse(tag, out int n))
-            return;
-        Apply(s => s.StageMaxWindows = n);
-    }
 }

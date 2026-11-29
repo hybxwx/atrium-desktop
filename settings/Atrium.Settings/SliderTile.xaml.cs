@@ -11,6 +11,7 @@ public sealed partial class SliderTile : UserControl
     private string _unit = "";
     private string? _maxLabel;
     private double _min, _max;
+    private string[]? _labels; // [CUSTOM] discrete steps: value -> label shown instead of a number
 
     public event Action<double>? UserValueChanged;
     public event Action<bool>? Engaged;
@@ -27,6 +28,17 @@ public sealed partial class SliderTile : UserControl
         _unit = unit; _maxLabel = maxLabel; _min = min; _max = max;
         TitleText.Text = title;
         Track.Minimum = min; Track.Maximum = max; Track.StepFrequency = step;
+        AutomationProperties.SetName(Track, title);
+    }
+
+    // [CUSTOM] A slider whose stops are named, e.g. Bottom / Top / Left / Right. `labels[i]` is the
+    // text for value `min + i * step`; the track runs from 0 to labels.Length-1.
+    public void ConfigureSteps(string title, string[] labels)
+    {
+        _labels = labels;
+        _unit = ""; _maxLabel = null; _min = 0; _max = Math.Max(0, labels.Length - 1);
+        TitleText.Text = title;
+        Track.Minimum = _min; Track.Maximum = _max; Track.StepFrequency = 1;
         AutomationProperties.SetName(Track, title);
     }
 
@@ -51,6 +63,16 @@ public sealed partial class SliderTile : UserControl
 
     private void Refresh(double v)
     {
+        if (_labels != null)
+        {
+            int i = (int)Math.Round(v);
+            if (i >= 0 && i < _labels.Length)
+            {
+                ValueRun.Text = _labels[i];
+                UnitRun.Text = "";
+                return;
+            }
+        }
         if (_maxLabel != null && Math.Round(v) >= _max)
         {
             ValueRun.Text = _maxLabel;

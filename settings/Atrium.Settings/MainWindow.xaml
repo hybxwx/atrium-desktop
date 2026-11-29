@@ -502,17 +502,7 @@
                                 <local:ToggleTile x:Name="ClipboardSwitch" Title="Clipboard history"
                                                   SwitchName="Show clipboard history on the taskbar" Toggled="OnClipboardToggled"
                                                   Note="An entry on the taskbar keeps the text you copy. Click it to see the latest snippets; click one to paste it back." />
-                                <StackPanel Style="{StaticResource FlatRowStyle}">
-                                    <TextBlock Text="Keep at most" Style="{StaticResource RowTitleStyle}" />
-                                    <local:SegmentTrack>
-                                        <RadioButton x:Name="ClipKeep5" GroupName="clipkeep" Content="5" Tag="5"
-                                                     Style="{StaticResource SegmentStyle}" Checked="OnClipKeepChecked" />
-                                        <RadioButton x:Name="ClipKeep10" GroupName="clipkeep" Content="10" Tag="10"
-                                                     Style="{StaticResource SegmentStyle}" Checked="OnClipKeepChecked" />
-                                        <RadioButton x:Name="ClipKeep20" GroupName="clipkeep" Content="20" Tag="20"
-                                                     Style="{StaticResource SegmentStyle}" Checked="OnClipKeepChecked" />
-                                    </local:SegmentTrack>
-                                </StackPanel>
+                                <local:SliderTile x:Name="ClipKeepSlider" Flat="True" />
                             </StackPanel>
                             <StackPanel>
                                 <Grid>
@@ -579,28 +569,8 @@
                                 <local:ToggleTile x:Name="ClickWindowPickerSwitch" Title="Click opens window picker"
                                                   SwitchName="Click opens window picker" Toggled="OnClickWindowPickerToggled" Flat="True"
                                                   Note="Left-clicking a multi-window app icon opens its window previews instead of cycling through windows." />
-                                <StackPanel Style="{StaticResource FlatRowStyle}">
-                                    <TextBlock Text="Text color" Style="{StaticResource RowTitleStyle}" />
-                                    <local:SegmentTrack>
-                                        <RadioButton x:Name="TextAuto" GroupName="ink" Content="Auto" Tag="auto" Style="{StaticResource SegmentStyle}"
-                                                     Checked="OnTextColorChecked" />
-                                        <RadioButton x:Name="TextLight" GroupName="ink" Content="Light" Tag="light" Style="{StaticResource SegmentStyle}"
-                                                     Checked="OnTextColorChecked" />
-                                        <RadioButton x:Name="TextDark" GroupName="ink" Content="Dark" Tag="dark" Style="{StaticResource SegmentStyle}"
-                                                     Checked="OnTextColorChecked" />
-                                    </local:SegmentTrack>
-                                </StackPanel>
-                                <StackPanel Style="{StaticResource FlatRowStyle}">
-                                    <TextBlock Text="Visibility" Style="{StaticResource RowTitleStyle}" />
-                                    <local:SegmentTrack>
-                                        <RadioButton x:Name="HideNever" GroupName="autohide" Content="Visible" Tag="never"
-                                                     Style="{StaticResource SegmentStyle}" Checked="OnAutoHideChecked" />
-                                        <RadioButton x:Name="HideFullscreen" GroupName="autohide" Content="Full screen" Tag="fullscreen"
-                                                     Style="{StaticResource SegmentStyle}" Checked="OnAutoHideChecked" />
-                                        <RadioButton x:Name="HideAlways" GroupName="autohide" Content="Always hidden" Tag="always"
-                                                     Style="{StaticResource SegmentStyle}" Checked="OnAutoHideChecked" />
-                                    </local:SegmentTrack>
-                                </StackPanel>
+                                <local:SliderTile x:Name="TextColorSlider" Flat="True" />
+                                <local:SliderTile x:Name="AutoHideSlider" Flat="True" />
                                 <local:ToggleTile x:Name="BarDodgeSwitch" Title="Dodge windows" SwitchName="Dodge windows"
                                                   Toggled="OnBarDodgeToggled" Flat="True"
                                                   Note="Hide the taskbar whenever a window overlaps it; move the pointer to the edge to bring it back." />
@@ -612,19 +582,7 @@
                                                       Toggled="OnBarFullscreenHideToggled" Flat="True"
                                                       Note="A full-screen video or app (F11) has the whole screen; the taskbar comes back when it leaves full screen. Games always hide it." />
                                 </StackPanel>
-                                <StackPanel Style="{StaticResource FlatRowStyle}">
-                                    <TextBlock Text="Position" Style="{StaticResource RowTitleStyle}" />
-                                    <local:SegmentTrack>
-                                        <RadioButton x:Name="EdgeBottom" GroupName="baredge" Content="Bottom" Tag="bottom" Style="{StaticResource SegmentStyle}"
-                                                     Checked="OnBarEdgeChecked" />
-                                        <RadioButton x:Name="EdgeTop" GroupName="baredge" Content="Top" Tag="top" Style="{StaticResource SegmentStyle}"
-                                                     Checked="OnBarEdgeChecked" />
-                                        <RadioButton x:Name="EdgeLeft" GroupName="baredge" Content="Left side" Tag="left" Style="{StaticResource SegmentStyle}"
-                                                     Checked="OnBarEdgeChecked" />
-                                        <RadioButton x:Name="EdgeRight" GroupName="baredge" Content="Right side" Tag="right"
-                                                     Style="{StaticResource SegmentStyle}" Checked="OnBarEdgeChecked" />
-                                    </local:SegmentTrack>
-                                </StackPanel>
+                                <local:SliderTile x:Name="BarEdgeSlider" Flat="True" />
                             </StackPanel>
                             <StackPanel x:Name="DockLayout">
                                 <Grid>

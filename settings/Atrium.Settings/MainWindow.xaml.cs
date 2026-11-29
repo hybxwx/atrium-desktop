@@ -99,6 +99,15 @@ public sealed partial class MainWindow : Window, IDisposable
     public MainWindow(int startPage = -1)
     {
         InitializeComponent();
+        // [CUSTOM] Discrete settings as sliders: the stop shows its label, not a number.
+        TextColorSlider.ConfigureSteps("Text color", [Loc.T("Auto"), Loc.T("Light"), Loc.T("Dark")]);
+        AutoHideSlider.ConfigureSteps("Visibility", [Loc.T("Visible"), Loc.T("Full screen"), Loc.T("Always hidden")]);
+        BarEdgeSlider.ConfigureSteps("Position", [Loc.T("Bottom"), Loc.T("Top"), Loc.T("Left side"), Loc.T("Right side")]);
+        ClipKeepSlider.ConfigureSteps("Keep at most", ["5", "10", "20"]);
+        TextColorSlider.UserValueChanged += OnTextColorSlider;
+        AutoHideSlider.UserValueChanged += OnAutoHideSlider;
+        BarEdgeSlider.UserValueChanged += OnBarEdgeSlider;
+        ClipKeepSlider.UserValueChanged += OnClipKeepSlider;
         AutomationProperties.SetAutomationId(SaveButton, "SaveButton");
         AutomationProperties.SetAutomationId(ClockSecondsSwitch.Switch, "ClockSecondsSwitch");
         // Windows 10 (#106): no Mica there, and a bitmap decoded during the first frame takes its XAML
@@ -433,13 +442,13 @@ public sealed partial class MainWindow : Window, IDisposable
         MainTools.Load(CurrentSettings);
         MainAbout.Load(CurrentSettings);
         (CurrentSettings.StatusStyle == "icons" ? StatusIcons : StatusRing).IsChecked = true;
-        (CurrentSettings.AutoHide switch { "never" => HideNever, "always" => HideAlways, _ => HideFullscreen }).IsChecked = true;
+        AutoHideSlider.SetValue(CurrentSettings.AutoHide switch { "never" => 0, "always" => 2, _ => 1 });
         BarDodgeSwitch.IsOn = CurrentSettings.BarDodge;
         BarDodgeSwitch.Visibility = CurrentSettings.AutoHide != "always" ? Visibility.Visible : Visibility.Collapsed;
         BarReserveSwitch.IsOn = CurrentSettings.BarReserve;
         BarFullscreenHideSwitch.IsOn = CurrentSettings.BarFullscreenHide;
         VisibleOptions.Visibility = CurrentSettings.AutoHide == "never" ? Visibility.Visible : Visibility.Collapsed;
-        (CurrentSettings.BarEdge switch { "top" => EdgeTop, "left" => EdgeLeft, "right" => EdgeRight, _ => EdgeBottom }).IsChecked = true;
+        BarEdgeSlider.SetValue(CurrentSettings.BarEdge switch { "top" => 1, "left" => 2, "right" => 3, _ => 0 });
         DockMirrorSwitch.IsOn = CurrentSettings.DockMirrorEnds;
         // This tile sits next to a lazily-filled row; translate it explicitly so it never
         // appears in English inside a Chinese window if the visual-tree pass missed it.
@@ -450,9 +459,9 @@ public sealed partial class MainWindow : Window, IDisposable
         ClipboardSwitch.Title = Loc.T("Clipboard history");
         ClipboardSwitch.SwitchName = Loc.T("Show clipboard history on the taskbar");
         ClipboardSwitch.Note = Loc.T("An entry on the taskbar keeps the text you copy. Click it to see the latest snippets; click one to paste it back.");
-        (CurrentSettings.ClipboardLimit switch { 5 => ClipKeep5, 20 => ClipKeep20, _ => ClipKeep10 }).IsChecked = true;
+        ClipKeepSlider.SetValue(CurrentSettings.ClipboardLimit switch { 5 => 0, 20 => 2, _ => 1 });
         LoadDisplayControls();
-        (CurrentSettings.TextColor switch { "light" => TextLight, "dark" => TextDark, _ => TextAuto }).IsChecked = true;
+        TextColorSlider.SetValue(CurrentSettings.TextColor switch { "light" => 1, "dark" => 2, _ => 0 });
         UpdateGallery();
         RebuildPins();
         MainDock.ContextMenuSwitch.IsOn = CurrentSettings.WindowsContextMenu;
@@ -579,9 +588,10 @@ public sealed partial class MainWindow : Window, IDisposable
         }
     }
 
-    private void OnAutoHideChecked(object sender, RoutedEventArgs e)
+    private void OnAutoHideSlider(double v)
     {
-        if (_loading || sender is not RadioButton { Tag: string tag }) return;
+        if (_loading) return;
+        string tag = (int)Math.Round(v) switch { 0 => "never", 2 => "always", _ => "fullscreen" };
         CurrentSettings.AutoHide = tag;
         BarDodgeSwitch.Visibility = tag != "always" ? Visibility.Visible : Visibility.Collapsed;
         VisibleOptions.Visibility = tag == "never" ? Visibility.Visible : Visibility.Collapsed;
@@ -614,15 +624,17 @@ public sealed partial class MainWindow : Window, IDisposable
         Set(x => x.ShowClipboard = ClipboardSwitch.IsOn);
     }
 
-    private void OnClipKeepChecked(object s, RoutedEventArgs e)
+    private void OnClipKeepSlider(double v)
     {
-        if (_loading || s is not RadioButton { Tag: string tag } || !int.TryParse(tag, out int n)) return;
+        if (_loading) return;
+        int n = (int)Math.Round(v) switch { 0 => 5, 2 => 20, _ => 10 };
         Set(x => x.ClipboardLimit = n);
     }
 
-    private void OnBarEdgeChecked(object s, RoutedEventArgs e)
+    private void OnBarEdgeSlider(double v)
     {
-        if (s is not RadioButton { Tag: string t }) return;
+        if (_loading) return;
+        string t = (int)Math.Round(v) switch { 1 => "top", 2 => "left", 3 => "right", _ => "bottom" };
         // [CUSTOM] The nudge offsets are along the old edge. Carrying them to a new edge leaves
         // the bar stranded in the middle of the screen, so a fresh edge starts centred with 0.
         Set(x =>
@@ -633,7 +645,13 @@ public sealed partial class MainWindow : Window, IDisposable
         });
         RefreshLoadedPreviews(fromLoad: false);
     }
-    private void OnTextColorChecked(object s, RoutedEventArgs e) { if (s is RadioButton { Tag: string t }) Set(x => x.TextColor = t); }
+
+    private void OnTextColorSlider(double v)
+    {
+        if (_loading) return;
+        string t = (int)Math.Round(v) switch { 1 => "light", 2 => "dark", _ => "auto" };
+        Set(x => x.TextColor = t);
+    }
 
     private void Changed()
     {
