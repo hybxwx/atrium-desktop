@@ -5,7 +5,7 @@ add_test(NAME display_settings COMMAND display_settings_tests --development)
 add_executable(app_processes_tests app_processes.cpp)
 target_link_libraries(app_processes_tests PRIVATE atrium_core_lib)
 add_test(NAME app_processes COMMAND app_processes_tests)
-set_tests_properties(app_processes PROPERTIES TIMEOUT 20)
+set_tests_properties(app_processes PROPERTIES TIMEOUT 20 RUN_SERIAL TRUE)
 
 add_executable(bar_edge_tests bar_edge.cpp)
 target_link_libraries(bar_edge_tests PRIVATE atrium_core_lib)

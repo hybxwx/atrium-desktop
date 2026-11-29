@@ -167,11 +167,12 @@ void CheckWeChatDiff()
     Require(DiffWeChatRows({{L"official0", {L"Official0", L"o2", 0, false, false, true}}}, true, true, openStates).empty(),
             "#190: blocked official unread==0 summary change is ignored");
 
+    // A preview change with unread still 0 is our own reply echoed in the chat list, not a new
+    // message: it must not pop a notice (the old openSummaryRose path was removed for this).
     const auto openAlert = DiffWeChatRows({{L"open", {L"OpenChat", L"msg2", 0}}}, true, false, openStates);
-    Require(openAlert.size() == 1 && openAlert[0].unread && openAlert[0].title == L"OpenChat" && openAlert[0].body == L"msg2",
-            "#190: open-chat unread==0 summary change alerts once");
+    Require(openAlert.empty(), "#190: open-chat unread==0 summary change is silent (own reply echo)");
     Require(DiffWeChatRows({{L"open", {L"OpenChat", L"msg2", 0}}}, true, false, openStates).empty(),
-            "#190: open-chat unread==0 summary change does not repeat");
+            "#190: open-chat unread==0 summary change stays silent");
 
     const auto withdrawn = DiffWeChatRows({{L"wasunread", {L"WasUnread", L"new summary", 0}}}, true, false, openStates);
     Require(withdrawn.size() == 1 && !withdrawn[0].unread, "#190: oldUnread > 0 -> 0 stays withdrawal even when summary changes");

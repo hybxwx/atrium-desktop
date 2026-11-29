@@ -571,19 +571,31 @@ void Launchpad::ClassifyByPrefix()
         if (!Hidden(a.id) && !a.system && !a.microsoft && AppCatalog::IsLaunchable(a))
             pool.push_back(&a);
 
+    // Lower-case the keywords once, not for every app × word (the old code allocated a temporary
+    // string for each comparison on every Launchpad open).
+    std::vector<std::vector<std::wstring>> words;
+    words.reserve(std::size(kClassifyRules));
+    for (const ClassifyRule& rule : kClassifyRules) {
+        std::vector<std::wstring> lower;
+        for (const wchar_t* word : rule.words)
+            lower.push_back(LowerCopy(word));
+        words.push_back(std::move(lower));
+    }
     // Decide the category for each app; anything unmatched goes to "Other" so no icon is left out.
+    // Match on the display name and id only: the full install path makes generic words ("word",
+    // "qq", "game") hit unrelated folders by accident.
     std::map<std::wstring, std::vector<std::wstring>> wanted;
     for (const ClassifyRule& rule : kClassifyRules)
         wanted[rule.folderId];
     wanted[kOtherFolderId];
     for (const CatalogApp* a : pool) {
-        const std::wstring hay = LowerCopy(a->name + L" " + a->target + L" " + a->id);
+        const std::wstring hay = LowerCopy(a->name + L" " + a->id);
         std::wstring dest = kOtherFolderId;
-        for (const ClassifyRule& rule : kClassifyRules) {
+        for (size_t r = 0; r < std::size(kClassifyRules); ++r) {
             bool hit = false;
-            for (const wchar_t* word : rule.words)
-                if (!word[0] || hay.find(LowerCopy(word)) != std::wstring::npos) { hit = true; break; }
-            if (hit) { dest = rule.folderId; break; }
+            for (const std::wstring& word : words[r])
+                if (word.empty() || hay.find(word) != std::wstring::npos) { hit = true; break; }
+            if (hit) { dest = kClassifyRules[r].folderId; break; }
         }
         wanted[dest].push_back(a->id);
     }
@@ -610,6 +622,10 @@ void Launchpad::ClassifyByPrefix()
     for (const ClassifyRule& rule : kClassifyRules)
         place(rule.folderId, rule.label, wanted[rule.folderId]);
     place(kOtherFolderId, L"Other", wanted[kOtherFolderId]);
+    // A grouped app no longer has its own tile: drop its id from the root order so launchpad.json
+    // does not accumulate stale entries that skew ordering on later saves.
+    for (const CatalogApp* a : pool)
+        std::erase(layout_.order, a->id);
 
     layout_.Clamp();
     // Drop order entries of folders that Clamp() removed (now empty).

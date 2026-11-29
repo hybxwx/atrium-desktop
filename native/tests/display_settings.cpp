@@ -161,7 +161,7 @@ void CheckStageDragMerge()
     Require(Settings::FromJson(off.ToJson(), Settings{}, parsed) && !parsed.stageDragMerge, "disabled stageDragMerge survives saving");
     Require(Settings::FromJson(LR"({})", off, parsed) && !parsed.stageDragMerge, "partial updates retain disabled stageDragMerge");
     Require(Settings::FromJson(LR"({"stageDragMerge":"bad"})", off, parsed) && !parsed.stageDragMerge, "malformed stageDragMerge retains fallback");
-    Require(defaults.stageAvoid && Settings::FromJson(LR"({})", Settings{}, parsed) && parsed.stageAvoid, "stageAvoid is on by default");
+    Require(!defaults.stageAvoid, "stageAvoid is off by default (the avoid option was removed)");
     Require(defaults.imeBubble && Settings::FromJson(LR"({"imeBubble":false})", Settings{}, parsed) && !parsed.imeBubble &&
                 Settings::FromJson(parsed.ToJson(), Settings{}, parsed) && !parsed.imeBubble,
             "imeBubble is on by default, and off survives saving");

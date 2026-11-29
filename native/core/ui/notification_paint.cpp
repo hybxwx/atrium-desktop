@@ -1,6 +1,5 @@
 #include "ui/notifications.h"
 
-#include "clock.h"
 #include "localization.h"
 #include "log.h"
 #include "motion.h"
@@ -185,7 +184,12 @@ void Notifications::LayoutCorner(Mode mode, View& v, size_t shownCount)
 
 void Notifications::LayoutAnchored(Mode mode, View& v, size_t shownCount)
 {
-    const RECT bell = bellRect ? bellRect() : RECT{}, bar = barRect ? barRect() : bell;
+    const RECT bar = barRect ? barRect() : RECT{};
+    const RECT rawBell = bellRect ? bellRect() : RECT{};
+    // One validated anchor for both axes: a bell rect exists even when its entry is hidden (it
+    // falls back to the bar's end), so check it is a real rectangle before using it.
+    const bool hasBell = rawBell.right > rawBell.left && rawBell.bottom > rawBell.top;
+    const RECT anchor = hasBell ? rawBell : bar;
     barEdge_ = EdgeOf(bar);
     const bool fromTop = barEdge_ == BarEdge::Top;
     const float s = PopupScale(bar), card = CardHeight(), pill = ShowControls(mode) ? kPill + kGap : 0;
@@ -199,27 +203,26 @@ void Notifications::LayoutAnchored(Mode mode, View& v, size_t shownCount)
         content = float(shownCount) * card + float(shownCount - 1) * kGap;
     v.contentTop = fromTop ? pill : 0;
     const int gap = int(std::lround(kPopupGapDip * s)), margin = int(std::lround(8 * s)), minH = int(std::lround((card + pill) * s));
-    int anchorY = fromTop ? int(bar.bottom) + gap : int(bar.top) - gap;
+    int anchorY = fromTop ? int(anchor.bottom) + gap : int(anchor.top) - gap;
     if (!fromTop && Vertical(barEdge_))
-        anchorY = std::clamp(int(bar.bottom), int(wa.top) + margin + minH, int(wa.bottom) - margin);
+        anchorY = std::clamp(int(anchor.bottom), int(wa.top) + margin + minH, int(wa.bottom) - margin);
     const float maxContent = float(fromTop ? wa.bottom - margin - anchorY : anchorY - wa.top - margin) / s - pill;
     v.contentH = content;
     v.viewH = mode == Mode::Popup ? std::min(card + 2 * kPeek + kStackLift, std::max(card, maxContent)) : std::max(card, maxContent);
     v.scrollTarget = std::clamp(v.scrollTarget, 0.f, std::max(0.f, v.contentH - v.viewH));
     v.scroll = std::clamp(v.scroll, 0.f, std::max(0.f, v.contentH - v.viewH));
     const int w = int(std::lround(kW * s)), h = int(std::lround((v.viewH + pill) * s));
-    // Anchor to the bell's right edge, not the whole bar's: with a centred dock the bar's right
-    // edge can be far from the bell, leaving the cards floating off at the screen's right side.
-    const RECT anchor = (bellRect && bell.right > bell.left) ? bell : bar;
+    // Use the bell's right edge, not the whole bar's: with a centred dock the bar's right edge is
+    // far from the bell and the cards float off to the screen's right side.
     int left = std::clamp(int(anchor.right), int(wa.left) + margin + w, int(wa.right) - margin) - w;
     if (barEdge_ == BarEdge::Left)
-        left = std::min(int(wa.right) - margin - w, int(bar.right) + gap);
+        left = std::min(int(wa.right) - margin - w, int(anchor.right) + gap);
     else if (barEdge_ == BarEdge::Right)
-        left = std::max(int(wa.left) + margin, int(bar.left) - gap - w);
+        left = std::max(int(wa.left) + margin, int(anchor.left) - gap - w);
     const int top = fromTop ? anchorY : std::max(int(wa.top) + margin, anchorY - h);
     const RECT r{left, top, left + w, fromTop ? std::min(int(wa.bottom) - margin, anchorY + h) : anchorY};
     const bool handoff = mode == Mode::Center && handoffPending_;
-    CommitSurfaceRect(mode, v, r, s, PopupOrigin(bar, r, bell), !handoff, handoff);
+    CommitSurfaceRect(mode, v, r, s, PopupOrigin(bar, r, anchor), !handoff, handoff);
 }
 
 float Notifications::Ease(View& v, Canvas& c, const std::wstring& id, bool on, float dt)

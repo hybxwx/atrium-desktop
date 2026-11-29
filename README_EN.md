@@ -11,8 +11,8 @@
 </p>
 
 <p align="center">
-  <b>3.2.0</b> · Frame-rate and performance tiers, live desktop wallpaper, game tools,<br>
-  customisable Dock and a built-in uninstaller — now delivered as a setup program.
+  <b>3.2.0</b> · Frame-rate tiers, live desktop wallpaper, Launchpad categories, a Stage Manager
+  window limit, a customisable Dock and clipboard history — now delivered as a setup program.
 </p>
 
 <p align="center">
@@ -46,13 +46,14 @@ The Windows desktop is several generations of design stacked on top of each othe
 This repository is a fork of [the original Atrium Desktop](https://github.com/wynter-yaxley/atrium-desktop), keeping the original MIT license and all credits. On top of upstream, this edition adds:
 
 - **Frame-rate tiers**: desktop glass refresh at eco (~15 fps), balanced (30 fps) or performance (60 fps), to cut usage and heat.
-- **Performance tiers** (four, clearly distinct): Eco, Balanced, Performance, Beast — each sets refresh rate, game process priority, background recording and memory-upkeep frequency, with a comparison table in Settings → Tools → Game tools.
-- **Follow the machine**: on battery it stays quiet; on mains in a game it applies the performance switches.
-- **Game tools**: while a game is in front it really raises process priority, turns off Game DVR/Game Bar recording, and can hand background memory back to the foreground app; everything is restored when the game ends. The power plan is never hard-coded — pick any plan on this PC, including your own tuned one.
+- **Launchpad categories**: every app is sorted into Games / Videos / Music / Entertainment / Office / Other. Turn auto-classify off to arrange icons yourself; the Classify button in Launchpad still works.
+- **Stage Manager window limit**: a slider sets how many windows stay on the desktop at once (1–5, default 4); new windows come up without Shift, and the least recently used goes back to the strip when the count passes the limit. Your window positions are never moved or resized by Atrium.
+- **Tool page**: a collapsible second-level menu (Memory / Repair), folded by default.
+- **Memory threshold**: only trim when system memory use passes a level you choose (30–95%), so a quiet machine stays quiet.
 - **Live desktop wallpaper**: the wallpaper material can be the real desktop (including Wallpaper Engine); the preview samples the screen in real coordinates where the dock sits, instead of a wrong centered crop.
-- **Dock customisation**: nudge the dock sideways/up/down and size it independently; a built-in HiBit-style bin — drag an app icon onto it to start its uninstall (runs the program's own remover, scans leftovers, backs up, then cleans the registry).
+- **Dock customisation**: nudge the dock sideways/up/down and set its size and icon size independently; the clipboard history keeps the last 10 snippets to paste back.
 - **Unified dark UI**: one design language across panels, menus, notifications, widgets and Settings; language follows the system or can be set to 简体中文 / English.
-- **Built-in uninstaller**: Settings → Tools → Everyday tools → Uninstall removes this software while keeping your settings and desktop layout.
+- **Uninstall**: no custom uninstaller — use Windows Apps & Features or the installer's own removal; your settings and desktop layout are kept.
 - **Installer delivery**: a double-click installer that creates desktop and Start-menu shortcuts and registers an uninstall entry — no zip.
 - **Lighter Settings**: the preview is capped around 30 fps and redraws only when something visible changes; average CPU ~0.3%, memory ~244 MB (was ~19% / 347 MB).
 - **Dual update source**: Settings → About → Update source switches between this fork's repository and the original repository; both are kept.
@@ -170,7 +171,7 @@ Three materials: the clear glass **like the taskbar**; **dusk**, the same glass 
   </tr>
 </table>
 
-The app you are using stays in the middle of the screen; the others move to one side, their windows standing at an angle in a column, one card per window, even for several windows of one app. Hover one and it turns to face you; click to bring it to the front, or Shift-click to group apps together. When there are more windows than the column holds, scroll the strip and the cards glide on a spring. The side can always show (a window over it moves aside when it comes to the front; a maximized window sends it away until the pointer reaches the screen's edge), or slide out only when the pointer reaches the screen's edge. With “minimize windows to Stage Manager” on, minimizing the app in front sends its window's picture flying into the side instead of down to the taskbar. The Windows Snipping Tool is left out of Stage Manager by default, so its overlay and pause/stop controls stay on screen while recording; add other apps in Settings. Turning Stage Manager off or quitting Atrium puts every window back.
+The app you are using stays in the middle of the screen; the others move to one side, their windows standing at an angle in a column, one card per window, even for several windows of one app. Hover one and it turns to face you; click to bring it to the front, or Shift-click to group apps together. When there are more windows than the column holds, scroll the strip and the cards glide on a spring. The side can always show, or slide out only when the pointer reaches the screen's edge. Atrium never moves or resizes staged windows: their positions are yours. The “windows kept on stage” slider (1–5) decides how many stay on the desktop; the least recently used one returns to the strip when the count passes the limit. With “minimize windows to Stage Manager” on, minimizing the app in front sends its window's picture flying into the side instead of down to the taskbar. The Windows Snipping Tool is left out of Stage Manager by default, so its overlay and pause/stop controls stay on screen while recording; add other apps in Settings. Turning Stage Manager off or quitting Atrium puts every window back.
 
 <table>
   <tr>
@@ -230,13 +231,12 @@ Features added on top of the original Atrium, with the same structure, settings 
 ### Added
 
 - **Frame-rate tiers**: 15 / 30 / 60 fps. The live wallpaper, the desktop widgets and the bar share one captured frame instead of each taking its own.
-- **Performance tiers**: Eco / Balanced / Performance / Beast, adjusting the cost of blur, refraction, animation and frame rate in one move, or “follow the machine”, which picks by mains power. Switchable from the **Dock's right-click menu** and from a **desktop widget's right-click menu**, without opening the settings.
+- **Launchpad categories**: every app is sorted into Games / Videos / Music / Entertainment / Office / Other; turn auto-classify off to arrange icons yourself, and use the Classify button to fill gaps.
+- **Stage Manager window limit**: 1–5 windows stay on the desktop at once (default 4); new windows come up without Shift and the least recently used one returns to the strip. Your window positions are never changed.
 - **Live desktop wallpaper**: the glass can refract the *actual* current desktop wallpaper, read from Wallpaper Engine's current project, rather than a still image.
-- **Game tools**: detects full-screen games and game processes; raises their priority, turns off Game DVR recording and trims the foreground app's memory while a game runs. The power plan and every setting are restored when the game ends.
-- **You choose the power plan**: no plan is hard-coded any more. The settings list every plan on this machine, and three questions (heat, noise, battery) can suggest one. Games use the plan you picked.
-- **Customisable Dock**: its position (four edges, either way round) and its size are yours to set; it stays inside the screen.
-- **Built-in uninstaller**: the settings page lists the programs installed on this machine, runs each one's own remover, then looks for what it left behind — folders, registry keys, shortcuts. Folders go to the Recycle Bin and **every registry key is exported to a `.reg` file first**, so the cleanup can be undone.
-- **A tools page**: game tools, memory cleanup, taskbar repair and “uninstall Atrium” in one place. The memory cleanup targets the **foreground app**; background processes only give their working set back.
+- **Customisable Dock**: its position (four edges, either way round), size and icon size are yours to set; it stays inside the screen. Clipboard history keeps the last 10 snippets.
+- **Uninstall**: no custom uninstaller — use Windows Apps & Features or the installer's own removal; your settings and desktop layout are kept.
+- **A tools page**: memory cleanup and taskbar repair in one collapsible place. The memory cleanup targets the **foreground app**; background processes only give their working set back.
 - **Measured in three rounds**: disk, memory and CPU were measured, changed and measured again. Install folder 273 MB → 199 MB, user data 8.9 MB → 5.9 MB, idle CPU about 0.01%.
 - **Shipped as a setup program**: `Atrium-Setup.exe` installs with a double-click, puts a shortcut on the desktop, needs no administrator rights, registers itself under “Apps & features” and can be uninstalled at any time.
 

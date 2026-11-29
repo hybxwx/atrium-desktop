@@ -241,44 +241,4 @@ Settings LoadSettings();
 bool LowIntegrity();
 bool IsDevelopmentBuild();
 
-// [CUSTOM] What a performance tier turns on. The power plan is not part of it: that stays the
-// user's own choice, so a tier never forces a plan on anyone.
-//
-// Each tier is a real, distinct policy across five independent knobs, so the four steps are
-// visibly different in use rather than being four names for nearly the same thing:
-//   eco        15 fps, nothing boosted - quiet and cool, for battery
-//   balanced   30 fps, nothing boosted - everyday desktop
-//   performance 60 fps, the game gets CPU priority and recording is off - for games
-//   beast      60 fps + the above + background memory is handed back every 60s - for heavy games
-struct PerfTierKnobs {
-    bool boost;        // raise the game's process priority while it is in front
-    bool dvr;          // turn Windows' game recording off while a game is in front
-    bool trim;         // hand background memory back to the app in front
-    int fpsTier;       // desktop glass refresh: 0 ~15, 1 ~30, 2 ~60 fps
-    double trimInterval; // seconds between memory upkeep rounds
-};
-
-inline PerfTierKnobs PerfTierOf(int tier)
-{
-    switch (tier) {
-    case 0: return {false, false, false, 0, 300}; // eco: quiet, slow desktop, no game tweaks
-    case 1: return {false, false, false, 1, 180}; // balanced: everyday, no game tweaks
-    case 2: return {true, true, false, 2, 120};   // performance: 60 fps + game CPU, recording off
-    case 3: return {true, true, true, 2, 60};     // beast: + memory upkeep, more often
-    default: return {false, false, false, 1, 180};
-    }
-}
-
-// Writes the tier's knobs into `s` and records which tier it is.
-inline void ApplyPerfTierTo(Settings& s, int tier)
-{
-    const PerfTierKnobs k = PerfTierOf(tier);
-    s.perfTier = tier;
-    s.gameBoostPriority = k.boost;
-    s.gameDisableDvr = k.dvr;
-    s.gameMemoryTrim = k.trim;
-    s.fpsTier = k.fpsTier;
-    s.gameTrimInterval = k.trimInterval;
-}
-
 } // namespace atrium

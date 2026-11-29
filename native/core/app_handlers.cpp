@@ -334,8 +334,11 @@ bool HandleHostTimer(HWND h, WPARAM w)
     if (w == kFocusTimer) {
         static HWND lastFocus = nullptr;
         HWND fg = GetForegroundWindow();
-        if (fg != lastFocus) {
-            lastFocus = fg;
+        if (!fg)
+            return true; // a transient during a switch: leave lastFocus alone
+        HWND root = GetAncestor(fg, GA_ROOTOWNER);
+        if (root != lastFocus) {
+            lastFocus = root;
             OnForegroundChanged();
         }
         return true;
