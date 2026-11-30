@@ -603,36 +603,46 @@ void Launchpad::PaintCategoryBar(Canvas& c, const Theme& t, float shown)
     }
 }
 
-// [CUSTOM] A-Z strip on the right edge of the content grid. Present letters are bright, missing
-// ones faint; clicking one jumps the grid to the first app under that letter.
+// [CUSTOM] A-Z strip: only the letters that actually have apps, and only when the folder needs
+// more than one page (on a single page every letter would jump to page 0 — a button that does
+// nothing). Each letter jumps to the page of its first app; the letter at the top is accented.
+std::vector<wchar_t> Launchpad::AZLetters() const
+{
+    std::vector<wchar_t> out;
+    if (Pages() <= 1 || !query_.empty())
+        return out; // no point jumping within one page
+    std::set<wchar_t> present;
+    for (const CatalogApp& a : Shown())
+        present.insert(AppIndexLetter(a));
+    for (wchar_t letter : kAZLetters)
+        if (present.contains(letter))
+            out.push_back(letter);
+    return out;
+}
+
 void Launchpad::PaintAZIndex(Canvas& c, const Theme& t, float shown)
 {
     (void)shown;
-    const auto& apps = Shown();
-    if (apps.empty())
+    const auto letters = AZLetters();
+    if (letters.empty())
         return;
-    std::set<wchar_t> present;
-    for (const CatalogApp& a : apps)
-        present.insert(AppIndexLetter(a));
+    const auto& apps = Shown();
     const float top = kSearchTop + kSearchH + 6, bottom = h_ - kDotsFromBottom - kDotStep - 8;
-    const float step = (bottom - top) / float(std::size(kAZLetters) - 1);
-    const float left = w_ - kAZW, cx = left + kAZW / 2;
-    const bool compact = step < 12.f;
-    for (size_t i = 0; i + 1 < std::size(kAZLetters); ++i) {
-        const wchar_t letter = kAZLetters[i];
+    const float step = std::min(17.f, (bottom - top) / float(letters.size()));
+    const float left = w_ - kAZW;
+    const wchar_t current = AppIndexLetter(apps[size_t(std::clamp(page_ * grid_.perPage, 0, int(apps.size()) - 1))]);
+    for (size_t i = 0; i < letters.size(); ++i) {
         const float y = top + step * float(i);
         if (y + step > bottom)
             break;
-        const wchar_t current = AppIndexLetter(apps[size_t(std::clamp(page_ * grid_.perPage, 0, int(apps.size()) - 1))]);
-        const D2D1_COLOR_F ink = letter == current ? t.accent : present.contains(letter) ? t.subtext : t.faint;
-        if (compact && i % 2 && letter != current) {
-            c.Circle(cx, y + step / 2, 1.3f, ink);
-            continue;
-        }
-        c.Text(std::wstring(1, letter), D2D1::RectF(left, y, w_ - 2, y + step), compact ? 9.f : 10.f, ink,
-               DWRITE_FONT_WEIGHT_SEMI_BOLD, 1);
-        const D2D1_RECT_F hit = D2D1::RectF(left - 3, y, w_, y + step);
-        hits_.push_back({hit, kAZFirst - int(i)});
+        const wchar_t letter = letters[i];
+        const D2D1_COLOR_F ink = letter == current ? t.accent : t.subtext;
+        const D2D1_RECT_F row = D2D1::RectF(left, y, w_ - 2, y + step);
+        const int id = kAZFirst - int(i);
+        if (hover_ == id || pressed_ == id)
+            c.Fill(row, 5, Alpha(t.hover, 0.9f));
+        c.Text(std::wstring(1, letter), row, 10.5f, ink, DWRITE_FONT_WEIGHT_SEMI_BOLD, 1);
+        hits_.push_back({D2D1::RectF(left - 3, y, w_, y + step), id});
     }
 }
 

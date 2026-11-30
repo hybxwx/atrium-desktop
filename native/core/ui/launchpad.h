@@ -81,6 +81,7 @@ private:
     void PaintFolderHeader(Canvas& c, const Theme& t, float shown);
     void PaintCategoryBar(Canvas& c, const Theme& t, float shown); // [CUSTOM] left category list
     void PaintAZIndex(Canvas& c, const Theme& t, float shown);     // [CUSTOM] right A-Z jump strip
+    std::vector<wchar_t> AZLetters() const;                         // only letters that have apps
     std::vector<std::wstring> CategoryList() const;                 // ids: "" = all, then folders
     int CategoryHitAt(POINT pt) const;                              // index into CategoryList, -1 none
     void JumpToLetter(wchar_t letter);                              // [CUSTOM] page of the first app under a letter

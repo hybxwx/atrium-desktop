@@ -306,8 +306,9 @@ void Launchpad::Release(POINT pt)
     // [CUSTOM] A-Z strip: clicking a letter jumps the grid to that letter's first app.
     if (was <= kAZFirst && at == was) {
         const int index = kAZFirst - was;
-        if (index >= 0 && index < int(std::size(kAZLetters)))
-            JumpToLetter(kAZLetters[index]);
+        const auto letters = AZLetters();
+        if (index >= 0 && index < int(letters.size()))
+            JumpToLetter(letters[size_t(index)]);
         surface_.Invalidate();
         return;
     }
