@@ -1,0 +1,3 @@
+﻿[1/3] Linking CXX executable tests\hover_wave_tests.exe
+[2/3] Linking CXX executable tests\ime_status_tests.exe
+[3/3] Linking CXX executable tests\tray_host_exit_tests.exe

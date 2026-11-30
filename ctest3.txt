@@ -1,0 +1,75 @@
+﻿Internal ctest changing into directory: C:/atrium_src/native/build/tests-ninja
+Test project C:/atrium_src/native/build/tests-ninja
+      Start  1: display_settings
+ 1/57 Test  #1: display_settings .................   Passed    0.02 sec
+      Start  2: app_processes
+ 2/57 Test  #2: app_processes ....................   Passed    0.24 sec
+      Start  3: bar_edge
+ 3/57 Test  #3: bar_edge .........................   Passed    0.01 sec
+      Start  4: capture_policy
+ 4/57 Test  #4: capture_policy ...................   Passed    0.01 sec
+      Start  5: near_hover
+ 5/57 Test  #5: near_hover .......................   Passed    0.01 sec
+      Start  6: hover_wave
+ 6/57 Test  #6: hover_wave .......................   Passed    0.01 sec
+      Start  7: stage_excluded
+ 7/57 Test  #7: stage_excluded ...................   Passed    0.01 sec
+      Start  8: tray_interaction
+ 8/57 Test  #8: tray_interaction .................   Passed    0.01 sec
+      Start  9: quiet_profile
+ 9/57 Test  #9: quiet_profile ....................   Passed    0.01 sec
+      Start 10: quick_toggles
+10/57 Test #10: quick_toggles ....................   Passed    0.01 sec
+      Start 11: usb_volume
+11/57 Test #11: usb_volume .......................   Passed    0.02 sec
+      Start 12: localization
+12/57 Test #12: localization .....................   Passed    0.02 sec
+      Start 13: tray_match
+13/57 Test #13: tray_match .......................   Passed    0.01 sec
+      Start 14: tray_click
+14/57 Test #14: tray_click .......................   Passed    0.01 sec
+      Start 15: tray_protocol
+15/57 Test #15: tray_protocol ....................   Passed    0.01 sec
+      Start 16: stage_scroll
+16/57 Test #16: stage_scroll .....................   Passed    0.01 sec
+      Start 17: messengers
+17/57 Test #17: messengers .......................   Passed    0.01 sec
+      Start 18: ime_status
+18/57 Test #18: ime_status .......................   Passed    0.01 sec
+      Start 19: network_monitor
+19/57 Test #19: network_monitor ..................   Passed    0.01 sec
+      Start 20: panel_fixes
+20/57 Test #20: panel_fixes ......................   Passed    0.30 sec
+      Start 21: win_key
+21/57 Test #21: win_key ..........................   Passed    0.01 sec
+      Start 22: win32_path
+22/57 Test #22: win32_path .......................   Passed    0.01 sec
+      Start 23: tray_host_exit
+23/57 Test #23: tray_host_exit ...................   Passed    0.02 sec
+      Start 24: weather
+24/57 Test #24: weather ..........................   Passed    0.08 sec
+      Start 25: shell_taskbar
+25/57 Test #25: shell_taskbar ....................   Passed    0.17 sec
+      Start 26: parsers
+26/57 Test #26: parsers ..........................   Passed    0.04 sec
+      Start 27: core_exit
+27/57 Test #27: core_exit ........................   Passed    0.03 sec
+      Start 28: bar_shutdown
+28/57 Test #28: bar_shutdown .....................   Passed    0.37 sec
+      Start 29: persistence_recovery
+29/57 Test #29: persistence_recovery .............   Passed    0.18 sec
+      Start 30: settings_server
+30/57 Test #30: settings_server ..................   Passed    0.05 sec
+      Start 31: launchpad_model
+31/57 Test #31: launchpad_model ..................   Passed    0.01 sec
+      Start 32: media_model
+32/57 Test #32: media_model ......................   Passed    0.17 sec
+      Start 33: folder_stacks
+33/57 Test #33: folder_stacks ....................   Passed    0.02 sec
+      Start 34: music_bars
+34/57 Test #34: music_bars .......................   Passed    0.02 sec
+      Start 35: folder_stack_layout
+35/57 Test #35: folder_stack_layout ..............   Passed    0.02 sec
+      Start 36: ime_glyph
+36/57 Test #36: ime_glyph ........................   Passed    0.03 sec
+      Start 37: ime_bubble

@@ -3,6 +3,7 @@
 #include <windows.h>
 #include <ws2ipdef.h>
 #include <iphlpapi.h>
+#include <shellapi.h>
 
 #include "shell/system_status.h"
 
@@ -717,25 +718,25 @@ bool SetEthernetAdapter(bool on)
     const std::wstring name = EthernetAdapterName();
     if (name.empty())
         return false;
-    const std::wstring cmd = L"netsh interface set interface \"" + name + L"\" " + (on ? L"enabled" : L"disabled");
-    const std::wstring task = L"AtriumEthernetToggle";
-    auto run = [&](const std::wstring& args) {
-        std::wstring line = args;
-        STARTUPINFOW si{sizeof(si)};
-        PROCESS_INFORMATION pi{};
-        si.wShowWindow = SW_HIDE;
-        si.dwFlags = STARTF_USESHOWWINDOW;
-        if (!CreateProcessW(nullptr, line.data(), nullptr, nullptr, FALSE, CREATE_NO_WINDOW, nullptr, nullptr, &si, &pi))
-            return false;
-        WaitForSingleObject(pi.hProcess, 10000);
-        CloseHandle(pi.hThread);
-        CloseHandle(pi.hProcess);
-        return true;
-    };
-    if (!run(L"schtasks /create /tn \"" + task + L"\" /tr \\\"" + cmd + L"\\\" /sc once /st 00:00 /ru SYSTEM /f"))
+    // Disabling a NIC needs admin. Atrium runs at medium integrity with UAC on, so a SYSTEM task
+    // cannot be created either. Ask Windows to elevate just this one netsh call ("runas"): one
+    // UAC prompt, no background service, nothing installed.
+    const std::wstring args = L"interface set interface \"" + name + L"\" " + (on ? L"enabled" : L"disabled");
+    SHELLEXECUTEINFOW sei{};
+    sei.cbSize = sizeof(sei);
+    sei.lpVerb = L"runas";   // UAC prompt → elevated cmd
+    sei.lpFile = L"netsh.exe";
+    sei.lpParameters = args.c_str();
+    sei.nShow = SW_HIDE;
+    sei.fMask = SEE_MASK_NOCLOSEPROCESS;
+    if (!ShellExecuteExW(&sei)) {
+        Log(L"ethernet: elevation declined or failed (%lu)", GetLastError());
         return false;
-    run(L"schtasks /run /tn \"" + task + L"\" /f");
-    run(L"schtasks /delete /tn \"" + task + L"\" /f");
+    }
+    if (sei.hProcess) { // wait for netsh to finish so the tile reads the real state after
+        WaitForSingleObject(sei.hProcess, 15000);
+        CloseHandle(sei.hProcess);
+    }
     Log(L"ethernet: adapter %s (%s)", on ? L"enabled" : L"disabled", name.c_str());
     return true;
 }

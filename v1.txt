@@ -1,0 +1,5 @@
+﻿=== ROUND 1 / 1) native build ===
+[36/38] Building CXX object core\CMakeFiles\atrium_core.dir\app_bars.cpp.obj
+[37/38] Building CXX object core\CMakeFiles\atrium_core.dir\app_runtime.cpp.obj
+[38/38] Linking CXX executable Atrium.exe
+=== ROUND 1 / 2) native tests (ctest) ===
