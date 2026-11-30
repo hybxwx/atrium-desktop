@@ -665,10 +665,15 @@ bool DesktopAgentHostApp::SetTrayHosting(bool on)
     }
     auto onYield = [this] { hostHwnd_ ? (void)PostMessageW(hostHwnd_, kMsgTrayYield, 0, 0) : (void)0; };
     auto onIcons = [this] { hostHwnd_ ? (void)PostMessageW(hostHwnd_, kMsgTraySnapshot, 0, 0) : (void)0; };
-    trayHost_ =
-        options_.failTrayHostStartForTest ? nullptr : std::make_unique<TrayHost>(hostHwnd_, kMsgTrayNotify, 3000, 0, std::move(onYield), std::move(onIcons));
+    // The host's thread can take a few seconds to bring its window up at logon, longer than the
+    // 3 s this ctor waits (and longer than the client's 1.5 s command timeout), so a miss here is
+    // normal: the object is dropped and the client asks again, which is what lands it.
+    trayHost_ = options_.failTrayHostStartForTest
+                    ? nullptr
+                    : std::make_unique<TrayHost>(hostHwnd_, kMsgTrayNotify, 3000, 0, std::move(onYield), std::move(onIcons));
     if (!trayHost_ || !trayHost_->Running()) {
-        Log(L"desktop agent: TrayHost failed to start"), trayHost_.reset();
+        Log(L"desktop agent: tray host not up yet (Explorer still owns the tray window); the client will retry"),
+            trayHost_.reset();
         return false;
     }
     ApplyAnchorIfHosted(), PushTraySnapshot();

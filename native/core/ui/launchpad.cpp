@@ -494,6 +494,11 @@ void Launchpad::Paint(Canvas& c)
         // selected category. No drill-down header — switching is a same-level selection.
         PaintCategoryBar(c, t, r);
         PaintAZIndex(c, t, r);
+        // Custom folders get their name over the grid: it is also the click target (and the caret
+        // box while renaming) — without this paint, F2 renamed a folder with nothing on screen.
+        // Category folders skip it, the sidebar already names them.
+        if (IsCustomFolder(openFolder_) && query_.empty())
+            PaintFolderHeader(c, t, r);
         const int first = int(std::floor(pageShown_));
         for (int page = first; page <= first + 1; ++page)
             if (page >= 0 && page < Pages() && std::abs(float(page) - pageShown_) < 1)
@@ -608,26 +613,32 @@ void Launchpad::PaintCategoryBar(Canvas& c, const Theme& t, float shown)
 // [CUSTOM] A-Z row under the search box: only letters that actually have apps, and only when the
 // folder needs more than one page. Horizontal so it cannot be brushed by clicks on the rightmost
 // app column. Each letter jumps to the page of its first app.
-std::vector<wchar_t> Launchpad::AZLetters() const
+//
+// A 27-bit mask instead of a std::set: this runs on every paint (120 fps while the pages spring),
+// and a set would allocate a node per distinct letter each time. The result is kept in azRow_ so
+// repeated calls within a frame reuse the vector's buffer.
+const std::vector<wchar_t>& Launchpad::AZLetters() const
 {
-    std::vector<wchar_t> out;
+    azRow_.clear();
     // Only the letters that have apps, and only when the list runs past one page: on a single page
     // every letter would jump to page 0, a strip of buttons that do nothing.
     if (Pages() <= 1 || !query_.empty())
-        return out;
-    std::set<wchar_t> present;
-    for (const CatalogApp& a : Shown())
-        present.insert(AppIndexLetter(a));
-    for (wchar_t letter : kAZLetters)
-        if (present.contains(letter))
-            out.push_back(letter);
-    return out;
+        return azRow_;
+    uint32_t mask = 0;
+    for (const CatalogApp& a : Shown()) {
+        const wchar_t letter = AppIndexLetter(a);
+        mask |= 1u << (letter == L'#' ? 0u : unsigned(letter - L'A') + 1u);
+    }
+    for (size_t i = 0; i < std::size(kAZLetters); ++i)
+        if (mask & (1u << i))
+            azRow_.push_back(kAZLetters[i]);
+    return azRow_;
 }
 
 void Launchpad::PaintAZIndex(Canvas& c, const Theme& t, float shown)
 {
     (void)shown;
-    const auto letters = AZLetters();
+    const auto& letters = AZLetters();
     if (letters.empty())
         return;
     const auto& apps = Shown();
@@ -656,7 +667,10 @@ void Launchpad::PaintAZIndex(Canvas& c, const Theme& t, float shown)
 
 void Launchpad::PaintFolderHeader(Canvas& c, const Theme& t, float shown)
 {
-    const float top = kSearchTop + kSearchH + 6, midY = (top + grid_.gridTop) * 0.5f;
+    // The A-Z row owns the 20 DIP strip right under the search box: start the title band below it,
+    // or the two draw over each other.
+    const float strip = AZLetters().empty() ? 0.f : 22.f;
+    const float top = kSearchTop + kSearchH + 6 + strip, midY = (top + grid_.gridTop) * 0.5f;
     const std::wstring title = FolderTitle(openFolder_);
     const float boxW = std::clamp(std::max(180.f, c.TextWidth(namingFolder_ ? nameDraft_ + composition_ : title, 15) + 32.f), 180.f, w_ * 0.5f);
     folderTitleRect_ = D2D1::RectF((w_ - boxW) * 0.5f, midY - 15, (w_ + boxW) * 0.5f, midY + 15);

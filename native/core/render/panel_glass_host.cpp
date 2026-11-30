@@ -446,8 +446,12 @@ void PanelGlassHost::RecordPanelPresent(PanelState& ps, const GlassPanel& p, int
 {
     ps.presentedGen = p.gen;
     GlassPresented(p.hwnd, p.gen);
-    // A panel that holds the render thread up: what took the time (rate-limited).
-    if (const double t2 = ClockMs(); t2 - t0 > 16 && t2 - slowLogged_ > 2000) {
+    // A panel that holds the render thread up: what took the time (rate-limited). A desktop
+    // widget is deliberately paced by fpsTier, so its Present waits for the frame it is due — a
+    // ~33 ms tea there is the pacing working, not a slow frame, and logging it wrote to disk
+    // every couple of seconds for nothing.
+    const double budget = p.desktop ? 45.0 : 16.0;
+    if (const double t2 = ClockMs(); t2 - t0 > budget && t2 - slowLogged_ > 2000) {
         slowLogged_ = t2;
         wchar_t title[64] = {};
         InternalGetWindowText(p.hwnd, title, 64);

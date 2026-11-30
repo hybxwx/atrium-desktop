@@ -81,7 +81,7 @@ private:
     void PaintFolderHeader(Canvas& c, const Theme& t, float shown);
     void PaintCategoryBar(Canvas& c, const Theme& t, float shown); // [CUSTOM] left category list
     void PaintAZIndex(Canvas& c, const Theme& t, float shown);     // [CUSTOM] right A-Z jump strip
-    std::vector<wchar_t> AZLetters() const;                         // only letters that have apps
+    const std::vector<wchar_t>& AZLetters() const;                  // only letters that have apps
     std::vector<std::wstring> CategoryList() const;                 // ids: "" = all, then folders
     int CategoryHitAt(POINT pt) const;                              // index into CategoryList, -1 none
     void JumpToLetter(wchar_t letter);                              // [CUSTOM] page of the first app under a letter
@@ -173,6 +173,7 @@ private:
     static constexpr const wchar_t* kMicrosoftFolderId = L"#microsoft"; // built-in Microsoft apps folder
     std::vector<CatalogApp> apps_, shown_;
     std::vector<CatalogApp> allApps_; // [CUSTOM] flat list behind the sidebar's "All apps" entry
+    mutable std::vector<wchar_t> azRow_; // AZLetters() result, reused so a repaint allocates nothing
     std::vector<CatalogApp> tiles_, microsoft_, system_; // root tiles, Microsoft folder, system folder
     std::map<std::wstring, std::vector<CatalogApp>> customFolders_;
     std::map<std::wstring, std::wstring> customFolderNames_;
