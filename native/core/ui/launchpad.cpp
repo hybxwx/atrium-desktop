@@ -117,23 +117,25 @@ void Launchpad::Open(RECT work, HWND previous)
 void Launchpad::Size(RECT work)
 {
     const float s = PopupScale(work);
-    // [CUSTOM] Leave room on the left for the category bar: compute the icon grid for the content
-    // width only, then shift it right into the space past the sidebar.
+    // [CUSTOM] Category bar on the left; the A-Z strip is a horizontal row under the search box,
+    // so no right-edge gutter is needed. Reserve one row of height for that strip.
+    constexpr float kAZRowH = 22.f;
     auto layout = [&](float contentW) {
-        grid_ = ComputeLaunchpadGrid(contentW, h_, full_);
+        grid_ = ComputeLaunchpadGrid(contentW, h_ - kAZRowH, full_);
         grid_.gridLeft += (w_ - kCatW - contentW) / 2 + kCatW;
+        grid_.gridTop += kAZRowH; // push the grid below the A-Z row
     };
     if (full_) { // the monitor, the bar's included
         const RECT m = Monitor(work);
         w_ = float(m.right - m.left) / s;
         h_ = float(m.bottom - m.top) / s;
-        layout(std::max(320.f, w_ - kCatW - kAZW));
+        layout(std::max(320.f, w_ - kCatW));
         return;
     }
     const float workW = float(work.right - work.left) / s, workH = float(work.bottom - work.top) / s;
     w_ = std::min(std::clamp(workW * 0.62f, kMinW, kMaxW), workW - 2 * kClear);
     h_ = std::min(std::clamp(workH * 0.66f, kMinH, kMaxH), workH - 2 * kClear);
-    layout(std::max(320.f, w_ - kCatW - kAZW));
+    layout(std::max(320.f, w_ - kCatW));
 }
 
 RECT Launchpad::Monitor(RECT work)
@@ -603,14 +605,16 @@ void Launchpad::PaintCategoryBar(Canvas& c, const Theme& t, float shown)
     }
 }
 
-// [CUSTOM] A-Z strip: only the letters that actually have apps, and only when the folder needs
-// more than one page (on a single page every letter would jump to page 0 — a button that does
-// nothing). Each letter jumps to the page of its first app; the letter at the top is accented.
+// [CUSTOM] A-Z row under the search box: only letters that actually have apps, and only when the
+// folder needs more than one page. Horizontal so it cannot be brushed by clicks on the rightmost
+// app column. Each letter jumps to the page of its first app.
 std::vector<wchar_t> Launchpad::AZLetters() const
 {
     std::vector<wchar_t> out;
-    if (Pages() <= 1 || !query_.empty())
-        return out; // no point jumping within one page
+    // The flat "All apps" home is a browse view, not a folder — no A-Z row there. Only inside a
+    // category folder with more than one page does a jump strip make sense.
+    if (openFolder_.empty() || Pages() <= 1 || !query_.empty())
+        return out;
     std::set<wchar_t> present;
     for (const CatalogApp& a : Shown())
         present.insert(AppIndexLetter(a));
@@ -627,22 +631,22 @@ void Launchpad::PaintAZIndex(Canvas& c, const Theme& t, float shown)
     if (letters.empty())
         return;
     const auto& apps = Shown();
-    const float top = kSearchTop + kSearchH + 6, bottom = h_ - kDotsFromBottom - kDotStep - 8;
-    const float step = std::min(17.f, (bottom - top) / float(letters.size()));
-    const float left = w_ - kAZW;
+    const float rowTop = kSearchTop + kSearchH + 3, rowH = 20.f;
+    // Center the row across the content area (past the left sidebar).
+    const float cellW = std::min(22.f, (w_ - kCatW - 16.f) / std::max(1.f, float(letters.size())));
+    const float totalW = float(letters.size()) * cellW;
+    const float left = kCatW + (w_ - kCatW - totalW) / 2;
     const wchar_t current = AppIndexLetter(apps[size_t(std::clamp(page_ * grid_.perPage, 0, int(apps.size()) - 1))]);
     for (size_t i = 0; i < letters.size(); ++i) {
-        const float y = top + step * float(i);
-        if (y + step > bottom)
-            break;
+        const float x = left + float(i) * cellW;
         const wchar_t letter = letters[i];
         const D2D1_COLOR_F ink = letter == current ? t.accent : t.subtext;
-        const D2D1_RECT_F row = D2D1::RectF(left, y, w_ - 2, y + step);
+        const D2D1_RECT_F row = D2D1::RectF(x, rowTop, x + cellW, rowTop + rowH);
         const int id = kAZFirst - int(i);
         if (hover_ == id || pressed_ == id)
-            c.Fill(row, 5, Alpha(t.hover, 0.9f));
-        c.Text(std::wstring(1, letter), row, 10.5f, ink, DWRITE_FONT_WEIGHT_SEMI_BOLD, 1);
-        hits_.push_back({D2D1::RectF(left - 3, y, w_, y + step), id});
+            c.Fill(row, rowH / 2, Alpha(t.hover, 0.9f));
+        c.Text(std::wstring(1, letter), row, 11.5f, ink, DWRITE_FONT_WEIGHT_SEMI_BOLD, 1);
+        hits_.push_back({row, id});
     }
 }
 
