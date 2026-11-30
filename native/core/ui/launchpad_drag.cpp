@@ -709,6 +709,17 @@ void Launchpad::ClassifyByPrefix()
     surface_.Invalidate();
 }
 
+// [CUSTOM] Jump the grid to the first app under a letter (the A-Z strip on the right).
+void Launchpad::JumpToLetter(wchar_t letter)
+{
+    const auto& apps = Shown();
+    for (size_t i = 0; i < apps.size(); ++i)
+        if (AppIndexLetter(apps[i]) == letter) {
+            SetPage(int(i / size_t(std::max(1, grid_.perPage))));
+            return;
+        }
+}
+
 void Launchpad::AutoClassify()
 {
     ClassifyByPrefix();

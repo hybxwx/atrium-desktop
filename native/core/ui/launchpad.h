@@ -14,6 +14,7 @@
 #include "motion.h"
 #include "shell/app_catalog.h"
 #include "shell/launchpad_order.h"
+#include "shell/start_layout.h"
 #include "ui/glass_menu.h"
 #include "ui/launchpad_model.h"
 #include "ui/surface.h"
@@ -58,7 +59,11 @@ private:
     static constexpr int kSearch = -1, kFolderTitle = -900, kGlass = -1000;
     // [CUSTOM] Folder-style sidebar: categories listed on the left, their apps on the right.
     static constexpr int kCatFirst = -1200; // hit ids for sidebar entries: kCatFirst - index
+    static constexpr int kAZFirst = -1300;  // hit ids for A-Z index letters: kAZFirst - letter index
     static constexpr float kCatW = 168.f;   // sidebar width in DIP
+    static constexpr float kAZW = 22.f;     // [CUSTOM] A-Z index strip width, right edge
+    static constexpr wchar_t kAZLetters[] = L"#ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    static wchar_t AppIndexLetter(const CatalogApp& a) { return IndexLetter(a.name); }
     // [CUSTOM] Tool buttons to the right of the search field.
     static constexpr int kBtnEdit = -1102, kBtnClassify = -1103;
     static constexpr int kFirstButton = kBtnClassify, kLastButton = kBtnEdit;
@@ -75,8 +80,10 @@ private:
     bool IsButton(int hit) const { return hit >= kFirstButton && hit <= kLastButton; }
     void PaintFolderHeader(Canvas& c, const Theme& t, float shown);
     void PaintCategoryBar(Canvas& c, const Theme& t, float shown); // [CUSTOM] left category list
+    void PaintAZIndex(Canvas& c, const Theme& t, float shown);     // [CUSTOM] right A-Z jump strip
     std::vector<std::wstring> CategoryList() const;                 // ids: "" = all, then folders
     int CategoryHitAt(POINT pt) const;                              // index into CategoryList, -1 none
+    void JumpToLetter(wchar_t letter);                              // [CUSTOM] page of the first app under a letter
     void PaintPage(Canvas& c, const Theme& t, int page, float dx);
     void PaintTile(Canvas& c, const Theme& t, const CatalogApp& app, int index, D2D1_RECT_F cell);
     void PaintDots(Canvas& c, const Theme& t);

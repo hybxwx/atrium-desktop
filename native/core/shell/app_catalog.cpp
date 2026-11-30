@@ -219,14 +219,28 @@ bool IsCatalogTargetMissing(const std::wstring& path)
     return err == ERROR_FILE_NOT_FOUND || err == ERROR_PATH_NOT_FOUND;
 }
 
+// [CUSTOM] A .url in Start Menu is usually a website link (exclude it), but Steam stores each
+// installed game as "URL=steam://rungameid/<id>" in a .url — those are real launchers (Forza
+// Horizon 6, Wallpaper Engine...) and must appear in Launchpad. Read the URL to tell them apart.
+bool IsGameUrlShortcut(const std::wstring& path)
+{
+    wchar_t url[1024]{};
+    GetPrivateProfileStringW(L"InternetShortcut", L"URL", L"", url, _countof(url), path.c_str());
+    const std::wstring v = Fold(url);
+    return v.starts_with(L"steam://rungameid/") || v.starts_with(L"steam://open/") ||
+           v.starts_with(L"epicgames://") || v.starts_with(L"com.epicgames.epicgamesstore://");
+}
+
 bool AppCatalog::IsLaunchable(const CatalogApp& app)
 {
     const std::wstring id = Fold(app.id), name = Fold(app.name);
     if (id.starts_with(L"http:") || id.starts_with(L"https:") || id.starts_with(L"::{") || id.starts_with(L"shell:"))
         return false;
-    for (const wchar_t* ext : {L".url", L".txt", L".pdf", L".chm", L".htm", L".html", L".md", L".rtf", L".doc", L".docx", L".website"})
+    for (const wchar_t* ext : {L".txt", L".pdf", L".chm", L".htm", L".html", L".md", L".rtf", L".doc", L".docx", L".website"})
         if (id.ends_with(ext))
             return false;
+    if (id.ends_with(L".url") && !IsGameUrlShortcut(app.id))
+        return false; // a plain website link, not a game/app
     if (CatalogNameExcluded(name))
         return false;
     return !NotAnAppShortcut(app);

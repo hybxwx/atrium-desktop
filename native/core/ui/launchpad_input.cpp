@@ -295,11 +295,19 @@ void Launchpad::Release(POINT pt)
     const int at = HitAt(pt);
     // [CUSTOM] Folder-style: clicking a left-side category switches the right pane at the same
     // level (no drill-down). Hit ids are kCatFirst - index.
-    if (was <= kCatFirst && at == was) {
+    if (was <= kCatFirst && was > kAZFirst && at == was) {
         const auto cats = CategoryList();
         const int index = kCatFirst - was;
         if (index >= 0 && index < int(cats.size()))
             ShowFolder(cats[size_t(index)]);
+        surface_.Invalidate();
+        return;
+    }
+    // [CUSTOM] A-Z strip: clicking a letter jumps the grid to that letter's first app.
+    if (was <= kAZFirst && at == was) {
+        const int index = kAZFirst - was;
+        if (index >= 0 && index < int(std::size(kAZLetters)))
+            JumpToLetter(kAZLetters[index]);
         surface_.Invalidate();
         return;
     }

@@ -2,10 +2,12 @@
 
 #include "clock.h"
 #include "localization.h"
+#include "shell/start_layout.h"
 #include "ui/launchpad_page_ids.h"
 
 #include <algorithm>
 #include <cmath>
+#include <cwctype>
 #include <set>
 #include <string_view>
 
@@ -30,6 +32,30 @@ using namespace launchpad;
 namespace {
 
 D2D1_COLOR_F Alpha(D2D1_COLOR_F c, float a) { return D2D1::ColorF(c.r, c.g, c.b, c.a * a); }
+
+// [CUSTOM] A-Z index order: '#' (digits/symbols/rare characters) first, then A..Z. Chinese names
+// use their pinyin initials (NameInitials). When two apps share a first letter, the rest of the
+// initials decide ("WeChat" before "Windows Terminal"); ties keep the user's existing order.
+std::wstring AppSortKey(const CatalogApp& a)
+{
+    std::wstring key;
+    key += IndexLetter(a.name);          // '#' or 'A'..'Z'
+    std::wstring rest = NameInitials(a.name);
+    for (wchar_t& ch : rest)
+        ch = std::towlower(ch);
+    if (!rest.empty() && rest.front() == std::towlower(IndexLetter(a.name))) {
+        key += rest.substr(1);          // skip the first initial, already in key
+    } else {
+        key += rest;
+    }
+    return key;
+}
+void SortByIndexLetter(std::vector<CatalogApp>& apps)
+{
+    std::stable_sort(apps.begin(), apps.end(), [](const CatalogApp& a, const CatalogApp& b) {
+        return AppSortKey(a) < AppSortKey(b);
+    });
+}
 
 } // namespace
 
@@ -95,19 +121,19 @@ void Launchpad::Size(RECT work)
     // width only, then shift it right into the space past the sidebar.
     auto layout = [&](float contentW) {
         grid_ = ComputeLaunchpadGrid(contentW, h_, full_);
-        grid_.gridLeft += (w_ - contentW) / 2;
+        grid_.gridLeft += (w_ - kCatW - contentW) / 2 + kCatW;
     };
     if (full_) { // the monitor, the bar's included
         const RECT m = Monitor(work);
         w_ = float(m.right - m.left) / s;
         h_ = float(m.bottom - m.top) / s;
-        layout(std::max(320.f, w_ - kCatW));
+        layout(std::max(320.f, w_ - kCatW - kAZW));
         return;
     }
     const float workW = float(work.right - work.left) / s, workH = float(work.bottom - work.top) / s;
     w_ = std::min(std::clamp(workW * 0.62f, kMinW, kMaxW), workW - 2 * kClear);
     h_ = std::min(std::clamp(workH * 0.66f, kMinH, kMaxH), workH - 2 * kClear);
-    layout(std::max(320.f, w_ - kCatW));
+    layout(std::max(320.f, w_ - kCatW - kAZW));
 }
 
 RECT Launchpad::Monitor(RECT work)
@@ -324,6 +350,7 @@ void Launchpad::Split()
             continue;
         const std::wstring title = f.name.empty() ? Tr(L"New folder") : f.name;
         customFolderNames_[f.id] = title;
+        SortByIndexLetter(members); // [CUSTOM] A-Z inside each folder, with the A-Z bar
         customFolders_[f.id] = std::move(members);
         tiles_.push_back(CatalogApp{.name = title, .id = f.id});
     }
@@ -342,6 +369,7 @@ void Launchpad::Split()
     for (const CatalogApp& app : apps_)
         if (!Hidden(app.id))
             allApps_.push_back(app);
+    SortByIndexLetter(allApps_);
 }
 
 void Launchpad::ShowFolder(const std::wstring& id)
@@ -463,6 +491,7 @@ void Launchpad::Paint(Canvas& c)
         // [CUSTOM] Folder-style: the category bar is always on the left; the grid shows the
         // selected category. No drill-down header — switching is a same-level selection.
         PaintCategoryBar(c, t, r);
+        PaintAZIndex(c, t, r);
         const int first = int(std::floor(pageShown_));
         for (int page = first; page <= first + 1; ++page)
             if (page >= 0 && page < Pages() && std::abs(float(page) - pageShown_) < 1)
@@ -571,6 +600,39 @@ void Launchpad::PaintCategoryBar(Canvas& c, const Theme& t, float shown)
         c.Text(label, D2D1::RectF(10, y, row.right - 6, row.bottom), 12.5f,
                selected ? t.accentText : t.text, DWRITE_FONT_WEIGHT_NORMAL, 1);
         hits_.push_back({row, kCatFirst - int(i)});
+    }
+}
+
+// [CUSTOM] A-Z strip on the right edge of the content grid. Present letters are bright, missing
+// ones faint; clicking one jumps the grid to the first app under that letter.
+void Launchpad::PaintAZIndex(Canvas& c, const Theme& t, float shown)
+{
+    (void)shown;
+    const auto& apps = Shown();
+    if (apps.empty())
+        return;
+    std::set<wchar_t> present;
+    for (const CatalogApp& a : apps)
+        present.insert(AppIndexLetter(a));
+    const float top = kSearchTop + kSearchH + 6, bottom = h_ - kDotsFromBottom - kDotStep - 8;
+    const float step = (bottom - top) / float(std::size(kAZLetters) - 1);
+    const float left = w_ - kAZW, cx = left + kAZW / 2;
+    const bool compact = step < 12.f;
+    for (size_t i = 0; i + 1 < std::size(kAZLetters); ++i) {
+        const wchar_t letter = kAZLetters[i];
+        const float y = top + step * float(i);
+        if (y + step > bottom)
+            break;
+        const wchar_t current = AppIndexLetter(apps[size_t(std::clamp(page_ * grid_.perPage, 0, int(apps.size()) - 1))]);
+        const D2D1_COLOR_F ink = letter == current ? t.accent : present.contains(letter) ? t.subtext : t.faint;
+        if (compact && i % 2 && letter != current) {
+            c.Circle(cx, y + step / 2, 1.3f, ink);
+            continue;
+        }
+        c.Text(std::wstring(1, letter), D2D1::RectF(left, y, w_ - 2, y + step), compact ? 9.f : 10.f, ink,
+               DWRITE_FONT_WEIGHT_SEMI_BOLD, 1);
+        const D2D1_RECT_F hit = D2D1::RectF(left - 3, y, w_, y + step);
+        hits_.push_back({hit, kAZFirst - int(i)});
     }
 }
 
