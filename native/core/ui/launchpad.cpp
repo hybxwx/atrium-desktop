@@ -611,9 +611,9 @@ void Launchpad::PaintCategoryBar(Canvas& c, const Theme& t, float shown)
 std::vector<wchar_t> Launchpad::AZLetters() const
 {
     std::vector<wchar_t> out;
-    // The flat "All apps" home is a browse view, not a folder — no A-Z row there. Only inside a
-    // category folder with more than one page does a jump strip make sense.
-    if (openFolder_.empty() || Pages() <= 1 || !query_.empty())
+    // Only the letters that have apps, and only when the list runs past one page: on a single page
+    // every letter would jump to page 0, a strip of buttons that do nothing.
+    if (Pages() <= 1 || !query_.empty())
         return out;
     std::set<wchar_t> present;
     for (const CatalogApp& a : Shown())
