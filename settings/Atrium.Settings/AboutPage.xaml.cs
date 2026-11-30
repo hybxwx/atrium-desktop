@@ -15,6 +15,8 @@ public sealed partial class AboutPage : UserControl
     internal uint? PendingTint { get; private set; }
     internal event RoutedEventHandler? UninstallClicked;
 
+    private readonly List<(Ellipse Ring, uint Rgb)> _tintRings = [];
+
     private static readonly (string Name, uint Rgb)[] KTints =
     [
         ("White", 0xFFFFFF), ("Warm white", 0xFFE6C8), ("Cool blue", 0xD3E6FF),
@@ -26,6 +28,16 @@ public sealed partial class AboutPage : UserControl
         InitializeComponent();
         foreach (var (name, rgb) in KTints)
         {
+            // A selection ring gives immediate feedback that the tap registered, even though the
+            // tint itself changes the taskbar/window glass, not this settings window.
+            var ring = new Ellipse
+            {
+                Width = 28,
+                Height = 28,
+                Stroke = (Brush)Application.Current.Resources["AccentBrush"],
+                StrokeThickness = 2,
+                Opacity = 0,
+            };
             var dot = new Ellipse
             {
                 Width = 22,
@@ -36,7 +48,7 @@ public sealed partial class AboutPage : UserControl
             };
             var button = new Button
             {
-                Content = new Grid { Width = 28, Height = 28, Children = { dot } },
+                Content = new Grid { Width = 28, Height = 28, Children = { ring, dot } },
                 Width = 32,
                 Height = 32,
                 CornerRadius = new CornerRadius(16),
@@ -47,8 +59,12 @@ public sealed partial class AboutPage : UserControl
             button.Click += (_, e) =>
             {
                 PendingTint = rgb;
+                foreach (var (child, _) in _tintRings)
+                    child.Opacity = 0;
+                ring.Opacity = 1;
                 TintChanged?.Invoke(this, e);
             };
+            _tintRings.Add((ring, rgb));
             TintRow.Children.Add(button);
         }
     }
@@ -74,6 +90,15 @@ public sealed partial class AboutPage : UserControl
 
     internal void Load(BarSettings s)
     {
+        // [CUSTOM] Localise the new About strings (XAML holds English source text).
+        AppearanceSectionTitle.Text = Loc.T("Appearance colour");
+        AppearanceNote.Text = Loc.T("Pick the taskbar glass tint. Applies to the bar and widgets, not this window.");
+        UninstallTitle.Text = Loc.T("Remove Atrium");
+        UninstallNote.Text = Loc.T("Your personal settings and desktop widget layout are kept.");
+        UninstallButton.Content = Loc.T("Uninstall Atrium");
+        AutomationProperties.SetName(UninstallButton, Loc.T("Uninstall Atrium"));
+        foreach (var (ring, rgb) in _tintRings)
+            ring.Opacity = rgb == s.Tint ? 1 : 0;
         _loading = true;
         AutoUpdateSwitch.IsOn = s.AutoUpdate;
         bool upstream = s.UpdateSource == "upstream";

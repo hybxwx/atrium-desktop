@@ -1279,6 +1279,10 @@
     "Auto-classify apps": "自动分类应用",
     "Sort apps into categories automatically": "自动把应用分类",
     "Put every app into Games, Videos, Music, Entertainment, Office or Other. Turn this off to arrange the icons yourself; the Classify button in Launchpad still works.": "把每个应用归入游戏、视频、音乐、娱乐、办公或其他。关闭后可自行排列图标；启动台里的“分类”按钮仍然可用。",
-    "How many windows can stay on the stage at once. New windows come up without Shift; when the count passes this number, the least recently used one goes back to the strip. Your windows are left wherever you put them — Atrium never moves or resizes them.": "桌面上同时可以保留多少个窗口。新窗口无需按 Shift 即可上台；超过这个数量时，最久没用的窗口会收回侧边条。窗口的位置由你自己决定，Atrium 不会移动或改变它们的大小。"
+    "How many windows can stay on the stage at once. New windows come up without Shift; when the count passes this number, the least recently used one goes back to the strip. Your windows are left wherever you put them — Atrium never moves or resizes them.": "桌面上同时可以保留多少个窗口。新窗口无需按 Shift 即可上台；超过这个数量时，最久没用的窗口会收回侧边条。窗口的位置由你自己决定，Atrium 不会移动或改变它们的大小。",
+    "Appearance colour": "外观颜色",
+    "Pick the taskbar glass tint. Applies to the bar and widgets, not this window.": "选择任务栏玻璃色调。作用于任务栏和小组件，不改变这个设置窗口本身。",
+    "Remove Atrium": "卸载 Atrium",
+    "Your personal settings and desktop widget layout are kept.": "你的个人设置和桌面小组件布局会保留。"
   }
 }

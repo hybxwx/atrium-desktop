@@ -24,10 +24,10 @@
         </Border>
         <!-- [CUSTOM] Appearance colour, right here in About as requested. -->
         <StackPanel>
-            <TextBlock Text="Appearance colour" Style="{StaticResource SectionStyle}" />
+            <TextBlock x:Name="AppearanceSectionTitle" Text="Appearance colour" Style="{StaticResource SectionStyle}" />
             <Border Style="{StaticResource TileStyle}" Padding="18,16">
                 <StackPanel Spacing="12">
-                    <TextBlock Text="Pick the glass tint. Applies immediately." Style="{StaticResource RowNoteStyle}" />
+                    <TextBlock x:Name="AppearanceNote" Text="Pick the taskbar glass tint. Applies to the bar and widgets, not this window." Style="{StaticResource RowNoteStyle}" />
                     <StackPanel x:Name="TintRow" Orientation="Horizontal" Spacing="12" />
                 </StackPanel>
             </Border>
@@ -85,11 +85,11 @@
                 <Grid ColumnSpacing="16">
                     <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
                     <StackPanel Spacing="4" VerticalAlignment="Center">
-                        <TextBlock Text="Remove Atrium" Style="{StaticResource RowTitleStyle}" />
-                        <TextBlock Text="Your personal settings and desktop widget layout are kept." Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
+                        <TextBlock x:Name="UninstallTitle" Text="Remove Atrium" Style="{StaticResource RowTitleStyle}" />
+                        <TextBlock x:Name="UninstallNote" Text="Your personal settings and desktop widget layout are kept." Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
                     </StackPanel>
                     <Button x:Name="UninstallButton" Grid.Column="1" Content="Uninstall Atrium"
-                            Click="OnUninstall" VerticalAlignment="Center" />
+                            Click="OnUninstall" VerticalAlignment="Center" AutomationProperties.Name="Uninstall Atrium" />
                 </Grid>
             </Border>
         </StackPanel>
