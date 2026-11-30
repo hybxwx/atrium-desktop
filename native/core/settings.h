@@ -153,11 +153,8 @@ struct Settings {
     // [CUSTOM] While a game is in front, turn Windows' game recording (Game DVR / Game Bar
     // background capture) off, and put the user's setting back when the game ends.
     bool gameDisableDvr = false;
-    // [CUSTOM] The performance tier the user picked: 0 eco, 1 balanced, 2 performance, 3 beast,
-    // -1 custom (set by hand). A tier is only a preset: it writes the knobs below, and the power
-    // plan stays whatever the user chose — no plan is forced on them.
-    int perfTier = 1;
-    // [CUSTOM] Let the machine's state decide instead: on battery the eco knobs, in a game the
+    // [CUSTOM] The old perfTier (eco/balanced/performance/beast) was removed: it had no consumer.
+    // Let the machine's state decide instead: on battery the eco knobs, in a game the
     // performance ones, otherwise what is stored here.
     bool perfAuto = false;
     // How often the trim runs, in seconds (30..1800).

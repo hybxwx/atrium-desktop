@@ -153,11 +153,8 @@ internal sealed class BarSettings
     // recording off. Both are put back when the game ends.
     public bool GameBoostPriority { get; set; }
     public bool GameDisableDvr { get; set; }
-    // [CUSTOM] The performance tier picked: 0 eco, 1 balanced, 2 performance, 3 beast. A preset:
-    // it writes the three switches above and the bar's refresh tier; the power plan stays the
-    // user's own choice.
-    public int PerfTier { get; set; } = 1;
-    // [CUSTOM] Let the machine decide instead: eco on battery, the performance knobs in a game.
+    // [CUSTOM] The old PerfTier (eco/balanced/performance/beast) was removed: no consumer.
+    // Let the machine decide instead: eco on battery, the performance knobs in a game.
     public bool PerfAuto { get; set; }
     public double GameTrimInterval { get; set; } = 120; // seconds between trims
     // [CUSTOM] Only trim when system memory use is at or above this percentage (30..95).
@@ -328,7 +325,6 @@ internal sealed class BarSettings
             ["gameMemoryTrim"] = GameMemoryTrim,
             ["gameBoostPriority"] = GameBoostPriority,
             ["gameDisableDvr"] = GameDisableDvr,
-            ["perfTier"] = PerfTier,
             ["perfAuto"] = PerfAuto,
             ["gameTrimInterval"] = GameTrimInterval,
             ["trimMemoryThreshold"] = TrimMemoryThreshold,
@@ -471,7 +467,6 @@ internal sealed class BarSettings
         s.GameMemoryTrim = Flag("gameMemoryTrim", f.GameMemoryTrim);
         s.GameBoostPriority = Flag("gameBoostPriority", f.GameBoostPriority);
         s.GameDisableDvr = Flag("gameDisableDvr", f.GameDisableDvr);
-        s.PerfTier = (int)Math.Clamp(Math.Round(Num("perfTier", f.PerfTier)), -1, 3);
         s.PerfAuto = Flag("perfAuto", f.PerfAuto);
         s.GameTrimInterval = Math.Clamp(Num("gameTrimInterval", f.GameTrimInterval), 30, 1800);
         s.TrimMemoryThreshold = (int)Math.Clamp(Math.Round(Num("trimMemoryThreshold", f.TrimMemoryThreshold)), 30, 95);
@@ -663,7 +658,7 @@ internal sealed class BarSettings
         FpsTier == o.FpsTier && DockOffsetX == o.DockOffsetX && DockOffsetY == o.DockOffsetY &&
         GamePowerScheme == o.GamePowerScheme && GameMemoryTrim == o.GameMemoryTrim &&
         GameBoostPriority == o.GameBoostPriority && GameDisableDvr == o.GameDisableDvr &&
-        PerfTier == o.PerfTier && PerfAuto == o.PerfAuto &&
+        PerfAuto == o.PerfAuto &&
         GameTrimInterval == o.GameTrimInterval && TrimMemoryThreshold == o.TrimMemoryThreshold &&
         HideTaskbar == o.HideTaskbar && DockMirrorEnds == o.DockMirrorEnds && GenieMinimize == o.GenieMinimize &&
         WindowPeek == o.WindowPeek && HideBanners == o.HideBanners &&

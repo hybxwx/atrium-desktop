@@ -79,11 +79,8 @@ void ReadBarSettingsJson(const json::JsonObject& o, Settings& s)
     flag(L"gameMemoryTrim", s.gameMemoryTrim);
     flag(L"gameBoostPriority", s.gameBoostPriority);
     flag(L"gameDisableDvr", s.gameDisableDvr);
-    {
-        double d = s.perfTier;
-        num(L"perfTier", d);
-        s.perfTier = int(d);
-    }
+    // [CUSTOM] perfTier (the old Eco/Balanced/Performance/Beast tier) is gone: no consumer.
+    // perfAuto still drives the game-time power/memory policy, so it stays.
     flag(L"perfAuto", s.perfAuto);
     flag(L"hoverRise", s.hoverRise);
     flag(L"riseNear", s.riseNear);
@@ -339,7 +336,6 @@ void WriteBarJson(const json::JsonObject& o, const Settings& s)
     flag(L"gameMemoryTrim", s.gameMemoryTrim);
     flag(L"gameBoostPriority", s.gameBoostPriority);
     flag(L"gameDisableDvr", s.gameDisableDvr);
-    num(L"perfTier", s.perfTier);
     flag(L"perfAuto", s.perfAuto);
     flag(L"hoverRise", s.hoverRise);
     flag(L"riseNear", s.riseNear);
@@ -521,11 +517,6 @@ void Settings::Clamp()
         double a = clipboardLimit;
         c(a, 1, 50, d.clipboardLimit);
         clipboardLimit = int(a);
-    }
-    {
-        double t = perfTier;
-        c(t, -1, 3, d.perfTier);
-        perfTier = int(t);
     }
     c(notifyTimeout, 3, 30, d.notifyTimeout);
     c(nearEnter, 2, 160, d.nearEnter);
