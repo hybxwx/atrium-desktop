@@ -636,11 +636,15 @@ void Launchpad::PaintAZIndex(Canvas& c, const Theme& t, float shown)
     const float cellW = std::min(22.f, (w_ - kCatW - 16.f) / std::max(1.f, float(letters.size())));
     const float totalW = float(letters.size()) * cellW;
     const float left = kCatW + (w_ - kCatW - totalW) / 2;
+    // No capsule behind the row: Canvas::Text already runs InkAt, which flips t.text between dark
+    // and light ink according to the actual glass below — a fill here would spoil that sampling.
     const wchar_t current = AppIndexLetter(apps[size_t(std::clamp(page_ * grid_.perPage, 0, int(apps.size()) - 1))]);
     for (size_t i = 0; i < letters.size(); ++i) {
         const float x = left + float(i) * cellW;
         const wchar_t letter = letters[i];
-        const D2D1_COLOR_F ink = letter == current ? t.accent : t.subtext;
+        // t.text is the theme's primary ink — it already flips with the glass (light glass → dark
+        // ink, dark glass → light ink). t.subtext was too faint on a white background.
+        const D2D1_COLOR_F ink = letter == current ? t.accent : t.text;
         const D2D1_RECT_F row = D2D1::RectF(x, rowTop, x + cellW, rowTop + rowH);
         const int id = kAZFirst - int(i);
         if (hover_ == id || pressed_ == id)

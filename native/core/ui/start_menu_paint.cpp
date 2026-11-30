@@ -512,7 +512,11 @@ void StartMenu::PaintIndex(Canvas& c, const Theme& t)
     for (int i = 0; i < n; ++i) {
         const wchar_t letter = kLetters[i];
         const float y = bar.top + step * (float(i) + 0.5f);
-        const D2D1_COLOR_F ink = letter == current ? t.accent : present.contains(letter) ? t.subtext : t.faint;
+        // [CUSTOM] t.text, not subtext/faint: Canvas::Text switches only the theme's own ink
+        // (InkAt), so a secondary tone stays fixed and vanishes over a bright wallpaper. The
+        // fainter tiers keep t.text's rgb and lower its alpha — alpha must stay >= 0.40 or
+        // InkAt reads a pale ink as a hover wash instead of text.
+        const D2D1_COLOR_F ink = letter == current ? t.accent : present.contains(letter) ? t.text : Alpha(t.text, 0.45f);
         if (compact && i % 2 && letter != current) {
             c.Circle(cx, y, 1.4f, ink);
             continue;
