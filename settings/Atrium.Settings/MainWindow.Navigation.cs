@@ -260,21 +260,10 @@ public sealed partial class MainWindow
         _closePending = true;
         try
         {
-            if (_session.HasUnsavedChanges)
-            {
-                var dialog = new ContentDialog
-                {
-                    Title = Loc.T("Save changes?"),
-                    Content = Loc.T("Unsaved changes will be discarded when this window closes."),
-                    PrimaryButtonText = Loc.T("Save"),
-                    SecondaryButtonText = Loc.T("Don't save"),
-                    CloseButtonText = Loc.T("Cancel"),
-                    DefaultButton = ContentDialogButton.Primary,
-                };
-                var result = await AskAsync(dialog);
-                if (result == ContentDialogResult.None) { _restartUpdate = null; return; }
-                if (result == ContentDialogResult.Primary && !await SaveAsync()) { _restartUpdate = null; return; }
-            }
+            // [CUSTOM] Changes apply immediately; a debounced save may still be pending when the
+            // window closes — flush it now instead of asking. No "Save changes?" dialog any more.
+            _autoSaveTimer.Stop();
+            if (_session.HasUnsavedChanges && !await SaveAsync()) { _restartUpdate = null; return; }
             if (_restartUpdate != null)
             {
                 try { ReleaseInstaller.Restart(_restartUpdate, _client.Connected); }

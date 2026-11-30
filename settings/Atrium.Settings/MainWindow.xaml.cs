@@ -83,6 +83,8 @@ public sealed partial class MainWindow : Window, IDisposable
     private bool _loading;
     private bool _previewBusy, _previewPending;
     private Task<bool>? _saveTask;
+    // [CUSTOM] Changes apply immediately: coalesce rapid edits (a slider drag) into one save.
+    private readonly DispatcherTimer _autoSaveTimer = new() { Interval = TimeSpan.FromMilliseconds(350) };
     private bool _closePending, _closeAfterCore;
     private ContentDialog? _dialog; // the one shown (AskAsync)
     private readonly FrameworkElement[] _mains = [];
@@ -90,7 +92,6 @@ public sealed partial class MainWindow : Window, IDisposable
     private int _page;
     private bool _windowLoaded;
     private bool _folded; // a narrow window: the inspector's groups under the workspace
-    private int _flashId;
     private bool _updatingCoreSwitch, _coreChanging = true;
     private Process? _coreProcess;
     private CancellationTokenSource? _updateCheck;
@@ -107,7 +108,8 @@ public sealed partial class MainWindow : Window, IDisposable
         AutoHideSlider.UserValueChanged += OnAutoHideSlider;
         BarEdgeSlider.UserValueChanged += OnBarEdgeSlider;
         ClipKeepSlider.UserValueChanged += OnClipKeepSlider;
-        AutomationProperties.SetAutomationId(SaveButton, "SaveButton");
+        // [CUSTOM] Every change saves itself; no Save button in the title bar.
+        _autoSaveTimer.Tick += async (_, _) => { _autoSaveTimer.Stop(); await SaveAsync(); };
         AutomationProperties.SetAutomationId(ClockSecondsSwitch.Switch, "ClockSecondsSwitch");
         // Windows 10 (#106): no Mica there, and a bitmap decoded during the first frame takes its XAML
         // renderer down; the logos come once the window is up.
@@ -655,38 +657,16 @@ public sealed partial class MainWindow : Window, IDisposable
         UpdateButtons();
         RefreshLoadedPreviews(false);
         SchedulePreview();
+        // [CUSTOM] Apply immediately: restart the debounce so a drag writes once, at the end.
+        if (_session.Initialized && !_updatesClosed)
+        {
+            _autoSaveTimer.Stop();
+            _autoSaveTimer.Start();
+        }
     }
 
-    // Title-bar actions appear while there is something to save, and briefly after a save.
-    private void UpdateButtons()
-    {
-        bool dirty = _session.Initialized && _session.HasUnsavedChanges;
-        bool canEdit = dirty && _saveTask == null;
-        RevertButton.IsEnabled = canEdit; SaveButton.IsEnabled = canEdit && !_session.HasPinOverflow;
-        _flashId++;
-        DirtyText.Text = Loc.T("Unsaved");
-        DirtyDot.Fill = new SolidColorBrush(Color.FromArgb(255, 0xFF, 0x9F, 0x0A));
-        RevertButton.Visibility = SaveButton.Visibility = Visibility.Visible;
-        ShowSaveBar(dirty);
-    }
-
-    private void ShowSaveBar(bool on)
-    {
-        SaveBar.OpacityTransition ??= new ScalarTransition { Duration = TimeSpan.FromMilliseconds(160) };
-        SaveBar.Opacity = on ? 1 : 0;
-        SaveBar.IsHitTestVisible = on;
-    }
-
-    private async void FlashSaved()
-    {
-        int id = ++_flashId;
-        DirtyText.Text = Loc.T("Saved");
-        DirtyDot.Fill = new SolidColorBrush(Color.FromArgb(255, 0x30, 0xD1, 0x58));
-        RevertButton.Visibility = SaveButton.Visibility = Visibility.Collapsed;
-        ShowSaveBar(true);
-        await Task.Delay(1600);
-        if (id == _flashId) ShowSaveBar(false);
-    }
+    // [CUSTOM] No Save/Revert bar: changes apply themselves, so there is no button state to update.
+    private static void UpdateButtons() { }
 
     // At most one preview in flight; the newest state is sent when it returns,
     // so dragging a slider never queues up stale frames.
@@ -706,8 +686,6 @@ public sealed partial class MainWindow : Window, IDisposable
         if (!_updatesClosed && !_client.Connected) ShowStatus(false);
     }
 
-    private async void OnSave(object sender, RoutedEventArgs e) { if (_session.Initialized && _saveTask == null) await SaveAsync(); }
-
     private async Task<bool> SaveAsync()
     {
         if (!_session.Initialized) return false;
@@ -723,11 +701,9 @@ public sealed partial class MainWindow : Window, IDisposable
         finally
         {
             if (ReferenceEquals(_saveTask, task)) _saveTask = null;
-            if (!_updatesClosed && !_session.Closed)
-            {
-                RevertButton.IsEnabled = _session.Initialized && _session.HasUnsavedChanges;
-                SaveButton.IsEnabled = _session.Initialized && _session.HasUnsavedChanges && !_session.HasPinOverflow;
-            }
+            // [CUSTOM] If edits landed while this save was in flight, apply those too.
+            if (!_updatesClosed && !_session.Closed && _session.HasUnsavedChanges)
+                _autoSaveTimer.Start();
         }
     }
 
@@ -768,17 +744,8 @@ public sealed partial class MainWindow : Window, IDisposable
         UpdateButtons();
         if (result.Warning is { } warning)
             ShowMessage(InfoBarSeverity.Warning, Loc.T("Settings saved"), warning);
-        else if (!_session.HasUnsavedChanges) FlashSaved(); // edits made meanwhile keep the capsule as it is
         ShowStatus(_client.Connected);
         return true;
-    }
-
-    private async void OnRevert(object sender, RoutedEventArgs e)
-    {
-        if (!_session.Initialized) return;
-        _session.Revert(); Status.IsOpen = false;
-        LoadIntoControls(); UpdateButtons();
-        await _client.CancelAsync();
     }
 
     // A group's "restore defaults": its parameters (and what goes with them) back to the defaults.

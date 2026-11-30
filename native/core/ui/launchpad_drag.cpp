@@ -536,7 +536,7 @@ const ClassifyRule kClassifyRules[] = {
     {L"folder:cat-game", L"Games", {
         L"steam", L"epic", L"wegame", L"battle.net", L"blizzard", L"riot", L"origin", L"ubisoft",
         L"xbox", L"playstation", L"nintendo", L"\u6e38\u620f", L"\u6e38\u620f\u5e73\u53f0", L"\u6e38\u620f\u4e2d\u5fc3",
-        L"dnplayer", L"dnmultiplayer", L"ldplayer", L"mumu", L"game cheats manager",
+        L"dnplayer", L"dnmulti", L"ldplayer", L"ldmulti", L"mumu", L"game cheats manager",
         L"minecraft", L"roblox", L"league of legends", L"dota", L"counter-strike", L"overwatch", L"valorant",
         L"gta", L"pubg", L"fortnite", L"assassin", L"call of duty", L"battlefield", L"cyberpunk",
         L"\u82f1\u96c4\u8054\u76df", L"\u738b\u8005\u5149\u8363", L"\u539f\u795e", L"\u6211\u7684\u4e16\u754c",
@@ -573,6 +573,15 @@ const ClassifyRule kClassifyRules[] = {
         L"\u529e\u516c", L"\u9489\u9489", L"\u98de\u4e66", L"\u817e\u8baf\u4f1a\u8bae", L"\u4f01\u4e1a\u5fae\u4fe1",
         L"\u6d4f\u89c8\u5668", L"\u6587\u5b57", L"\u8868\u683c", L"\u6f14\u793a", L"\u7b14\u8bb0",
         L"quark", L"\u5938\u514b", L"deepseek", L"\u5343\u95ee", L"workbuddy", L"kprometheus",
+    }},
+    // [CUSTOM] Utilities: system tools, downloaders, monitors, launchers. Matched by exe/name so
+    // they no longer pile up in "Other". Runs after Office so real productivity keeps priority.
+    {L"folder:cat-tools", L"Tools", {
+        L"7z", L"7-zip", L"rtss", L"rivatuner", L"overlayhost", L"memreduct", L"mem reduct",
+        L"wise", L"care 365", L"corepin", L"liteosd", L"xsengine", L"pavise", L"zcode", L"z-code",
+        L"marvis", L"i4", L"i4tools", L"aisi", L"\u7231\u601d", L"thunder", L"\u8fc5\u96f7",
+        L"misterdownload", L"download manager", L"\u4e0b\u8f7d\u5668", L"\u56fe\u5427", L"toolbox",
+        L"taskbar", L"\u4efb\u52a1\u680f", L"powertoys", L" Everything", L"everything",
     }},
 };
 // Suites: one product installed as many small components (SOLIDWORKS Composer, Inspection,

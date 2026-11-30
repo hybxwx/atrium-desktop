@@ -22,6 +22,16 @@
                 </StackPanel>
             </Grid>
         </Border>
+        <!-- [CUSTOM] Appearance colour, right here in About as requested. -->
+        <StackPanel>
+            <TextBlock Text="Appearance colour" Style="{StaticResource SectionStyle}" />
+            <Border Style="{StaticResource TileStyle}" Padding="18,16">
+                <StackPanel Spacing="12">
+                    <TextBlock Text="Pick the glass tint. Applies immediately." Style="{StaticResource RowNoteStyle}" />
+                    <StackPanel x:Name="TintRow" Orientation="Horizontal" Spacing="12" />
+                </StackPanel>
+            </Border>
+        </StackPanel>
         <StackPanel>
             <TextBlock Text="Software update" Style="{StaticResource SectionStyle}" />
             <StackPanel Spacing="12">
@@ -67,6 +77,20 @@
             <TextBlock Text="Settings file" Style="{StaticResource SectionStyle}" />
             <Border Style="{StaticResource TileStyle}">
                 <TextBlock x:Name="PathText" Style="{StaticResource RowNoteStyle}" IsTextSelectionEnabled="True" />
+            </Border>
+        </StackPanel>
+        <StackPanel>
+            <TextBlock Text="Uninstall" Style="{StaticResource SectionStyle}" />
+            <Border Style="{StaticResource TileStyle}" Padding="18,16">
+                <Grid ColumnSpacing="16">
+                    <Grid.ColumnDefinitions><ColumnDefinition Width="*" /><ColumnDefinition Width="Auto" /></Grid.ColumnDefinitions>
+                    <StackPanel Spacing="4" VerticalAlignment="Center">
+                        <TextBlock Text="Remove Atrium" Style="{StaticResource RowTitleStyle}" />
+                        <TextBlock Text="Your personal settings and desktop widget layout are kept." Style="{StaticResource RowNoteStyle}" TextWrapping="Wrap" />
+                    </StackPanel>
+                    <Button x:Name="UninstallButton" Grid.Column="1" Content="Uninstall Atrium"
+                            Click="OnUninstall" VerticalAlignment="Center" />
+                </Grid>
             </Border>
         </StackPanel>
         <StackPanel Spacing="6" Margin="4,0,0,0">

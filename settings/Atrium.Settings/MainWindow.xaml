@@ -22,15 +22,9 @@
                         <TextBlock Text="Atrium" FontFamily="{StaticResource TitleFont}" FontSize="16" VerticalAlignment="Center" />
                     </StackPanel>
                 </Grid>
-                <!-- Outside the draggable element, so both actions receive normal pointer input. -->
-                <Border x:Name="SaveBar" Grid.Column="1" VerticalAlignment="Center" Opacity="0" IsHitTestVisible="False">
-                    <StackPanel Orientation="Horizontal" Spacing="10">
-                        <Ellipse x:Name="DirtyDot" Width="6" Height="6" VerticalAlignment="Center" Fill="#FFFF9F0A" />
-                        <TextBlock x:Name="DirtyText" Text="Unsaved" FontSize="13" VerticalAlignment="Center" />
-                        <Button x:Name="RevertButton" Content="Revert" AutomationProperties.Name="Revert changes" Click="OnRevert" IsEnabled="False" />
-                        <Button x:Name="SaveButton" Content="Save" Click="OnSave" IsEnabled="False" Style="{StaticResource PrimaryButtonStyle}" />
-                    </StackPanel>
-                </Border>
+                <!-- [CUSTOM] Save bar removed: every change applies immediately. Kept collapsed
+                     as an empty container so the title bar's column layout stays intact. -->
+                <Border x:Name="SaveBar" Grid.Column="1" VerticalAlignment="Center" Opacity="0" IsHitTestVisible="False" Visibility="Collapsed" />
             </Grid>
         </Border>
         <!-- ============ Sidebar ============ -->

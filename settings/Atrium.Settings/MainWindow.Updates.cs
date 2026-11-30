@@ -2,6 +2,7 @@ using System.Net;
 using System.Runtime.InteropServices;
 using System.Text.Json;
 using Microsoft.UI.Xaml;
+using Microsoft.UI.Xaml.Controls;
 
 namespace Atrium.Settings;
 
@@ -21,6 +22,37 @@ public sealed partial class MainWindow
         MainAbout.InstallReleaseClicked += OnInstallRelease;
         MainAbout.AutoUpdateToggled += OnAutoUpdateToggled;
         MainAbout.UpdateSourceChanged += OnUpdateSourceChanged;
+        MainAbout.TintChanged += OnAboutTintChanged;
+        MainAbout.UninstallClicked += OnAboutUninstall;
+    }
+
+    // [CUSTOM] Colour picked in About applies at once (Changed() debounce-saves it).
+    private void OnAboutTintChanged(object sender, RoutedEventArgs e)
+    {
+        if (_loading || MainAbout.PendingTint is not uint rgb) return;
+        CurrentSettings.Tint = rgb;
+        Changed();
+    }
+
+    private async void OnAboutUninstall(object sender, RoutedEventArgs e)
+    {
+        var dialog = new ContentDialog
+        {
+            Title = Loc.T("Uninstall Atrium?"),
+            Content = Loc.T("Your personal settings and desktop widget layout will be kept."),
+            PrimaryButtonText = Loc.T("Uninstall"),
+            CloseButtonText = Loc.T("Cancel"),
+            DefaultButton = ContentDialogButton.Close,
+            XamlRoot = MainAbout.XamlRoot,
+        };
+        if (await AskAsync(dialog) != ContentDialogResult.Primary) return;
+        string exe = CoreClient.CoreExe() ?? throw new FileNotFoundException(Loc.T("Atrium.exe was not found"));
+        System.Diagnostics.Process.Start(new System.Diagnostics.ProcessStartInfo(exe)
+        {
+            Arguments = "--uninstall-yes",
+            UseShellExecute = true,
+        });
+        Close();
     }
 
     private void OnUpdateSourceChanged(object sender, RoutedEventArgs e)
