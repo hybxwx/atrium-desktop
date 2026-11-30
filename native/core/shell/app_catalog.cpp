@@ -477,7 +477,7 @@ void AppCatalog::Worker()
             std::unique_lock g(mutex_);
             // [CUSTOM] Wake on the desktop changing too: a shortcut added/removed on the desktop
             // must appear in Launchpad without a restart. A short poll (no busy-wait) is enough.
-            cv_.wait_for(g, std::chrono::seconds(3), [&] { return stop_ || refresh_ || cache_.HasWork(); });
+            cv_.wait_for(g, std::chrono::seconds(10), [&] { return stop_ || refresh_ || cache_.HasWork(); });
             if (stop_)
                 break;
             if (cache_.PopNextJob(job)) {

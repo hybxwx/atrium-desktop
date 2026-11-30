@@ -261,9 +261,11 @@ public sealed partial class MainWindow
         try
         {
             // [CUSTOM] Changes apply immediately; a debounced save may still be pending when the
-            // window closes — flush it now instead of asking. No "Save changes?" dialog any more.
+            // window closes — flush it, but never block closing if that save fails (the core rolls
+            // back an uncommitted preview on disconnect anyway). No "Save changes?" dialog.
             _autoSaveTimer.Stop();
-            if (_session.HasUnsavedChanges && !await SaveAsync()) { _restartUpdate = null; return; }
+            if (_session.HasUnsavedChanges)
+                await SaveAsync();
             if (_restartUpdate != null)
             {
                 try { ReleaseInstaller.Restart(_restartUpdate, _client.Connected); }
