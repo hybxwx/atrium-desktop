@@ -118,7 +118,9 @@ private:
     void Launch(int index);
     bool ImeMessage(UINT m, WPARAM w, LPARAM l, LRESULT& result);
     // Arranging & custom folders (launchpad_drag.cpp).
-    bool Arranging() const { return query_.empty() && (openFolder_.empty() || IsCustomFolder(openFolder_)); }
+    // [CUSTOM] "All apps" is a flat browse view (no folder tiles), so reordering there has no
+    // meaning — arranging is only enabled inside an actual custom category folder.
+    bool Arranging() const { return query_.empty() && IsCustomFolder(openFolder_); }
     std::vector<int> DragOrder() const;
     void Lift();
     void MoveLifted(POINT pt);
@@ -153,7 +155,8 @@ private:
             return shown_;
         if (const auto* folder = FolderApps(openFolder_))
             return *folder;
-        return tiles_;
+        // [CUSTOM] "All apps" = every app flat, not the folder tiles.
+        return allApps_;
     }
 
     Surface surface_;
@@ -161,6 +164,7 @@ private:
     static constexpr const wchar_t* kFolderId = L"#system";          // the system folder's tile among tiles_
     static constexpr const wchar_t* kMicrosoftFolderId = L"#microsoft"; // built-in Microsoft apps folder
     std::vector<CatalogApp> apps_, shown_;
+    std::vector<CatalogApp> allApps_; // [CUSTOM] flat list behind the sidebar's "All apps" entry
     std::vector<CatalogApp> tiles_, microsoft_, system_; // root tiles, Microsoft folder, system folder
     std::map<std::wstring, std::vector<CatalogApp>> customFolders_;
     std::map<std::wstring, std::wstring> customFolderNames_;

@@ -335,6 +335,13 @@ void Launchpad::Split()
     if (!system_.empty())
         tiles_.push_back(CatalogApp{.name = Tr(L"System apps"), .id = kFolderId});
     ApplyOrder();
+    // [CUSTOM] "All apps" shows every app flat, with no folder tiles (folder-style sidebar, not
+    // a phone home screen). Built from apps_ so an app appears exactly once whether or not it was
+    // also grouped into a category folder.
+    allApps_.clear();
+    for (const CatalogApp& app : apps_)
+        if (!Hidden(app.id))
+            allApps_.push_back(app);
 }
 
 void Launchpad::ShowFolder(const std::wstring& id)
