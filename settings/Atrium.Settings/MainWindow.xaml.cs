@@ -309,6 +309,9 @@ public sealed partial class MainWindow : Window, IDisposable
             var (panel, first, flat) = groups[d.Group];
             var tile = new SliderTile { Flat = flat };
             tile.Configure(d.Title, d.Min, d.Max, d.Step, d.Unit);
+            // [CUSTOM] Show concrete frame rates (15/30/60 fps) instead of tier numbers.
+            if (d.Title == Loc.T("Refresh rate tier"))
+                tile.ConfigureSteps(d.Title, ["15 fps", "30 fps", "60 fps"]);
             tile.UserValueChanged += v => OnSliderChanged(d, v);
             tile.Engaged += on => OnEngage(d.Title, on);
             _rows.Add((d, tile));
