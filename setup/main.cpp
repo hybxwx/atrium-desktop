@@ -27,7 +27,7 @@
 namespace {
 
 constexpr wchar_t kAppName[] = L"Atrium";
-constexpr wchar_t kVersion[] = L"3.2.0";
+constexpr wchar_t kVersion[] = L"3.2.1";
 constexpr int kWidth = 620;
 constexpr int kHeight = 430;
 

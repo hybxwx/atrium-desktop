@@ -354,10 +354,21 @@ void DesktopWidgets::Restack()
     const WidgetStackPlan plan =
         ComputeWidgetStackPlan(CollectStackSnapshot(hwnds), mi.rcMonitor, fg ? GetAncestor(fg, GA_ROOT) : nullptr, fg && IsOurs(fg), wasShowDesktop_);
     wasShowDesktop_ = plan.showDesktop;
-    DWORD swpErr = 0;
-    ApplyWidgetZOrder(hwnds, plan, swpErr);
-    if (plan.showDesktop || swpErr != 0)
-        LogRestackAnomaly(plan, fg, swpErr);
+    // Skip a no-op z-order rewrite: every safety tick used to re-apply the same
+    // stacking, forcing DWM to recompose the glass and making widgets flicker.
+    std::wstring sig = std::to_wstring(reinterpret_cast<uintptr_t>(plan.after)) + L"|" +
+                       std::to_wstring(plan.showDesktop) + L"|" +
+                       std::to_wstring(reinterpret_cast<uintptr_t>(plan.lowestApp)) + L"|" +
+                       std::to_wstring(mi.rcMonitor.left) + L"," + std::to_wstring(mi.rcMonitor.top);
+    for (HWND hw : hwnds)
+        sig += L"|" + std::to_wstring(reinterpret_cast<uintptr_t>(hw));
+    if (sig != lastAppliedZ_) {
+        DWORD swpErr = 0;
+        ApplyWidgetZOrder(hwnds, plan, swpErr);
+        lastAppliedZ_ = sig;
+        if (plan.showDesktop || swpErr != 0)
+            LogRestackAnomaly(plan, fg, swpErr);
+    }
     zMoving_ = false;
 }
 

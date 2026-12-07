@@ -1,7 +1,7 @@
 import hashlib, json, os, zipfile, shutil, time
 S = r"C:\atrium_src\dist-publish\Atrium"
 O = r"C:\atrium_src\setup\payload.zip"
-V = "3.2.0"
+V = "3.2.1"
 
 
 def sha(p):

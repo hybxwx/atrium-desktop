@@ -167,6 +167,7 @@ private:
     bool wasShowDesktop_ = false;
     ULONGLONG lastRestackLog_ = 0;
     std::wstring lastRestackSig_;
+    std::wstring lastAppliedZ_;
     // Only Restack may change a widget's place in the z-order: anything else
     // (showing the window, a click, the system) is held back in WM_WINDOWPOSCHANGING.
     bool zMoving_ = false;
